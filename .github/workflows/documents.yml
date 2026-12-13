@@ -19,8 +19,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16659994881/zip" > site.zip
-          echo '805b86ddfd5ab063e6ef6cf7697d852ddee6db724043cefe50d853eb9c637124  site.zip' | sha256sum --check
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16661137948/zip" > site.zip
+          echo '0218477bd1bf4a30e43256725e81e81d3d44bce059ace6287f4398aa13926909  site.zip' | sha256sum --check
           mkdir -p site/fcpacheco
           unzip -q site.zip -d site/fcpacheco
           test "$(find site -type f | wc -l)" = 847
@@ -28,6 +28,41 @@ jobs:
           test -z "$(find site -type l -print -quit)"
           cd site/fcpacheco/downloads
           sha256sum --check --quiet SHA256SUMS
+          # These expectations belong only to the reviewed 32914c9 artifact.
+          echo 'ceb2bc4855582a4f3749f3677d4f33fe4e77ce5f283253eb25cab1f0a0c04ecb  fernando-pacheco-cv.pdf' | sha256sum --check
+          echo '257bb2417276912368d8e41d0cc8d2126b7c81da5a2aec4de4560e7851a7c96c  fernando-pacheco-resume.pdf' | sha256sum --check
+          echo 'ad846253f272715a6fbe365b22859d70555b41b182f056c0c4e06f97aaac1f8e  SHA256SUMS' | sha256sum --check
+      - name: Record file sizes and checksums to compare the two builds
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, re
+          from pathlib import Path
+          root = Path('site/fcpacheco')
+          files = sorted(p for p in root.rglob('*') if p.is_file())
+          paths = [p.relative_to(root).as_posix() for p in files]
+          print('Comparison file names', hashlib.sha256(json.dumps(paths).encode()).hexdigest())
+          for i, path in enumerate(files):
+              body = path.read_bytes()
+              print('Comparison', i, len(body), hashlib.sha256(body).hexdigest())
+          PY
+      - name: Check anonymous HTTPS availability separately from the benchmark
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime, socket
+          print('Anonymous check', datetime.datetime.now(datetime.timezone.utc).isoformat())
+          for host in ['fcarvalhopacheco.github.io', 'fcpacheco.com']:
+              try:
+                  found = bool(socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM))
+              except socket.gaierror:
+                  found = False
+              print('DNS lookup', host, 'resolved' if found else 'unresolved')
+          PY
+          for page in https://fcarvalhopacheco.github.io/fcpacheco/ https://fcarvalhopacheco.github.io/fcpacheco/academic/ics601/; do
+            printf 'Anonymous navigation %s ' "$page"
+            curl --disable --proto '=https' --max-time 15 --silent --output /dev/null --write-out 'status=%{http_code} seconds=%{time_total}\n' "$page" || echo "No validated response"
+          done
       - name: Compare PDF layout, search entries, rendered pages and generated assets
         run: |
           set -euo pipefail
@@ -107,4 +142,32 @@ jobs:
               css = p.read_text(encoding="utf-8")
               chunks = [key(css[i:i + 8192].encode())[:16] for i in range(0, len(css), 8192)]
               print("Styles", len(css), " ".join(chunks))
+
+          # Compare calendar dates in the listing attributes, leaving the displayed dates,
+          # prose, rendered outputs, links, headings and reading order intact.
+          import datetime
+          import xml.etree.ElementTree as ET
+
+          def listing_date(match):
+              day = datetime.datetime.fromtimestamp(int(match[2]) / 1000, datetime.timezone.utc).date()
+              return match[1] + str(day) + '"'
+
+          for i, p in enumerate(main):
+              value = clean_page(p.read_text(encoding="utf-8"))
+              value = re.sub(r'(data-listing-date(?:-modified)?-sort=")([0-9]+)"', listing_date, value)
+              print("Calendar", i, key(value))
+          urls = [x.text for x in ET.parse(root / "sitemap.xml").iterfind(".//{*}loc")]
+          print("Map", len(urls), key(sorted(urls)))
+          api = json.loads((root / "labs/api/contents/all.json").read_bytes())
+          for f in [api, *api["content"]]:
+              f.pop("created", None)
+              f.pop("last_modified", None)
+          api["content"].sort(key=lambda item: item["name"])
+          print("NotebookIndex", len(api["content"]), key(api))
+          for path in sorted((root / "site_libs/bootstrap").glob("bootstrap-*.min.css")):
+              css = path.read_text(encoding="utf-8")
+              print("Colors", len(css), key(re.sub(r"\b[0-9]+\.[0-9]{4,}", lambda m: f"{float(m[0]):.3f}", css)))
+              print("Rules", len(css), key(sorted(css.split("}"))))
+              print("Selectors", len(css), key(re.findall(r"(?:^|})([^{}]+){", css)))
+              print("Properties", len(css), key(sorted(re.findall(r"(?:\{|;)([-\w]+):", css))))
           PY
