@@ -132,6 +132,10 @@ format:
       light: [default, styles/light.scss, styles/site.scss]
       dark: [default, styles/dark.scss, styles/site.scss]
     css: assets/fonts.css
+    include-in-header:
+      text: |
+        <link rel="preload" href="/assets/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     toc: true
     toc-depth: 3
     code-copy: true

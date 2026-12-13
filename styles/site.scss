@@ -21,6 +21,13 @@ $code-block-border-left: false;
 }
 html { scroll-padding-top: 5.5rem; }
 body { -webkit-font-smoothing: antialiased; }
+// Reserve space before Quarto measures the fixed header and sets its inline offset.
+@media screen {
+  body.nav-fixed:has(> #quarto-header) { padding-top: 4.3rem; }
+}
+@media screen and (max-width: 991.98px) {
+  body.nav-fixed:has(#quarto-header .quarto-secondary-nav) { padding-top: 7.15rem; }
+}
 a { text-underline-offset: .18em; text-decoration-thickness: .06em; }
 a:hover { text-decoration-thickness: .12em; }
 :focus-visible, .form-control:focus-visible, .nav-link:focus-visible,

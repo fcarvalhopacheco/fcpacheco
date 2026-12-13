@@ -66,6 +66,16 @@ def test_site_identity_and_discovery():
         )
         assert len(doc.select("main h1")) == 1
         assert doc.select_one('meta[name="description"]')
+        # One early request per primary font. Quarto must preserve the project
+        # prefix even in a deeply nested article and when served at local root.
+        fonts = doc.select('link[rel="preload"][as="font"]')
+        assert len(fonts) == 2 and all(
+            "crossorigin" in font.attrs and not font["href"].startswith("/") for font in fonts
+        ), path
+        assert {urljoin(BASE + path, font["href"]) for font in fonts} == {
+            BASE + f"assets/fonts/{family}-latin-wght-normal.woff2"
+            for family in ("public-sans", "source-serif-4")
+        }, path
         for table in doc.select("main table"):
             assert table.select("thead th"), path
         assert not doc.select("[data-records]")
