@@ -64,6 +64,15 @@ def test_search_destinations(page, origin):
         "?q=" not in href
         for href in page.locator("nav a").evaluate_all("links => links.map(link => link.href)")
     )
+    # A visitor entering from Home should see all four shortcuts before scrolling.
+    assert page.goto(root + "academic/ics601/").ok
+    page.evaluate("document.fonts.ready")
+    shortcuts = page.get_by_role("navigation", name="Portfolio shortcuts")
+    expect(shortcuts.get_by_role("link")).to_have_count(4)
+    for link in shortcuts.get_by_role("link").all():
+        expect(link).to_be_in_viewport(ratio=1)
+    shortcuts.get_by_role("link", name="David Lim scribe").click()
+    expect(page.locator("#my-reflection")).to_be_attached()
 
 
 def test_wave_figures_and_source_data(page, origin):

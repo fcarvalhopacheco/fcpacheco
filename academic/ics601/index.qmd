@@ -1,7 +1,7 @@
 ---
 title: ICS 601 · Applied Computing Industry Seminar
 subtitle: Fall 2026
-description: "Fernando C. Pacheco’s revised seminar notes, reflections and four Python workshops for the Graduate Certificate in Applied Computing at the University of Hawaiʻi at Mānoa."
+description: "I’m taking ICS 601 with Ethan Chung as part of the Graduate Certificate in Applied Computing at the University of Hawaiʻi at Mānoa."
 content-id: ics601
 kind: course
 status: reviewed
@@ -54,13 +54,13 @@ references:
     publisher: University of Hawaiʻi at Mānoa
 ---
 
-I’m taking ICS 601 with Ethan Chung as part of the Graduate Certificate in Applied Computing at the University of Hawaiʻi at Mānoa. Guest speakers and hands-on workshops explored how people build, test and govern data science and AI systems.
+::: {.course-links role="navigation" aria-label="Portfolio shortcuts"}
+[David Lim scribe](david-lim/index.qmd) [Seminar reflections](#seminars) [Four workshops](#workshops) [Try the Python experiment](../../tutorials/sampling/index.qmd#try-a-new-shortlist)
+:::
+
+Guest speakers and hands-on workshops explored how people build, test and govern data science and AI systems.
 
 **How can I tell when a plausible result deserves my trust?** In oceanography, a figure can look right even when a calibration or a quality flag is wrong. The workshops let me study that problem at different scales, from the choice of a single token to the checks around a complete answer.
-
-::: {.course-links}
-[Seminar reflections](#seminars) [Four workshops](#workshops) [Try the Python experiment](../../tutorials/sampling/index.qmd#try-a-new-shortlist)
-:::
 
 ::: {.course-feature}
 ::: {.eyebrow}
