@@ -19,8 +19,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16658378786/zip" > site.zip
-          echo 'a3c077da9d5a1c6e303d60b9724909302b57f50816f5765e3a2a3f14f2478584  site.zip' | sha256sum --check
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16659994881/zip" > site.zip
+          echo '805b86ddfd5ab063e6ef6cf7697d852ddee6db724043cefe50d853eb9c637124  site.zip' | sha256sum --check
           mkdir -p site/fcpacheco
           unzip -q site.zip -d site/fcpacheco
           test "$(find site -type f | wc -l)" = 847
@@ -28,6 +28,83 @@ jobs:
           test -z "$(find site -type l -print -quit)"
           cd site/fcpacheco/downloads
           sha256sum --check --quiet SHA256SUMS
+      - name: Check anonymous HTTPS availability separately from the benchmark
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime, socket
+          print('Anonymous check', datetime.datetime.now(datetime.timezone.utc).isoformat())
+          for host in ['fcarvalhopacheco.github.io', 'fcpacheco.com']:
+              try:
+                  found = bool(socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM))
+              except socket.gaierror:
+                  found = False
+              print('DNS lookup', host, 'resolved' if found else 'unresolved')
+          PY
+          for page in https://fcarvalhopacheco.github.io/fcpacheco/ https://fcarvalhopacheco.github.io/fcpacheco/academic/ics601/ https://fcpacheco.com/; do
+            printf 'Anonymous navigation %s ' "$page"
+            curl --disable --proto '=https' --max-time 15 --silent --output /dev/null --write-out 'status=%{http_code} seconds=%{time_total}\n' "$page" || echo "No validated response"
+          done
+      - name: Record file sizes and checksums to compare the two builds
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, re
+          from pathlib import Path
+          root = Path('site/fcpacheco')
+          files = sorted(p for p in root.rglob('*') if p.is_file())
+          paths = [p.relative_to(root).as_posix() for p in files]
+          print('Comparison file names', hashlib.sha256(json.dumps(paths).encode()).hexdigest())
+          for i, path in enumerate(files):
+              body = path.read_bytes()
+              print('Comparison', i, len(body), hashlib.sha256(body).hexdigest())
+          PY
+      - name: Sample the public catalog and project links without credentials
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import json, re, subprocess, time
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          permitted = {
+              'aoceano.org.br', 'www.aslo.org', 'www.abequa.org.br', 'essd.copernicus.org',
+              'doi.org', 'linkinghub.elsevier.com', 'osm2022.secure-platform.com',
+              'hahana.soest.hawaii.edu', 'www.soest.hawaii.edu', 'www.bco-dmo.org',
+              'studio.m-anage.com', 'www.us-ocb.org', 'zenodo.org', 'cfconventions.org',
+              'cfeditor.ceda.ac.uk', 'nora.nerc.ac.uk', 'github.com',
+          }
+          links = {
+              'dashboard': 'https://hahana.soest.hawaii.edu/hot/Dreamweaver/hot-forecast/',
+              'cruise-369': 'https://hahana.soest.hawaii.edu/hot/Dreamweaver/hot-forecast/forecast/HOT-369/index.html',
+              'participants': 'https://hahana.soest.hawaii.edu/hot/participants.html',
+              'hot-collection': 'https://zenodo.org/communities/hot/',
+              'cf-record': 'https://cfconventions.org/Data/cf-standard-names/docs/standard-name-contributors.html',
+              'cf-editor': 'https://cfeditor.ceda.ac.uk/',
+              'mets-pdf': 'https://nora.nerc.ac.uk/id/eprint/542243/1/METS_report_2026_final.pdf',
+              'mets-schema': 'https://github.com/BCODMO/METS-RCN-TimeSeries-Schema.org/tree/1.0.0',
+          }
+          records = json.loads(Path('site/fcpacheco/downloads/publications.json').read_bytes())
+          assert len(records) == 31
+          for row in records:
+              links['catalog-' + row['id']] = row['url']
+              if row.get('doi'):
+                  links['doi-' + row['id']] = 'https://doi.org/' + row['doi']
+          # Observe only the first response. Do not follow redirects or save any body.
+          for label, url in links.items():
+              assert re.fullmatch('[a-z0-9-]+', label)
+              u = urlsplit(url)
+              assert u.scheme == 'https' and u.netloc in permitted and not u.query
+              args = ['curl', '--disable', '--proto', '=https', '--globoff', '--silent',
+                      '--max-time', '8', '--output', '/dev/null', '--write-out', '%{http_code}']
+              result = subprocess.run([*args, '--head', url], text=True, capture_output=True)
+              method = 'HEAD'
+              if result.stdout in {'405', '501'}:
+                  result = subprocess.run([*args, '--range', '0-1000', '--max-filesize', '4096', url],
+                                          text=True, capture_output=True)
+                  method = 'GET'
+              print('Reference', label, u.netloc, method, result.stdout if result.stdout.isdigit() else '000')
+              time.sleep(0.6)
+          PY
       - name: Prepare Lighthouse with the matching frozen upstream dependency tree
         run: |
           set -euo pipefail
@@ -40,22 +117,21 @@ jobs:
           test "$(git hash-object yarn.lock)" = 49423c5fbc5683e373a26771ffd5115d2c389776
           yarn install --production --frozen-lockfile --ignore-scripts --non-interactive --silent
           node cli/index.js --version
-      - name: Compare independent loading changes with the unchanged homepage as a control
+      - name: Compare default mobile navigation over loopback with and without gzip
         env:
           CI: "true"
         run: |
           set -euo pipefail
           export CHROME_PATH="$(command -v google-chrome)"
           python3 -u - <<'PY'
-          import functools, gzip, io, json, os, re, statistics, subprocess, threading
+          import functools, gzip, io, json, os, statistics, subprocess, threading
           from collections import defaultdict
           from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
           from pathlib import Path
           from urllib.parse import urlsplit
 
           class Site(SimpleHTTPRequestHandler):
-              compress = True
-              variant = "unchanged"
+              compress = False
 
               def log_message(self, *args):
                   pass
@@ -68,20 +144,7 @@ jobs:
                           'gzip' not in self.headers.get('Accept-Encoding', '') or
                           path.suffix not in {'.html','.js','.mjs','.json','.css','.svg','.xml'}):
                       return super().send_head()
-                  body = path.read_bytes()
-                  if path == Path('site/fcpacheco/index.html'):
-                      head, end, main = body.partition(b'</head>')
-                      if self.variant in ('search', 'library', 'both'):
-                          targets=b'quarto-search' if self.variant=='search' else b'quarto-search|bootstrap|clipboard|quarto-html'
-                          head,n = re.subn(rb'<script src="site_libs/('+targets+rb')/([^"]+)"(></script>)',
-                                           rb'<script defer src="site_libs/\1/\2"\3',head)
-                          assert n==(3 if self.variant=='search' else 8),n
-                      if self.variant in ('alternate', 'both'):
-                          head,n = head.replace(b'rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate"',
-                                                b'rel="disabled-stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate"'),head.count(b'quarto-color-alternate')
-                          assert n==2
-                      body=head+end+main
-                  data = gzip.compress(body, compresslevel=6)
+                  data = gzip.compress(path.read_bytes(), compresslevel=6)
                   self.send_response(200)
                   self.send_header('Content-Type', self.guess_type(str(path)))
                   self.send_header('Vary', 'Accept-Encoding')
@@ -97,10 +160,9 @@ jobs:
               threading.Thread(target=srv.serve_forever,daemon=True).start()
               base = f'http://127.0.0.1:{srv.server_port}/fcpacheco/'
               for i in range(3):
-                  for path in ('',):
-                      variants = ['unchanged','search','library','alternate','both']
-                      for variant in (variants if i%2==0 else reversed(variants)):
-                          Site.variant = variant
+                  for path in ('','blog/my-first-post/','tutorials/sampling/'):
+                      for compressed in ((True,False) if i%2==0 else (False,True)):
+                          Site.compress = compressed
                           target = base + path
                           subprocess.run(['node','package/cli/index.js',target,'--quiet',
                               '--only-categories=performance,accessibility','--output=json',
@@ -120,10 +182,10 @@ jobs:
                           web = [urlsplit(r['url']) for r in requests if r['url'].startswith('http')]
                           assert all(u.netloc==urlsplit(base).netloc for u in web)
                           assert not any('/labs/' in u.path or u.path.endswith(('.wasm','.whl')) for u in web)
-                          key = (variant,'home')
+                          key = ('gzip' if compressed else 'raw',path or 'home')
                           results[key].append(reading)
                           print('Trial',i+1,*key,json.dumps(reading))
-                          if i==0:
+                          if i==0 and compressed:
                               for name in ('render-blocking-insight','unused-css-rules','unused-javascript',
                                            'lcp-breakdown-insight','font-display-insight'):
                                   if name in audits:
@@ -132,10 +194,10 @@ jobs:
                                   ref['id'] for ref in report['categories']['accessibility']['auditRefs']
                                   if audits[ref['id']].get('score') is not None and audits[ref['id']]['score']<1])
               srv.shutdown()
-          assert set(results)=={(mode,'home') for mode in variants}
+          assert len(results)==6
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
-              print('Three navigations per loading strategy (temporary HTML variants, gzip). Default Lighthouse mobile simulation. No public network measurements.\n',file=out)
-              print('| Strategy | Page | Performance | Accessibility | LCP ms | FCP ms | CLS | TBT ms | Speed index ms | Bytes |',file=out)
+              print('Three navigations per page and delivery condition. Default Lighthouse mobile simulation. Lighthouse uses loopback. Separate availability checks use public HTTPS.\n',file=out)
+              print('| Transfer | Page | Performance | Accessibility | LCP ms | FCP ms | CLS | TBT ms | Speed index ms | Bytes |',file=out)
               print('|---|---|---|---|---|---|---|---|---|---|',file=out)
               for key, rows in results.items():
                   assert len(rows)==3
