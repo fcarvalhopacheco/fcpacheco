@@ -1,0 +1,110 @@
+name: Compare the validated release documents
+on:
+  push:
+    branches: [qa/reading-performance]
+    paths: [.github/workflows/documents.yml]
+
+# This is a separate release comparison. It has no publishing path.
+permissions:
+  actions: read
+
+jobs:
+  documents:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    if: github.repository == 'fcarvalhopacheco/fcpacheco'
+    steps:
+      - name: Retrieve the exact tested main build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16659994881/zip" > site.zip
+          echo '805b86ddfd5ab063e6ef6cf7697d852ddee6db724043cefe50d853eb9c637124  site.zip' | sha256sum --check
+          mkdir -p site/fcpacheco
+          unzip -q site.zip -d site/fcpacheco
+          test "$(find site -type f | wc -l)" = 847
+          test -f site/fcpacheco/index.html
+          test -z "$(find site -type l -print -quit)"
+          cd site/fcpacheco/downloads
+          sha256sum --check --quiet SHA256SUMS
+      - name: Compare PDF layout, search entries, rendered pages and generated assets
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --proto '=https' https://conda.anaconda.org/conda-forge/noarch/pypdf-7.3.1-pyh5ded981_0.conda -o reader.conda
+          echo 'ba6bea838a14a53f87a266bc2613ca46e3d1c49ac50a86deca70b52fd78e7198  reader.conda' | sha256sum --check
+          mkdir reader
+          unzip -p reader.conda 'pkg-*.tar.zst' | tar --zstd -xf - -C reader
+          PYTHONPATH="$PWD/reader/site-packages" python3 - site/fcpacheco <<'PY'
+          """Compare generated outputs without copying any document text into CI logs."""
+          from pathlib import Path
+          from importlib.metadata import version
+          import hashlib
+          import json
+          import re
+          import sys
+
+          from pypdf import PdfReader
+
+          root = Path(sys.argv[1])
+          assert version("pypdf") == "7.3.1"
+
+
+          def key(obj):
+              raw = obj if isinstance(obj, bytes) else json.dumps(obj, sort_keys=True).encode()
+              return hashlib.sha256(raw).hexdigest()
+
+
+          for name in ("cv", "resume"):
+              doc = PdfReader(root / f"downloads/fernando-pacheco-{name}.pdf")
+              assert "/StructTreeRoot" in doc.trailer["/Root"] and not doc.attachments
+              print("Record", name, len(doc.pages), key(dict(doc.metadata)))
+              for n, page in enumerate(doc.pages):
+                  runs = []
+                  fonts = set()
+                  actions = []
+
+                  def capture(text, ctm, tm, font, size):
+                      if text.strip():
+                          face = str(font.get("/BaseFont", "")) if font else ""
+                          face = re.sub(r"^/[A-Z]{6}\+", "", face)
+                          fonts.add(face)
+                          geometry = [float(x) for x in [*ctm, *tm, size]]
+                          runs.append((text, geometry, face))
+
+                  raw = page.extract_text(visitor_text=capture)
+                  for obj in page.get("/Annots", []):
+                      annotation = obj.get_object()
+                      uri = str(annotation.get("/A", {}).get("/URI", ""))
+                      rect = [float(x) for x in annotation.get("/Rect", [])]
+                      actions.append((uri, rect))
+                  box = [float(x) for x in page.mediabox]
+                  print("Sheet", name, n + 1, key(raw), key([box, runs]), key(actions),
+                        key(sorted(fonts)), key(page.get_contents().get_data()))
+
+
+          def clean_page(text):
+              # Only the two Bootstrap filename digests and generated metadata.
+              text = re.sub(r"(bootstrap-(?:dark-)?)[0-9a-f]{32}\.min\.css", r"\1HASH.min.css", text)
+              text = re.sub(r'data-listing-file-modified-sort="[0-9]+"', "", text)
+              return re.sub(r'<div id="[a-f0-9]{8}" class="cell"', '<div class="cell"', text)
+
+
+          main = [p for p in sorted(root.rglob("*.html")) if "labs" not in p.relative_to(root).parts]
+          for i, p in enumerate(main):
+              value = p.read_text(encoding="utf-8")
+              print("Document", i, key(clean_page(value)))
+
+          for target in ("listings.json", "search.json"):
+              data = json.loads((root / target).read_text(encoding="utf-8"))
+              print("Index", target, len(data), key(sorted(data, key=key)))
+          for path in ("sitemap.xml", "labs/api/contents/all.json"):
+              text = (root / path).read_text(encoding="utf-8")
+              text = re.sub(r"<lastmod>[^<]+</lastmod>", "", text)
+              text = re.sub(r'"(created|last_modified)": "[0-9.T:Z-]+"', "", text)
+              print("Times", path, key(text))
+          for p in sorted((root / "site_libs/bootstrap").glob("bootstrap-*.min.css")):
+              css = p.read_text(encoding="utf-8")
+              chunks = [key(css[i:i + 8192].encode())[:16] for i in range(0, len(css), 8192)]
+              print("Styles", len(css), " ".join(chunks))
+          PY
