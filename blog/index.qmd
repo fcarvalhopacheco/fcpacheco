@@ -1,0 +1,27 @@
+---
+status: reviewed
+title: Blog
+description: Writing about tools, decisions and the process of learning in public.
+aliases:
+  - /posts/index.html
+  - /posts/page/1/index.html
+  - /posts/page/2/index.html
+toc: false
+listing:
+  id: posts
+  contents: "*/index.qmd"
+  sort: "date desc"
+  fields: [date, title, description]
+  type: default
+  feed:
+    type: partial
+    title: Fernando C. Pacheco · Blog
+    description: Research notes and technical writing.
+---
+
+[RSS feed](index.xml) · [Browse all writing by year](../archive/index.qmd) · [Topics](../topics/index.qmd) · [Tags](../tags/index.qmd)
+
+::: {#posts}
+:::
+
+For the latest coursework and executable examples, see the [academic portfolio](../academic/ics601/index.qmd) and [tutorials](../tutorials/index.qmd).

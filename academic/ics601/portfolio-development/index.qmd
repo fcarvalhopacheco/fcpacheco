@@ -1,0 +1,57 @@
+---
+title: Build a technical portfolio around one piece of evidence
+description: Start with a visitor and a first click, then check whether that visitor can independently reach the work.
+author: Fernando Carvalho Pacheco
+content-id: portfolio-development
+kind: guide
+course: ics601
+semester: 2026-fall
+session: '2026-12-09'
+date: '2026-12-09'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- methods
+- publishing
+categories:
+- ICS 601
+- Reproducibility
+- Writing
+aliases:
+- /posts/ics601/portfolio-development/index.html
+subtitle: Portfolio development activity
+references:
+- id: seminar
+  type: speech
+  title: ICS 601 portfolio content starter and Session 6.0 slides
+  author:
+  - family: Chung
+    given: Ethan
+  issued:
+    date-parts:
+    - - 2026
+      - 12
+      - 9
+  genre: Course materials
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+---
+
+What should a classmate open first? For the December 9 workshop we started with a visitor, a simple homepage and one featured piece [@seminar]. My choice was [my revised scribe for David Lim’s talk](../david-lim/index.qmd). A reader can follow the seminar discussion from a speaker’s claim about productivity to my question about how to check an agent’s work.
+
+## Prepare the draft
+
+1. Choose a reader and write down what you want them to understand on their first visit.
+2. Pick one piece you wrote. Decide which facts came from the speaker, which came from peer feedback, and which are your own reflection.
+3. Keep the original files private and check permission for every quotation and image. A short description of how feedback changed a draft can be more useful to a reader than the review itself.
+4. Sketch a route from the homepage to the piece. For a collection, include the course, semester and topics in each article’s metadata so that a listing can organize the work as it grows.
+
+## Check the first click
+
+Open the public site in a private window where you’re signed out. From the [course page](../index.qmd), find the featured piece. Try the same route on a phone and a laptop. Navigate once with the keyboard.
+
+Can you tell when the talk took place, who spoke and which ideas belong to the writer? Follow one citation, inspect a figure caption and try one download. If a link needs someone else’s login or opens a private document, find a shareable way to demonstrate the point instead.
+
+For a second example, open [the sampling experiment](../../../tutorials/sampling/index.qmd#try-a-new-shortlist). Before changing the controls, predict what will happen to the most likely token when you double the temperature.

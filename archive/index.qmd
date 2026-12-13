@@ -1,0 +1,17 @@
+---
+status: reviewed
+title: Writing archive
+description: Blog posts, reflections, course guides and tutorials organized by year.
+aliases:
+  - /archives/index.html
+  - /search/index.html
+---
+
+## Find a page {#search}
+
+Open the magnifying glass in the navigation bar to search the site. Try **salinity**, **David Lim** or **SQLite**. You can also browse by [topic](../topics/index.qmd) or [tag](../tags/index.qmd).
+
+Course entries use the date of the session. Blog posts use their original publication date. Dates on reconstructed lessons refer to the workshop they accompany.
+
+::: {data-records="archive"}
+:::

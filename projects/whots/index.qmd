@@ -1,0 +1,52 @@
+---
+title: WHOTS
+description: Between ship visits, a mooring at Station ALOHA records how the upper ocean responds to the atmosphere.
+author: Fernando Carvalho Pacheco
+content-id: whots
+kind: project
+project-id: whots
+order: 3
+project-role: Hydrographic data processing, analysis, figures and technical reports
+methods: [Moored instruments, CTD, ADCP, Hydrography]
+project-url: https://www.soest.hawaii.edu/whots/
+related-projects: [hot, hot-forecast]
+related-publications: [whots-cruise-19, whots-cruise-18, whots19, whots18, whots17, whots16, whots15, whots14]
+image: ../../downloads/whots-depths.svg
+image-alt: Depths of selected temperature, conductivity and current instruments on the WHOTS-19 mooring.
+status: reviewed
+date-modified: "2026-12-12"
+categories: [Oceanography, Scientific computing]
+topics: [observations, methods]
+rights: All rights reserved
+---
+
+What happens at [Station ALOHA](../../research/index.qmd#stations) after the ship leaves? A surface buoy carries weather instruments. Below it, instruments attached to a mooring line record temperature, conductivity and currents. Together they help us study the exchange of heat and momentum between the atmosphere and the ocean.
+
+The **Woods Hole Oceanographic Institution Hawaiʻi Ocean Time-series Site (WHOTS)** has operated since 2004. The WHOI Upper Ocean Processes Group leads the collaboration. I work on the hydrographic record, processing data, making figures and writing reports. You can see [my video on the WHOTS home page](https://www.soest.hawaii.edu/whots/).
+
+## A year on one mooring
+
+The team deployed WHOTS-19 from the *Oscar Elton Sette* on June 17, 2023 and recovered the mooring on June 6, 2024. The [deployment inventory](https://www.soest.hawaii.edu/whots/wh19_dep.html) lets us reconstruct where instruments were installed and how often they were set to sample.
+
+![Selected instruments in the upper 160 m of WHOTS-19. Depth increases downward. The columns separate instrument types on the same mooring.](../../downloads/whots-depths.svg){#fig-whots fig-alt="Sixteen MicroCATs from 7 to 155 m, current meters at 10 and 30 m, and acoustic profilers at 47.5 and 125 m." width="600"}
+
+[Instrument depths and sampling intervals (CSV)](../../downloads/whots-depths.csv){download="whots-depths.csv"} · [Vector diagram (SVG)](../../downloads/whots-depths.svg){download="whots-depths.svg"}
+
+The depths in @fig-whots are nominal. The mooring moves, and an instrument can stop recording before recovery. To work with the observations, I need the recovered time series and its quality information.
+
+- **MicroCATs** record conductivity and temperature. Some also measure pressure. The 7 m instrument sampled every 75 seconds, while the one at 45 m was set to sample every four minutes.
+- **Vector measuring current meters (VMCMs)** measure horizontal flow at the instrument. The two in this diagram had one-minute sampling intervals.
+- **Acoustic Doppler current profilers (ADCPs)** estimate currents in a series of depth intervals using sound. The triangles show where the instruments were mounted. To find the depth of a particular current measurement, look up its sampling interval in the water column, called a bin.
+
+## Where the ship and mooring records meet
+
+A ship visiting the mooring can measure a nearly continuous vertical profile with a CTD and collect water for calibration. The mooring gives us a much longer record at selected depths. When comparing the two, start with the cast time, the ship’s position relative to the buoy and the pressure at the instrument.
+
+The [shipboard methods in Data Report 18](https://whots-annual-report.readthedocs.io/projects/whots18-data-report/en/latest/4_section.html) give a useful example. On the WHOTS-18 and WHOTS-19 cruises the team collected salinity samples to check conductivity sensors. Oxygen needed a different approach because we had no oxygen bottle samples from those cruises. The report traces the calibration coefficients back to HOT casts.
+
+## Read the observations
+
+I’m the first author of [Data Report 19](https://doi.org/10.5281/zenodo.17957338) [@whots19]. It covers the 2023–24 deployment and brings the ship and mooring measurements together. The [WHOTS data archive](https://www.soest.hawaii.edu/whots/wh_data.html) organizes records by deployment. The [document library](https://www.soest.hawaii.edu/whots/documents.html) includes the methods needed to interpret them.
+
+::: {data-records="related-whots"}
+:::

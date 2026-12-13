@@ -1,0 +1,259 @@
+"""Integration assertions for Quarto's actual website output."""
+
+import json
+from collections import Counter
+from pathlib import Path
+from urllib.parse import urljoin
+from xml.etree import ElementTree
+
+import jsonschema
+import pytest
+from bs4 import BeautifulSoup
+
+from catalog import ROOT, primary, read_records
+from lessons import CDN, KERNEL, LESSONS, index_url, wheel_index
+from metadata import BASE, documents, frontmatter, load_content
+
+SITE = Path("_site")
+
+
+def html(path):
+    return BeautifulSoup((SITE / path).read_text(), "html.parser")
+
+
+def urls(doc, section, relative):
+    return [
+        urljoin(BASE + relative, el["href"]) for el in doc.select(section + " .listing-title a")
+    ]
+
+
+def test_quarto_guide_shows_an_editable_document():
+    guide = html("getting-started/quarto.html")
+    literal = next(
+        block.get_text()
+        for block in guide.select("main pre")
+        if "title: Three practice readings" in block.get_text()
+    )
+    assert "```{python}" in literal and "#| label: fig-readings" in literal
+    assert r"$\bar{T}" in literal
+    assert "plt.show()" in literal and ".cell-output" not in literal
+
+
+def test_site_identity_and_discovery():
+    assert (SITE / ".nojekyll").is_file()
+    home = html("index.html")
+    graph = json.loads(home.select_one('script[type="application/ld+json"]').string)["@graph"]
+    assert graph[0]["@id"].startswith("https://orcid.org/")
+    assert {g["url"] for g in graph if g["@type"] == "LearningResource"} == {
+        BASE + "tutorials/" + slug + "/" for slug in LESSONS
+    }
+    search = json.loads((SITE / "search.json").read_text())
+    assert "SQLite" in " ".join(r["text"] for r in search)
+    assert "Sitemap: " + BASE + "sitemap.xml" in (SITE / "robots.txt").read_text()
+    for file in documents():
+        path = file.relative_to(ROOT).with_suffix(".html").as_posix()
+        if frontmatter(file).get("draft"):
+            assert not (SITE / path).exists()
+            continue
+        doc = html(path)
+        assert doc.select_one("html")["lang"] == frontmatter(file).get("lang", "en")
+        assert doc.select_one('meta[name="generator"]')["content"].startswith("quarto-")
+        assert doc.select_one('link[rel="canonical"]')["href"] == BASE + path.removesuffix(
+            "index.html"
+        )
+        assert doc.select_one("#quarto-search") and doc.select_one(
+            ".quarto-color-scheme-toggle"
+        )
+        assert len(doc.select("main h1")) == 1
+        assert doc.select_one('meta[name="description"]')
+        for table in doc.select("main table"):
+            assert table.select("thead th"), path
+        assert not doc.select("[data-records]")
+        assert ".qmd" not in " ".join(a["href"] for a in doc.select("footer a[href]"))
+        assert not any(e.get_text(strip=True).startswith("../") for e in doc.select("h1,h2,h3"))
+
+
+def test_browser_dependency_index():
+    labs = SITE / "labs"
+    config = json.loads((labs / "jupyter-lite.json").read_bytes())["jupyter-config-data"]
+    assert (
+        "@jupyterlite/application-extension:service-worker-manager"
+        in config["disabledExtensions"]
+    )
+    kernel = config["litePluginSettings"][KERNEL]
+    assert kernel["disablePyPIFallback"] is True
+    assert kernel["pyodideUrl"] == CDN + "pyodide.mjs"
+    assert kernel["pyodideUrl"] in (SITE / "assets/sampling-worker.js").read_text()
+    index = (labs / "extras/all.json").read_bytes()
+    assert index == wheel_index()
+    assert index_url(index) in kernel["pipliteUrls"]
+    schema_path = (
+        labs
+        / "extensions/@jupyterlite/pyodide-kernel-extension/static/schema/piplite.v0.schema.json"
+    )
+    schema = json.loads(schema_path.read_bytes())
+    for payload in (index, wheel_index(local=True)):
+        jsonschema.validate(json.loads(payload), schema)
+
+
+def test_lesson_rendering_and_runtimes():
+    for lesson in LESSONS:
+        doc = html(f"tutorials/{lesson}/index.html")
+        link = doc.select_one('a[href*="labs/notebooks/"]')
+        assert link["href"].endswith("labs/notebooks/index.html?path=" + lesson + ".ipynb")
+        notebook = json.loads((SITE / f"downloads/{lesson}.ipynb").read_text())
+        assert len(doc.select(".cell[data-execution_count]")) == sum(
+            c["cell_type"] == "code" for c in notebook["cells"]
+        )
+        assert not doc.select(".cell-output-error")
+        assert doc.select_one('a[role="doc-biblioref"]') and doc.select_one("#refs")
+        assert "QUARTO_PYTHON" not in doc.select_one("main").get_text()
+        assert (SITE / f"labs/files/{lesson}.ipynb").is_file()
+        assert doc.select_one('a[download$=".qmd"]')
+    doc = html("tutorials/sampling/index.html")
+    assert "A probability: 0.636409" in doc.get_text()
+    assert "1273" in doc.get_text()
+    assert doc.select_one("#eq-softmax math")
+    assert doc.select_one('a.quarto-xref[href="#eq-softmax"]')
+    assert doc.select_one('a.quarto-xref[href="#fig-distribution"]')
+    assert doc.select_one("#fig-distribution img[alt]")["alt"]
+    assert doc.select_one("#ref-holtzman2020")
+    assert doc.select_one('a[role="doc-biblioref"]')
+    assert html("research/index.html").select_one("#tbl-stations table")
+    assert (SITE / "labs/notebooks/index.html").is_file()
+    assert (SITE / "assets/sampling-worker.js").is_file()
+
+
+def test_ics601_schedule():
+    course = html("academic/ics601/index.html")
+    rows = course.select("#listing-seminar-list tbody tr")
+    names = [
+        "David Lim",
+        "Thomas Decloedt",
+        "Anthony Maisonet",
+        "Meilin Zhan",
+        "Charles Dickens",
+        "Francisco Gonzalez",
+        "Sanjiv Nathwani",
+        "Mahdi Belcaid",
+    ]
+    assert [r.select_one(".listing-speaker").get_text(strip=True) for r in rows] == names
+    assert [r.select_one(".listing-date").get_text(strip=True) for r in rows] == [
+        "Sep 9",
+        "Sep 16",
+        "Sep 30",
+        "Oct 7",
+        "Oct 14",
+        "Oct 21",
+        "Nov 18",
+        "Dec 2",
+    ]
+    assert (
+        "Dec 8 · Shivam Kishore" in course.get_text()
+        and "Schedule entry only." in course.get_text()
+    )
+    archive = html("academic/ics601/david-lim/index.html")
+    assert "Scott Nicolas" in archive.get_text()
+    assert archive.select_one("#my-reflection") and archive.select_one(
+        "#peer-feedback-and-source"
+    )
+    classes = urls(course, "#listing-workshop-list", "academic/ics601/")
+    assert classes == [BASE + f"tutorials/{name}/index.html" for name in LESSONS]
+    sessions = course.select("#listing-workshop-list .quarto-post")
+    assert len(sessions) == len(LESSONS)
+    assert [
+        row.select_one(".listing-subtitle").get_text(strip=True).split(" · ", 1)[0]
+        + " · "
+        + row.select_one(".listing-title").get_text(strip=True)
+        for row in sessions
+    ] == [
+        "September 2 · LLM APIs",
+        "September 23 · Data Access and Role-Based Controls",
+        "October 28 · Local LLMs and Semantic Routing",
+        "November 4 · Observability and Evaluations with Logfire",
+    ]
+    assert classes == urls(html("tutorials/index.html"), "#listing-learning-path", "tutorials/")
+    assert all(
+        "Run in browser" in html(f"tutorials/{s}/index.html").get_text() for s in LESSONS
+    )
+
+
+def test_publications_and_tags():
+    _, pubs = read_records()
+    doc = html("publications/index.html")
+    assert len(doc.select(".publication")) == len(pubs)
+    for record in pubs:
+        section = doc.find(id=record["id"])
+        assert section.select_one(".pub-authors").get_text() == ", ".join(record["authors"])
+        assert section.select_one("h2 a").get_text() == record["name"]
+        assert len(section.select(".pub-authors strong")) == 1
+    tags, posts = load_content()
+    counts = Counter(k for p in posts for k in p["categories"])
+    groups = html("tags/index.html")
+    ordered = sorted(counts, key=lambda k: (-counts[k], k.casefold()))
+    assert [a.get_text(strip=True) for a in groups.select("#counts a")] == [
+        f"{k} ({counts[k]})" for k in ordered
+    ]
+    for slug, label in tags.items():
+        assert len(groups.select(f"#{slug} li a")) == counts[label]
+    for topic in {t for p in posts for t in p["topics"]}:
+        path = "topics/" + topic + "/"
+        listing = urls(html(path + "index.html"), "#listing-topic-list", path)
+        expected = {p["url"] + "index.html" for p in posts if topic in p["topics"]}
+        assert len(listing) == len(set(listing))
+        assert expected <= set(listing), (topic, expected - set(listing))
+
+
+@pytest.mark.parametrize(
+    "path", ["index.xml", "blog/index.xml", "posts/index.xml", "tags/hugo/index.xml"]
+)
+def test_rss_preserves_dates(path):
+    channel = ElementTree.parse(SITE / path).find("channel")
+    posts = {item.findtext("link"): item for item in channel.findall("item")}
+    item = posts[BASE + "blog/my-first-post/"]
+    assert item.findtext("pubDate") == "Tue, 04 Mar 2025 18:55:21 GMT"
+    assert item.findtext("title").startswith("🚀")
+
+
+def test_projects_and_search_index():
+    entries = json.loads((SITE / "search.json").read_bytes())
+    text = " ".join(row["title"] + " " + row["text"] for row in entries).casefold()
+    for term in (
+        "CTD",
+        "ADCP",
+        "salinity",
+        "WHOTS",
+        "HOT Forecast",
+        "Station ALOHA",
+        "CF conventions",
+        "LLM",
+        "semantic routing",
+        "Logfire",
+        "Python",
+        "MATLAB",
+        "SQLite",
+        "UFSC",
+        "UWA",
+        "ICS 601",
+    ):
+        assert term.casefold() in text
+    assert not any(row["href"].startswith(("labs/", "downloads/")) for row in entries)
+    for slug in ("hot-forecast", "hot", "whots", "spots", "cf", "mets"):
+        doc = html(f"projects/{slug}/index.html")
+        assert doc.select_one("#explore-further a")
+        for entry in frontmatter(ROOT / f"projects/{slug}/index.qmd").get(
+            "related-publications", []
+        ):
+            assert doc.select_one(f'#explore-further a[href$="#{entry}"]')
+
+
+def test_structured_publications():
+    doc = html("publications/index.html")
+    work = json.loads(doc.select_one('script[type="application/ld+json"]').string)["@graph"]
+    records = {primary(r): r for r in read_records()[1]}
+    assert {"ScholarlyArticle", "Dataset", "Report"} == {w["@type"] for w in work}
+    for output in work:
+        source = records[output["@id"]]
+        assert output["name"] == source["name"]
+        assert [a["name"] for a in output["author"]] == source["authors"]
+        assert output["datePublished"] == source["releaseDate"]

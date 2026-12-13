@@ -1,0 +1,59 @@
+---
+status: reviewed
+title: Reproducibility
+description: How to inspect the inputs, reproduce a calculation and understand what the checks establish.
+---
+
+## Try one calculation
+
+[Download the sampling lesson](downloads/sampling.zip){.btn .btn-primary} [Read the experiment](tutorials/sampling/index.qmd)
+
+Can you reproduce a graph after changing one of its inputs? Extract the lesson, [install Pixi](getting-started/pixi.qmd) and open the folder that contains `pixi.toml` in a terminal. The first run downloads the packages listed in `pixi.lock`.
+
+```bash
+pixi run --locked python downloads/sampling.py
+```
+
+Look for `A probability: 0.636409`. Make a copy of the script, change `temperature` from 1 to 2 and repeat the calculation. The first bar should drop to 0.428656. What happens to the other four?
+
+The lesson includes the notebook, script and Quarto source. The code in all three comes from the same cells. The [complete source archive](downloads/portfolio-source.zip) also includes the website templates, figure inputs, software lock and tests. See [the SHA-256 checksums](downloads/SHA256SUMS) to compare your copies. A matching hash tells you that the files contain the same bytes. You still need to evaluate the method.
+
+## What runs in a browser {#browser}
+
+You can read the results without starting Python. **Run Python** starts a WebAssembly version of Python in a background worker for the sampling experiment. **Run in browser** opens an editable [JupyterLite](https://jupyterlite.readthedocs.io/) notebook. Its [Pyodide](https://pyodide.org/) kernel runs on your device.
+
+| Lesson | Browser | Optional work on your computer |
+|:--|:--|:--|
+| [LLM APIs](tutorials/sampling/index.qmd) | Sample five possible tokens | Ask a local or hosted model |
+| [Access](tutorials/access/index.qmd) | Check roles in SQLite | Connect a model to a limited tool |
+| [Routing](tutorials/routing/index.qmd) | Compare small vectors | Encode text and route a request |
+| [Evaluations](tutorials/evaluations/index.qmd) | Trace a retrieval error | Inspect real spans and opt in to Logfire |
+
+: Choose an experiment and decide where its data should travel. {#tbl-execution}
+
+On the published site, the first launch downloads Python and the packages for these examples from the same site. The browser kernel uses Python 3.14.2 with Pyodide 314.0.8. The static pages use Python 3.12. Calculations may differ slightly in their last digits. Fonts and figure sizes vary across platforms.
+
+The notebooks use public and fictional inputs in their cells. [Save your work or start fresh](getting-started/notebooks.qmd#browser). Browser storage may retain edits across visits. Code can access the network and data available to this site. Read it before running it. Keep private files and credentials out of the browser workspace. The optional [local models](getting-started/models.qmd) and [hosted requests](getting-started/keys.qmd) run from your computer.
+
+## Checks you can repeat
+
+- The initial sampling probabilities sum to one within `1e-12`. With temperature 2, the first probability rounds to 0.428656. The trial seed is 601.
+- The synthetic database should return two rows across eight policy cases. Editing the notebook gives you control of the fixture, so it provides no isolation for real records.
+- The routing exercise should propose a single outbound payload across five baseline cases. The demonstration sends none.
+- A missing document should cause one evaluation failure. Restoring it should resolve the failure without changing the test. The deliberate regression should fail again.
+
+## Rebuild the station map {#map}
+
+The [location figure](research/index.qmd#stations) uses [three transcribed positions](data/stations.csv) and a [seven-island geometry subset](data/islands.geojson). The source archive includes both. Run `pixi run python scripts/stations.py` to regenerate `downloads/stations.svg` without a network request.
+
+To verify the land subset, download [Natural Earth 5.1.2 land, 1∶10 million](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_land.geojson). Pass the saved file to `pixi run python scripts/coast.py ne_10m_land.geojson`. It checks the input SHA-256 before selecting the rings. The [HOT station list](https://hahana.soest.hawaii.edu/hot/locations.html) gives the coordinates and depth values. Positions use signed decimal degrees, positive north and east. Depth is in metres.
+
+## Environments and limits {#platforms}
+
+The locks cover Intel and Apple silicon macOS and x86-64 Linux. On Windows, use an x86-64 Linux environment under WSL 2. The optional model exercises require a model download or a separately configured service. A model’s wording can change between requests. Compare its answer with a source or an explicit test case.
+
+## FAIR practice
+
+The [FAIR principles](https://www.go-fair.org/fair-principles/) guide how the material is described and shared. Stable paths, topic indexes, search, ORCID and DOI links support discovery. Reader downloads include CSV, GeoJSON, notebook JSON, BibTeX and CSL JSON. Research data remain at the named providers with their own methods, access rules and attribution requirements. For multidimensional ocean data, preserve the original NetCDF products and consult the [CF conventions](https://cfconventions.org/) before combining variables.
+
+No DOI has been minted for this site. A local preview has no guarantee of persistence, and available source files do not imply permission to republish them. [See the rights and source notes](sources.qmd) before reuse.

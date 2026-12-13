@@ -1,0 +1,27 @@
+---
+status: reviewed
+title: AI agents and decisions
+description: "Review, uncertainty and responsibility in a tool-using system."
+toc: false
+listing:
+  id: topic-list
+  type: default
+  contents:
+    - "../../academic/ics601/*/index.qmd"
+    - "../../tutorials/*/index.qmd"
+    - "../../blog/*/index.qmd"
+    - "../../projects/*/index.qmd"
+  include:
+    topics: agents
+  fields: [title, description]
+  sort: "title asc"
+---
+
+[All topics](../index.qmd) · [Tags](../../tags/index.qmd)
+
+Read the [question I asked David Lim](../../academic/ics601/david-lim/index.qmd#my-reflection). Follow it with the access-control and routing experiments. Describe one decision that should always be made by the application, regardless of what an agent asks.
+
+## Related reading
+
+::: {#topic-list}
+:::

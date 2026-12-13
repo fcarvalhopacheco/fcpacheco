@@ -1,0 +1,32 @@
+---
+draft: true
+status: draft
+kind: project
+title: Replace with the project name
+description: What question does it answer and for whom?
+author: Fernando C. Pacheco
+content-id: replace-with-slug
+project-id: replace-with-slug
+order: 7
+project-role: Provide the documented contribution.
+methods: []
+related-projects: []
+related-publications: []
+topics: []
+categories: []
+rights: Confirm the rights to each input before publication.
+date-modified: null
+---
+
+Describe the decision or question. Explain the observation or computation needed to answer it.
+
+## My role
+
+Give specific contributions and credit the team.
+
+## How it works
+
+Include the source, units, date and an accessible figure or reproducible example where useful. State what the example can and cannot establish.
+
+::: {data-records="related-replace-with-slug"}
+:::

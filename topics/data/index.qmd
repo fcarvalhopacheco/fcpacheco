@@ -1,0 +1,27 @@
+---
+status: reviewed
+title: Data stewardship
+description: "What information has to travel with a measurement?"
+toc: false
+listing:
+  id: topic-list
+  type: default
+  contents:
+    - "../../academic/ics601/*/index.qmd"
+    - "../../tutorials/*/index.qmd"
+    - "../../blog/*/index.qmd"
+    - "../../projects/*/index.qmd"
+  include:
+    topics: data
+  fields: [title, description]
+  sort: "title asc"
+---
+
+[All topics](../index.qmd) · [Tags](../../tags/index.qmd)
+
+Begin with [Thomas Decloedt’s seminar](../../academic/ics601/thomas-decloedt/index.qmd), then read how the SPOTS collaboration handled methods and units. Use the SQLite workshop to explore a second question, who has permission to read the record?
+
+## Related reading
+
+::: {#topic-list}
+:::

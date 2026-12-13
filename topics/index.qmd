@@ -1,0 +1,48 @@
+---
+status: reviewed
+aliases:
+  - "/categories/blogging/index.html"
+  - "/categories/blogging/page/1/index.html"
+  - "/categories/content-management/index.html"
+  - "/categories/content-management/page/1/index.html"
+  - "/categories/devops/index.html"
+  - "/categories/devops/page/1/index.html"
+  - "/categories/documentation/index.html"
+  - "/categories/documentation/page/1/index.html"
+  - "/categories/github-pages/index.html"
+  - "/categories/github-pages/page/1/index.html"
+  - "/categories/hugo/index.html"
+  - "/categories/hugo/page/1/index.html"
+  - "/categories/index.html"
+  - "/categories/static-site-generators/index.html"
+  - "/categories/static-site-generators/page/1/index.html"
+  - "/categories/tutorials/index.html"
+  - "/categories/tutorials/page/1/index.html"
+title: Topics
+description: Follow a question across research projects, tutorials and course writing.
+toc: false
+---
+
+## [Ocean observations](observations/index.qmd) {#observations}
+
+Start at the station map. Follow observations through forecast planning and a multi-program synthesis.
+
+## [Data stewardship](data/index.qmd) {#data}
+
+A usable measurement needs context. Explore vocabulary, quality decisions, ownership and database access.
+
+## [AI agents and decisions](agents/index.qmd) {#agents}
+
+Who can judge a result? Move from human review to enforceable access policies and decisions about sharing text.
+
+## [Testing model behavior](evaluation/index.qmd) {#evaluation}
+
+See how a probability becomes a choice, how a benchmark can mislead, and how to investigate a failure.
+
+## [Reproducible methods](methods/index.qmd) {#methods}
+
+Track inputs, software and evidence from a local experiment to an interpretable research product.
+
+## [Writing for the web](publishing/index.qmd) {#publishing}
+
+Read the original Hugo guide alongside the process of designing a portfolio around one piece of work.

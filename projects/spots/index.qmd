@@ -1,0 +1,67 @@
+---
+title: SPOTS
+description: How do we compare oxygen, nutrients and carbon measurements from 12 ocean time-series programs with different sampling histories?
+author: Fernando Carvalho Pacheco
+kind: project
+project-id: spots
+cv-title: Synthesis Product for Ocean Time Series (SPOTS)
+cv-description: Contributed original data and metadata to the ship-based biogeochemical time-series synthesis.
+content-id: spots
+order: 4
+project-role: Contributing original data and metadata to the synthesis team
+methods: [Data harmonization, Biogeochemistry, Quality control]
+project-url: https://doi.org/10.5194/essd-16-1901-2024
+related-projects: [hot, cf, mets]
+related-publications: [spots-paper, spots-data, osm-spots]
+image: ../../downloads/spots.svg
+image-alt: First and last years and visit counts for 12 ocean time-series programs.
+status: reviewed
+date-modified: "2026-12-12"
+topics: [observations, data]
+categories: [Oceanography, Data management]
+rights: All rights reserved except SPOTS Table 1 data adapted under CC BY 4.0.
+---
+
+A column headed “oxygen” looks familiar across research programs. Is it a sensor reading or an analysis of water collected in a bottle? Is the amount given per litre or per kilogram? That difference alone can change a comparison.
+
+The **Synthesis Product for Ocean Time Series (SPOTS)** pilot brought ship-based observations from 12 programs into a common format [@spots-paper]. I was part of the group that compiled or supplied original data and metadata. Nico Lange, Toste Tanhua and Björn Fiedler led the pilot. The [article](https://essd.copernicus.org/articles/16/1901/2024/) includes a map of the sites and describes the team’s contributions.
+
+## Which years can we compare?
+
+![The endpoints mark the first and last years included in the pilot. Lines can span gaps. Visit counts include all visits listed for a site, regardless of which variables were measured.](../../downloads/spots.svg){#fig-spots fig-alt="The earliest record starts in 1983. The latest starts in 2013. GIFT ends in 2015 and OWSM ends in 2021. ALOHA has 311 visits and K2 has 49."}
+
+[Site summaries (CSV)](../../downloads/spots.csv){download="spots.csv"} · [Vector chart (SVG)](../../downloads/spots.svg){download="spots.svg"}
+
+I selected the site names, year ranges and visit counts from [Table 1 of Lange et al. (2024)](https://essd.copernicus.org/articles/16/1901/2024/essd-16-1901-2024.pdf#page=4), split each range into two columns and sorted the chart by start year. These data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The two North Pacific records at ALOHA and K2 overlap from 1999 to 2019 in @fig-spots. ALOHA has roughly monthly sampling in this compilation. K2 typically has one to three cruises a year. Even if the two sites had identical seasonal cycles, sampling one only in summer could give a misleading difference between their annual means.
+
+## Try the comparison in Python
+
+Download the small CSV above and run this example in the same directory. It uses only the Python standard library. The latest start and earliest end give the range shared by **all 12** records.
+
+```python
+import csv
+
+with open("spots.csv", newline="", encoding="utf-8") as source:
+    sites = list(csv.DictReader(source))
+
+start = max(int(row["start_year"]) for row in sites)
+end = min(int(row["end_year"]) for row in sites)
+print(start, end, max(0, end - start + 1))
+```
+
+You should get `2013 2015 3`. That gives us three calendar years to investigate. It takes a second check of the observations to know whether each program measured the variable we want in comparable months and at comparable depths.
+
+## From site summaries to observations
+
+The [BCO-DMO archive, version 2](https://www.bco-dmo.org/dataset/896862) contains the observations and parameter definitions [@spots-data]. To compare dissolved oxygen, I would start by matching sampling seasons and pressure intervals. Then I would check how each program handled the following differences.
+
+- **Names and units.** Local column names can differ. Converting a value per unit volume to one per unit mass requires the appropriate water density.
+- **Instruments and methods.** A sensor profile can resolve a thin layer that falls between bottle depths. Method descriptions help identify differences in resolution, calibration or detection limits.
+- **Flags.** Look up the meaning of each flag before deciding which samples to include. Keep the selection criteria with the dataset version and the code.
+
+Try restricting the Python example to sites with at least 100 visits. Which programs now determine the end of the interval? Check what that selection leaves out geographically using the article’s station map.
+
+::: {data-records="related-spots"}
+:::

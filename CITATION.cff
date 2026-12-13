@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Cite this teaching software when using the examples. Cite research outputs by their individual authors and identifiers."
+title: "Oceanography and applied computing: Python teaching examples"
+type: software
+version: "0.1.0"
+authors:
+  - family-names: Pacheco
+    given-names: Fernando Carvalho
+    orcid: https://orcid.org/0000-0002-0376-5338
+keywords:
+  - oceanography
+  - scientific computing
+  - reproducible education
+  - Python

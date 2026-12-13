@@ -1,0 +1,27 @@
+---
+status: reviewed
+title: Writing for the web
+description: "From configuring a static blog to designing a course portfolio."
+toc: false
+listing:
+  id: topic-list
+  type: default
+  contents:
+    - "../../academic/ics601/*/index.qmd"
+    - "../../tutorials/*/index.qmd"
+    - "../../blog/*/index.qmd"
+    - "../../projects/*/index.qmd"
+  include:
+    topics: publishing
+  fields: [title, description]
+  sort: "title asc"
+---
+
+[All topics](../index.qmd) · [Tags](../../tags/index.qmd)
+
+The [first blog post](../../blog/my-first-post/index.qmd) records the earlier setup. See how the [portfolio activity](../../academic/ics601/portfolio-development/index.qmd) changed the emphasis toward a reader and an identifiable first click.
+
+## Related reading
+
+::: {#topic-list}
+:::

@@ -1,0 +1,52 @@
+---
+title: Data Democracy Through Data Warehousing
+description: In oceanography, a believable value can still be wrong if the instrument or processing step was wrong.
+author: Fernando Carvalho Pacheco
+content-id: thomas-decloedt
+kind: reflection
+course: ics601
+semester: 2026-fall
+session: '2026-09-16'
+date: '2026-09-16'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- data
+categories:
+- ICS 601
+- Artificial intelligence
+- Data management
+- Oceanography
+aliases:
+- /posts/ics601/thomas-decloedt/index.html
+- /academic/gcert-applied-computing/2026-fall/ics601/seminars/thomas-decloedt/index.html
+speaker: Thomas Decloedt
+subtitle: Thomas Decloedt · Webco Hawaii · Personal reflection
+class-posted: '2026-09-18'
+references:
+- id: seminar
+  type: speech
+  title: Data Democracy Through Data Warehousing
+  author:
+  - family: Decloedt
+    given: Thomas
+  issued:
+    date-parts:
+    - - 2026
+      - 9
+      - 16
+  genre: Guest seminar
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+toc: false
+---
+
+In my notes, Decloedt’s example made a distinction between analyzing what is in a database and understanding how those values were produced. [@seminar]
+
+## My reflection
+
+*Dimensional Data Warehousing - Thomas's talk:* As a fellow oceanographer, I was glad to see that there is life after MATLAB/Python and long days at sea :joy:. Thomas’s career path made his presentation especially interesting to me, but one part that connected strongly with my own work was his point that having powerful AI and analytics tools is not enough if the data foundation is not reliable. In my work in oceanography, we collect data hahana.soest.hawaii.edu/hot (<https://hahana.soest.hawaii.edu/hot/>) from many different instruments and systems, and a large part of the work happens before the final analysis. We need to understand how the data were collected, check for sensor or processing problems, compare results with previous observations, and sometimes investigate values that look correct at first but do not make sense when examined more closely. This relates to Thomas’s example that AI can quickly analyze what is stored in a database (I definitely need/want to develop something to go through our reports hahana.soest.hawaii.edu/hot/cruises.html (<https://hahana.soest.hawaii.edu/hot/cruises.html>), hahana.soest.hawaii.edu/hot/proc_reports/proc_reports.html (<https://hahana.soest.hawaii.edu/hot/proc_reports/proc_reports.html>), hahana.soest.hawaii.edu/hot/reports/reports.html (<https://hahana.soest.hawaii.edu/hot/reports/reports.html>) and perhaps our databases. But I need to find a safe way first. I am open to ideas/suggestions), but it may not understand the human or physical process that generated those values. I have found the same issue when using AI for coding and data analysis: it can make the work much faster, but I still need enough knowledge of the data and the process to question the results and catch mistakes. His presentation reinforced for me that AI is most useful when it is built on well-organized and tested data, while domain knowledge and human validation remain an important part of the process.
+
+[How HOT observations become a data record](../../../research/index.qmd)

@@ -1,0 +1,189 @@
+---
+title: Working in the Agentic Era
+description: What happens when an AI agent helps us do work we aren’t yet qualified to evaluate?
+author: Fernando Carvalho Pacheco
+content-id: david-lim
+kind: scribe
+course: ics601
+semester: 2026-fall
+session: '2026-09-09'
+date: '2026-09-09'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- agents
+categories:
+- ICS 601
+- Artificial intelligence
+- AI agents
+- Scientific computing
+aliases:
+- /posts/ics601/david-lim/index.html
+- /academic/gcert-applied-computing/2026-fall/ics601/seminars/david-lim/index.html
+speaker: David Lim
+subtitle: David Lim · Tatsu Works · Revised scribe and personal reflection
+references:
+- id: seminar
+  type: speech
+  title: Working in the Agentic Era
+  author:
+  - family: Lim
+    given: David
+  issued:
+    date-parts:
+    - - 2026
+      - 9
+      - 9
+  genre: Guest seminar
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+---
+
+*Real-world experiences with AI, people, and organizations*
+
+David Lim, co-founder and CEO of Tatsu Works, spoke in ICS 601 on September 9, 2026. [@seminar]
+
+[Go to my reflection](#my-reflection) · [Peer feedback](#peer-feedback-and-source)
+
+## Overview
+
+David Lim argued that effective use of AI agents depends on more than technical skills. People still need to identify worthwhile problems, evaluate results, and understand the circumstances in which a solution will be used. He organized his talk around three capabilities: product-management skills, cross-functional judgment, and domain expertise. He then showed how his company supports these capabilities through shared infrastructure and continuous improvement.
+
+David described himself as a self-taught software engineer and Tatsu Works as a nine-person company behind Tatsu, an application supporting Discord communities. His presentation drew primarily on experiences from his company and people close to him. These examples illustrated his perspective, rather than establishing results that necessarily apply to every organization.
+
+## Main ideas and examples
+
+### Product-management skills: deciding what is worth building
+
+David’s first example was a retired friend who used Claude Code to build a gamified fitness application for himself and his gym friends. The main lesson was not the application itself, but the product decisions required to make it useful: deciding what to build, testing the result, and improving it based on direct feedback. David connected this to managing agents, where generating software is only part of the job; someone still has to define the outcome and judge whether the result solves a real problem. His recommendation was to start with a problem in your own life, where you can act as both builder and user.
+
+### Cross-functional judgment: working beyond your original role
+
+David’s second example involved a friend who worked in banking and wanted to become a baker. With agent assistance, he researched competitors and prices and built an ordering system, helping him explore the business before leaving banking to focus on banana cakes. David used this example to show how agents can help people begin work outside their usual role without first mastering every skill.
+
+He also emphasized the risk: generated results are not automatically correct. Claims and outputs still need checking, and errors can propagate when multiple agents work in sequence. Cross-functional judgment therefore means knowing enough to evaluate handoffs and recognize when specialist expertise is needed.
+
+### Domain expertise: understanding the actual setting
+
+The third example came from Singapore public healthcare, where David’s girlfriend used agents while developing a telehealth kiosk pilot. David initially questioned why patients would travel to a clinic for a video consultation instead of using an application at home. Her experience showed what his technical perspective missed: some older patients preferred familiar clinics and did not readily adopt telehealth apps, while doctors were not always available at those locations.
+
+The example showed why domain expertise still matters. Experienced practitioners understand behaviors, exceptions, and constraints that can change both the problem definition and the instructions given to an agent. David also emphasized that software engineering remains valuable because engineers can build the testing, tools, and controls that make agent-produced systems more reliable and scalable.
+
+## Applying these ideas at Tatsu Works
+
+David presented two internal examples.
+
+The first was **Star Index**, a market-intelligence platform built by the company’s growth and marketing team member with agent assistance. It combines approximately 2,500 data sources, including APIs and internal product data, to identify potential customers, influencers, and partners. That team member learned adjacent technical skills to answer business questions rather than remaining within a narrow definition of marketing.
+
+The second was a **shared agent harness**: the tools, information, tests, and controls surrounding the agents. It includes a company knowledge base, model routing, workflow monitoring, and end-to-end testing. The team inspects individual agent steps to understand how work is performed, identify wasted tokens or unnecessary steps, and improve the agents’ behavior rather than treating their work as a black box. Team members contribute improvements so that lessons from one task can benefit later work across the company.
+
+The shared setup also changes collaboration. A game designer can bring a working prototype to engineers rather than only a design document. The team can explore alternatives during a meeting, while engineers help prepare the result for production.
+
+David reported the following internal results. The niche-segment and lead-discovery figures relate to Star Index; the features-shipped and token-consumption figures describe the broader agent-assisted setup at Tatsu Works:
+
+| **Area** | **Reported result** |
+|:---|:---|
+| Niche-segment discovery | 70% increase |
+| Lead discovery | 600% increase |
+| Production-ready features shipped per two-week period | 14x increase |
+| Average token consumption | Approximately 60% lower than standard Claude Code or Codex CLI setups |
+
+: Productivity figures reported by the speaker at Tatsu Works [@seminar]. {#tbl-reported}
+
+He had not measured time savings for Star Index.
+
+## Organizational culture and continuous improvement
+
+David argued that the main advantage of agentic work is not simply buying AI subscriptions, but building a shared agent factory whose improvements compound over time. Doing so requires a culture in which information is shared, employees can improve workflows, and experimentation is encouraged rather than punished.
+
+At Tatsu Works, maintaining shared knowledge and improving the agent setup are expected parts of the job. The goal is not merely to fix one result but to improve how future work gets done.
+
+His strongest claim was that joining an organization resistant to agentic work could be “career suicide.” His concern was that employees in such environments lose opportunities to practice while others gain experience with tools, feedback, and experimentation.
+
+The broader argument was that a workplace provides a learning environment as well as a salary. David encouraged people to seek or build environments that support meaningful experimentation, without suggesting that they must chase every new model release. He also recommended developing high agency: noticing what needs doing, learning what is missing, and taking responsibility for moving the work forward.
+
+David’s parting advice was to pick a meaningful problem and make a first attempt with agents, rather than waiting to master every tool. In his view, building something you care about gives you a reason to test, learn, and improve.
+
+## Discussion and Q&A
+
+*This public edition omits incident details and operational information from the discussion.*
+
+### Team roles, junior developers, and development practices
+
+Paul Wozniak asked how agents might change traditional development teams. David described roles as becoming less separate: designers can prototype in code, while engineers can contribute to design and customer-facing work. He expected smaller organizations to adopt this flexibility faster, while retaining individual specializations.
+
+Kelly Souza asked how junior developers could gain the experience needed to supervise agents. David favored hands-on, low-stakes work supported by guardrails and senior guidance. Agents do not replace the need to encounter problems and understand why something fails.
+
+Kelly also asked about agile development. David questioned whether conventional sprint cycles fit the pace of agent-assisted production. He suggested that choosing valuable features and controlling token costs could become more important constraints, while acknowledging that he did not know exactly how agile would evolve.
+
+### Knowledge management and token costs
+
+Jenny Cain asked how a shared company knowledge base could reduce token consumption without overwhelming agents with context. David explained **progressive disclosure**: agents retrieve relevant information when needed rather than loading everything at once. Clear organization reduces unnecessary searching and irrelevant context.
+
+Lizzy Pine asked how the company identifies waste. David emphasized clean, current documentation and monitoring individual agent steps. His team reviews stale documents and investigates spikes in token usage or context growth. His answer connected cost control to information quality and workflow design, rather than simply choosing a cheaper model.
+
+### Mistakes, security, and specialist review
+
+I asked how people can recognize mistakes when agents help them work outside their expertise, such as building a website without noticing security vulnerabilities.
+
+David explained that teammates review each other’s work with agent assistance. When they discover recurring problems, they add checks to the shared harness through guardrails, hooks, and evaluations. This turns an individual correction into a safeguard for later work.
+
+### Databases and interfaces
+
+Dominic asked how agents might change databases and graphical interfaces. David described agents querying databases and generating reports directly.
+
+He expected interfaces to evolve rather than disappear, introducing the idea of Generative UI (GenUI): an interface generated around a user’s immediate task. He did not explain the database safeguards in enough detail to evaluate them.
+
+### Getting started and other clarifications
+
+Paul also asked where beginners should start given the number of available tools. David suggested Claude Code or Codex CLI and mentioned Pi and Hermes as additional harness options. His main advice was to choose a meaningful problem rather than wait to master every tool.
+
+John asked what a “lead” meant; David defined it as a potential customer or partner.
+
+## My reflection
+
+My question focused on the gap between being able to produce something and being qualified to evaluate it. In my own field, I can recognize some errors because I understand the work. When an agent helps me move into an unfamiliar area, I may not know which questions to ask or which mistakes to look for.
+
+David’s answer clarified that his examples were not simply about individuals doing everything independently. They also depended on specialist review and shared safeguards. However, my question remains partly open: adding checks after discovering a mistake helps prevent repetition, but it does not explain how every unfamiliar mistake will be detected in the first place.
+
+This connects to my oceanographic data-processing work. An agent could produce code that runs and generates convincing figures while mishandling calibration, quality-control flags, or cruise-specific exceptions. Domain expertise helps determine what needs to be checked and whether an output makes scientific sense. The useful application is therefore not just faster code generation, but better-tested and more repeatable workflows.
+
+I would also distinguish higher output from better outcomes. The reported increase in features was interesting, but feature counts alone do not show reliability or usefulness. I would want to understand defect rates, review effort, user outcomes, and whether the same work required less total human effort before treating that increase as a complete measure of productivity.
+
+This also makes me cautious about broad claims regarding the future of agentic work. Faster development can change how teams operate, but it does not automatically show which roles will disappear, how much supervision agents will require, or whether gains will persist as systems become more complex. The long-term advantage may depend less on raw generation speed and more on whether organizations can turn repeated experience into better checks, shared knowledge, and more reliable workflows.
+
+Similarly, I would qualify David’s criticism of organizations that move slowly. Resistance to learning can be limiting, but caution may also reflect legitimate responsibilities involving sensitive data or high-consequence decisions. The important distinction is whether an organization blocks improvement entirely or creates safe ways to experiment.
+
+My main takeaway is that agents expand what people can attempt, while judgment and responsibility remain essential. A practical starting point is a bounded problem with clear checks, followed by improvements based on what succeeds and what fails.
+
+## Tools and resources mentioned
+
+- **Claude Code and Codex CLI:** Tools discussed for beginning agent-assisted work.
+
+- **Pi and Hermes:** Additional agent harness options David offered to share through Ethan.
+
+- **GitHub and pull requests:** Discussed as part of the review process.
+
+- **Star Index and Tatsu Works’ shared harness:** Internal systems demonstrated by David.
+
+- **Supermemory and vector databases:** Discussed in connection with providing agents access to relevant context and knowledge.
+
+- **Slite:** Mentioned in the discussion about keeping company documentation current and reducing stale information.
+
+- **Grafana:** Used as an example when discussing conventional dashboards and how agents might change data exploration.
+
+## One idea I took from the seminar
+
+Lim described how his team turns recurring mistakes into checks that become part of its shared agent harness. My interpretation is that verification belongs inside the workflow. It can shape the next attempt as well as determine whether the current result is ready to use.
+
+![My interpretation of the review process in Lim’s talk. A person checks each draft and returns feedback before accepting it.](../../../assets/review.svg){#fig-review fig-alt="A person defines the task and an agent drafts a result. A person checks it and either requests a revision or accepts the result."}
+
+## Peer feedback and source
+
+Scott Nicolas reviewed my scribe for ICS 601. He highlighted the organization, the Q&A and the connection to oceanographic data processing. He suggested trimming repetitive examples and probing claims about productivity and the future of agentic work more deeply.
+
+I revised *Working in the Agentic Era* after peer review. The reflection is my own. The diagram above is my interpretation of the review process.
+
+[Return to the semester timeline](../index.qmd#seminars) · [Try an evaluation](../../../tutorials/evaluations/index.qmd)

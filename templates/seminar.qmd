@@ -1,0 +1,31 @@
+---
+draft: true
+status: draft
+kind: reflection
+content-id: replace-with-stable-slug
+course: replace-with-course-id
+semester: replace-with-year-and-term
+title: "Check the title against the final course record"
+speaker: "Verified speaker name"
+description: "One idea the reader can follow."
+author: "Author of the reflection"
+published-title: Session date
+date: null
+session: null
+date-modified: null
+categories: []
+topics: []
+rights: "Confirm the scope before review"
+---
+
+## The discussion
+
+Attribute the selected idea or exchange. Distinguish paraphrase from quotation.
+
+## My reflection
+
+Insert only the author's supplied reflection or an approved public excerpt.
+
+## Sources and credit
+
+Credit the event, speaker, collaborators and any authorized peer review. Keep restricted handouts and class links private.

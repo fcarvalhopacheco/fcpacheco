@@ -1,0 +1,29 @@
+[workspace]
+name = "field-notes"
+version = "1.0.0"
+channels = ["conda-forge"]
+platforms = ["osx-64", "osx-arm64", "linux-64"]
+
+[dependencies]
+python = "3.12.*"
+matplotlib-base = ">=3.9,<4"
+opentelemetry-sdk = ">=1.28,<2"
+
+[feature.lab.dependencies]
+jupyterlab = "4.6.*"
+ipykernel = ">=6,<8"
+
+[environments]
+default = { features = [], solve-group = "lesson" }
+lab = { features = ["lab"], solve-group = "lesson" }
+
+[activation.env]
+PYTHONNOUSERSITE = "1"
+MPLCONFIGDIR = "$PIXI_PROJECT_ROOT/.local/matplotlib"
+MPL_IGNORE_SYSTEM_FONTS = "1"
+IPYTHONDIR = "$PIXI_PROJECT_ROOT/.local/ipython"
+JUPYTER_CONFIG_DIR = "$PIXI_PROJECT_ROOT/.local/jupyter"
+JUPYTER_RUNTIME_DIR = "$PIXI_PROJECT_ROOT/.local/jupyter-runtime"
+
+[feature.lab.tasks]
+notebook = "jupyter lab"

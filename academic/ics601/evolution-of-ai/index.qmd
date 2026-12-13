@@ -1,0 +1,60 @@
+---
+title: 'Evolution of AI: what changed, and what still needs checking'
+description: A practical comparison of rule-based, statistical, deep learning, and tool-using systems.
+author: Fernando Carvalho Pacheco
+content-id: evolution-of-ai
+kind: guide
+course: ics601
+semester: 2026-fall
+session: '2026-08-26'
+date: '2026-08-26'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- evaluation
+categories:
+- ICS 601
+- Artificial intelligence
+- Evaluation
+aliases:
+- /posts/ics601/evolution-of-ai/index.html
+subtitle: Course introduction
+references:
+- id: seminar
+  type: speech
+  title: ICS 601 course launch and Evolution of AI
+  author:
+  - family: Chung
+    given: Ethan
+  issued:
+    date-parts:
+    - - 2026
+      - 8
+      - 26
+  genre: Course materials
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+---
+
+Can software recognize a questionable salinity reading? On August 26, the course opened with the development of AI from expert systems through learned models and tool-using assistants [@seminar]. Here’s a way to compare those approaches on a problem from oceanography.
+
+## Four ways to make a decision
+
+| Approach | Where behavior comes from | What to check |
+| --- | --- | --- |
+| Expert system | Human-written rules | Rule coverage, conflicts, and edge cases |
+| Statistical learning | Fitting a model to examples | Training and test splits, distributions, error rates |
+| Deep learning | Parameters and learned representations across layers | Measurement quality, generalization and out-of-distribution behavior |
+| Tool-using assistant | A learned model plus tools, permissions and workflow | Selection of tools, evidence, cost, safety and final output |
+
+: What to check in four types of AI system. This comparison is an educational example. {#tbl-ai}
+
+A transformer uses attention to relate tokens to their context. When a model trained to predict those tokens becomes part of an assistant, the application can connect it to tools such as [a database lookup](../../../tutorials/access/index.qmd). At that point the checks need to cover the user’s identity, access to data and the actions each tool permits.
+
+## Try a small comparison
+
+Take a salinity quality-control task. Define a rule for a missing value, then decide which cases need context from neighboring casts or an instrument service record. A fixed rule can flag a missing reading reliably. It cannot explain a calibration drift without more evidence. A model might help triage unusual records, but a domain expert should still review them.
+
+Your written checks should separate observable evidence from a proposed explanation. If two methods appear to tie on a small example, increase case diversity rather than treating the tie as proof of reliability. For an implementation of this distinction, continue to [the evaluation tutorial](../../../tutorials/evaluations/index.qmd).

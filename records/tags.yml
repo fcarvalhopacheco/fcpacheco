@@ -1,0 +1,25 @@
+# Canonical slugs map to Quarto category labels. Case matters.
+ai-agents: AI agents
+artificial-intelligence: Artificial intelligence
+data-management: Data management
+evaluation: Evaluation
+git: Git
+github-pages: GitHub Pages
+governance: Governance
+homebrew: Homebrew
+hugo: Hugo
+ics-601: ICS 601
+macos: macOS
+observability: Observability
+oceanography: Oceanography
+papermod: PaperMod
+privacy: Privacy
+probability: Probability
+python: Python
+reproducibility: Reproducibility
+scientific-computing: Scientific computing
+security: Security
+sqlite: SQLite
+work: Work
+writing: Writing
+yaml: YAML

@@ -1,0 +1,51 @@
+---
+title: 'AI and the Transformation of Work: Career Threats and Opportunities'
+description: What changes for organizations and early-career workers when automation reshapes a workflow?
+author: Fernando Carvalho Pacheco
+content-id: sanjiv-nathwani
+kind: reflection
+course: ics601
+semester: 2026-fall
+session: '2026-11-18'
+date: '2026-11-18'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- agents
+categories:
+- ICS 601
+- Artificial intelligence
+- Work
+aliases:
+- /posts/ics601/sanjiv-nathwani/index.html
+- /academic/gcert-applied-computing/2026-fall/ics601/seminars/sanjiv-nathwani/index.html
+speaker: Sanjiv Nathwani
+subtitle: Sanjiv Nathwani · Personal reflection
+class-posted: '2026-11-25'
+references:
+- id: seminar
+  type: speech
+  title: 'AI and the Transformation of Work: Career Threats and Opportunities'
+  author:
+  - family: Nathwani
+    given: Sanjiv
+  issued:
+    date-parts:
+    - - 2026
+      - 11
+      - 18
+  genre: Guest seminar
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+toc: false
+---
+
+Nathwani’s discussion raised a question about how future professionals will develop expertise if AI takes over the basic work through which people learn. [@seminar]
+
+## My reflection
+
+Sanjiv’s talk on AI & the Transformation of Work:
+
+His talk was about how AI is changing not only the way people work but also how organizations are structured and make decisions. The real value of AI is moving beyond individual productivity toward improving entire workflows, reducing unnecessary processes, and helping organizations operate more efficiently. One of the main point was that AI should work alongside people rather than simply replace them, since human judgment, experience, and critical thinking remain essential, especially when AI makes mistakes or encounters unexpected situations. The discussion also covered how AI is changing the job market, creating demand for new skills in problem-solving, communication, knowledge management, and risk assessment, while reducing the need for some traditional entry-level tasks. Another important question was how future professionals will develop expertise if AI takes over the basic work through which people traditionally learn. Overall, the talk emphasized that successfully adopting AI is not just about having better technology, but about understanding existing processes, knowing when automation makes sense, managing risks, and finding ways to combine human knowledge with AI to produce meaningful results.

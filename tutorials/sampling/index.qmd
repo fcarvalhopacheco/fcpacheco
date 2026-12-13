@@ -1,0 +1,343 @@
+---
+title: "LLM APIs"
+description: "Change a probability distribution, make real model requests and compare the variety and accuracy of the answers."
+author: Fernando C. Pacheco
+subtitle: "September 2 · How a language model samples its next token"
+title-block-categories: false
+date-modified: "2026-12-12"
+content-id: sampling
+lesson: sampling
+kind: tutorial
+status: reviewed
+rights: "All rights reserved"
+course: ics601
+semester: 2026-fall
+session: "2026-09-02"
+class-posted: "2026-09-05"
+topics: [evaluation]
+categories: [Python, Artificial intelligence, ICS 601, Probability]
+execution: browser
+optional-execution: authenticated-api
+jupyter: python3
+aliases:
+  - /posts/ics601/llm-apis/index.html
+  - /academic/gcert-applied-computing/2026-fall/ics601/workshops/llm-apis/index.html
+---
+
+<!-- web-only -->
+::: {.eyebrow}
+[ICS 601](../../academic/ics601/index.qmd#workshops) · Workshop 1 of 4
+:::
+<!-- /web-only -->
+
+Which is more useful to a librarian, five ways to describe a shelf or one reliable answer about where the book belongs? A language model can help with both a factual lookup and a brainstorming session. We’ll vary one setting at a time and measure how well it does each job.
+
+<!-- web-only -->
+::: {.download-links}
+[Run in browser](../../labs/notebooks/index.html?path=sampling.ipynb){.btn .btn-primary data-noresolveinput="true"}
+[Lesson ZIP](../../downloads/sampling.zip){download="sampling.zip"}
+[Download notebook](../../downloads/sampling.ipynb){download="sampling.ipynb"}
+[Python source](../../downloads/sampling.py){download="sampling.py"}
+[Quarto source](../../downloads/sampling.qmd){download="sampling.qmd" data-noresolveinput="true"}
+:::
+
+**Predict a token, change the temperature and rerun the experiment.** [Try the sampling controls](#try-a-new-shortlist) or open the notebook to edit the Python. The local and hosted examples both start from your own terminal.
+
+No account or installation is needed for the notebook. Let it load Python, then run cells from the top with **Shift+Enter**. Use a current browser with an internet connection and keep private data and keys out of the notebook. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+<!-- /web-only -->
+
+The first experiment uses five invented scores, arithmetic and a little Python. You’ll turn them into probabilities, draw 2,000 samples and catch a plausible but incorrect reply. Then you can repeat the two writing tasks with a real model. Expect its answers to vary.
+
+## What happens when you send a prompt?
+
+A large language model (LLM) predicts pieces of text called **tokens**. A tokenizer splits your input into pieces and assigns each an ID. A piece can be as small as part of a word, a space or some punctuation. Two models may split the same sentence differently. Counts from the model are more useful for budgeting than a word count.
+
+A **prompt** asks for a result. In a chat, messages also describe who said what. A system instruction can set general behavior, a user message gives the task and an assistant message contains a reply. The **context window** limits how many tokens can fit in one interaction, including the history and generated output. A long history leaves less room for an answer.
+
+During **inference**, the model scores possible next tokens. A sampling rule chooses one. The model now has a longer sequence to work with and repeats the process until it reaches a stopping condition. Our first calculation isolates just one of those steps. The five scores stay fixed on every draw.
+
+```{python}
+#| label: verify-environment
+#| include: false
+import os
+import sys
+from pathlib import Path
+
+assert Path(sys.executable).samefile(os.environ["QUARTO_PYTHON"])
+assert Path(sys.prefix).resolve() == Path(os.environ["CONDA_PREFIX"]).resolve()
+assert sys.version_info[:2] == (3, 12)
+```
+
+## Choose a temperature
+
+We will compare five candidates, A through E. A **logit** is a score before normalization. A larger logit makes a candidate more likely. Temperature controls how strongly those differences count.
+
+```{python}
+temperature = 1.0
+logits = [4, 3, 2, 1, 0]
+print(f"Temperature = {temperature:g}")
+```
+
+## From logits to probabilities
+
+**Softmax** turns scores into probabilities that sum to one. Let $z_i$ be the score for token $i$, $m$ the largest score and $T$ a positive temperature. We subtract $m$ before taking the exponential to avoid very large numbers. This scales every weight by the same factor, so it cancels out of the ratio in @eq-softmax.
+
+$$
+P_i = \frac{\exp((z_i - m)/T)}
+{\sum_j \exp((z_j - m)/T)}
+$$ {#eq-softmax}
+
+**Top-k** keeps at most the k highest scores. **Top-p**, also called nucleus sampling, keeps the smallest descending prefix whose probability reaches p [@holtzman2020]. Here we apply k first, normalize, then apply p and normalize again.
+
+```{python}
+#| label: sampling-kernel
+from math import exp, fsum, isfinite
+
+
+def distribution(scores, temperature=1.0, k=5, p=1.0):
+    if not scores or not all(isfinite(x) for x in scores):
+        raise ValueError("Provide at least one finite score and no missing values.")
+    if not isfinite(temperature) or temperature < 0:
+        raise ValueError("Temperature must be finite and nonnegative.")
+    if type(k) is not int or not 1 <= k <= len(scores) or not 0 < p <= 1:
+        raise ValueError("Use 1 ≤ k ≤ candidate count and 0 < p ≤ 1.")
+    order = sorted(range(len(scores)), key=scores.__getitem__, reverse=True)[:k]
+    best = order[0]
+    result = [0.0] * len(scores)
+    if temperature == 0:
+        result[best] = 1.0
+        return result
+    weights = [exp((scores[i] - scores[best]) / temperature) for i in order]
+    threshold = p * fsum(weights)
+    for count, i in enumerate(order, 1):
+        result[i] = weights[count - 1]
+        if p < 1 and fsum(weights[:count]) >= threshold:
+            break
+    remaining = fsum(result)
+    return [w / remaining for w in result]
+```
+
+For zero temperature the code takes the first maximum. This is a separate greedy rule because the formula would divide by zero. Ties follow the original order.
+
+```{python}
+top_k, top_p = 5, 1.0
+probabilities = distribution(logits, temperature, top_k, top_p)
+print("A probability:", f"{probabilities[0]:.6f}")
+assert abs(sum(probabilities) - 1) < 1e-12
+```
+
+## Compare the candidates
+
+```{python}
+#| label: fig-distribution
+#| fig-cap: "Next-token probabilities from the five synthetic logits. The bars use the settings above."
+#| fig-alt: "At the initial settings, A has about 64 percent of the probability. B has 23 percent and the remaining three have about 13 percent together."
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
+
+fig, ax = plt.subplots(figsize=(7, 3.4), layout="constrained")
+bars = ax.bar(list("ABCDE"), probabilities, width=0.62, color="#126c73")
+ax.bar_label(bars, labels=[f"{v:.1%}" for v in probabilities], padding=4)
+ax.yaxis.set_major_formatter(PercentFormatter(1))
+ax.set(ylim=(0, 1.12), ylabel="Probability", xlabel="Candidate token")
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+```
+
+At the initial settings A is most likely, yet about one draw in three will choose another token. Set `temperature` to 2, then rerun the calculation to redraw @fig-distribution. The chance of A should decrease to about 43%.
+
+<!-- web-only -->
+## Try a new shortlist
+
+Start with the default values. Next try k = 1, then reset and try p = 0.8. Compare how many candidates survive. The form runs the same Python function as the notebook inside a browser worker.
+
+{{< include ../../assets/_exercise.html >}}
+<!-- /web-only -->
+
+## Repeat a draw
+
+A distribution says what could happen. A sample tells us what happened in one run. A **seed** starts the pseudorandom generator in a known state. We create a separate generator so that rerunning an unrelated cell cannot move it along.
+
+```{python}
+#| label: trials
+from collections import Counter
+from random import Random
+
+
+def repeat(probs, trials=2000, seed=601):
+    rng = Random(seed)
+    draws = rng.choices("ABCDE", weights=probs, k=trials)
+    return Counter(draws)
+
+
+counts = repeat(probabilities)
+print("Draws:", dict(sorted(counts.items())))
+print("Observed share of A:", f"{counts['A'] / 2000:.1%}")
+assert counts == repeat(probabilities)
+assert sum(counts.values()) == 2000
+```
+
+At the defaults A appears 1,273 times out of 2,000, close to its theoretical share. Compare `repeat(probabilities, trials=20)["A"] / 20` with `repeat(probabilities, trials=20000)["A"] / 20000`. The observed share fluctuates. Larger samples usually get closer to the target, although each increase in sample size need not reduce the error. A fixed local seed cannot guarantee repeatable responses from a hosted model whose version may change.
+
+## Check a structured answer
+
+An application programming interface (**API**) lets Python ask another program to do work. In this lesson Python sends an HTTP POST request with a JSON object containing the model name, task and output requirements. The service responds with a status code and a body. On success that body can contain the generated text, a stop reason and token counts. On failure you may receive an error instead of any text.
+
+Suppose an API must extract a code and its source. The record says **box R7 is in shelf 4, source note-3**. JSON gives us field names we can check. Parsing JSON is only the first test. We also need to check types, allowed fields and agreement with the record.
+
+```{python}
+#| label: structured
+import json
+
+
+def grade_response(text):
+    try:
+        item = json.loads(text)
+    except (json.JSONDecodeError, TypeError):
+        return "invalid JSON"
+    if not isinstance(item, dict) or set(item) != {"box", "shelf", "source"}:
+        return "wrong fields"
+    if (type(item["shelf"]) is not int
+            or not all(isinstance(item[key], str) for key in ("box", "source"))):
+        return "wrong types"
+    expected = {"box": "R7", "shelf": 4, "source": "note-3"}
+    return "verified" if item == expected else "disagrees with record"
+
+
+# These are simulated API replies.
+replies = [
+    '{"box":"R7","shelf":4,"source":"note-3"}',
+    '{"box":"R7","shelf":4,"source":"note-2"}',
+    '{"box":"R7","shelf":"4","source":"note-3"}',
+]
+checks = [grade_response(reply) for reply in replies]
+print(checks)
+assert checks == ["verified", "disagrees with record", "wrong types"]
+```
+
+All three strings parse. Only the first passes. The second names the wrong source and the third supplies text where the application expects an integer. For an open-ended answer, a field comparison alone would tell us very little about its quality.
+
+## What happened in class
+
+The class used the OpenAI Python client with a university gateway for authorized participants. We inspected the available models and a first response, then varied sampling settings and measured how much the outputs changed. A gateway can mediate access to models, apply institutional policies and account for usage. The local and public API options below are independent ways to practice the same comparisons.
+
+In the September 2 workshop I used Ethan Chung’s notebook and compared five trials per task at each temperature. I expected temperature 0 to give more consistent answers when extracting information. These are observations from my September 5 write-up. They are separate from the five synthetic logits above.
+
+| Measure over five trials | Temperature 0 | Temperature 1.3 |
+|:--|--:|--:|
+| Distinct extraction patterns | 2 | 5 |
+| Main brainstorming ideas | 1 | 5 |
+
+: Distinct patterns and ideas recorded in the original classroom experiment. {#tbl-classroom}
+
+None of the brainstorming responses met every requirement. One stayed within budget but omitted the two-week test. Greater variety by itself did not make a response more useful.
+
+Some providers offer a **reasoning effort** setting that changes how much computation a model can spend on a task. This acts separately from next-token temperature. The saved results from five trials per setting gave the following means.
+
+| Effort | Latency (s) | Output tokens |
+|:--|--:|--:|
+| None | 1.6803 | 124.4 |
+| Low | 2.4582 | 198.6 |
+| Medium | 2.3324 | 200.2 |
+
+: My saved classroom notebook, cell 26. The grading summary in cell 28 has missing values. {#tbl-effort}
+
+My write-up described a tie. With grades missing from the saved summary I can compare response times and token counts, but I can’t verify equal accuracy. With one prompt and five trials I would also avoid generalizing latency differences to other tasks.
+
+## Make a real local request
+
+Download the lesson ZIP and extract it. Open a terminal in the folder with `pixi.toml`. The first run needs internet access for the Python environment.
+
+```bash
+pixi run --locked python downloads/sampling.py
+```
+
+<!-- web-only -->
+[Install Pixi](../../getting-started/pixi.qmd) · [Use the notebook locally](../../getting-started/notebooks.qmd#local)
+<!-- /web-only -->
+
+Close the chart window to let the script finish. Look for `A probability: 0.636409`. To move from fixed scores to generated text, use Ollama with a locally installed chat model. The example uses `qwen3:4b`, roughly 2.5 GB of weights plus working memory. Choose a smaller installed tag if needed.
+
+<!-- web-only -->
+[Set up a local model and check its license](../../getting-started/models.qmd#first-request)
+<!-- /web-only -->
+
+First list your installed models, then ask for the same three fields you checked above.
+
+```bash
+ollama list
+pixi run --locked python examples/provider.py qwen3:4b --local --task extract --temperature 0
+```
+
+Open `examples/provider.py` and compare the printed prompt with `PROMPTS["extract"]`. In `examples/transport.py`, `local_chat` sends a user message to Ollama’s [chat endpoint](https://docs.ollama.com/api/chat). It requests a single response and supplies a [JSON schema](https://docs.ollama.com/capabilities/structured-outputs) with the required fields. It limits the answer to 384 tokens. The script checks that generation finished before grading the returned text.
+
+A complete answer should identify box R7, shelf 4 as an integer and source note-3. Record the grade, elapsed seconds and token counts even if it fails. A model can satisfy the schema and still get the shelf wrong. The first trial may include time to load weights.
+
+### Vary one setting at a time
+
+Begin with two batches of five extraction attempts.
+
+```bash
+pixi run --locked python examples/provider.py qwen3:4b --local --task extract --trials 5 --temperature 0
+pixi run --locked python examples/provider.py qwen3:4b --local --task extract --trials 5 --temperature 1.3
+```
+
+Run the same pair with `--task brainstorm`. This time the model proposes a 14-day test to reduce paper use in a library, with a budget of at most US$50. A machine can check the duration, budget and presence of an idea. You decide whether staff could carry it out and measure a change.
+
+For a longer experiment, keep the model and prompt fixed. Choose one row, run five trials per value and restore the other settings between rows. These are **local** controls. A provider can change the order of filtering or support a different set of options.
+
+| Question | Vary | Keep fixed |
+|:--|:--|:--|
+| Does the answer change gradually? | `--temperature` at 0, 0.7, 1.4 and 2 | Top-p 1 and top-k 40 |
+| How does narrowing the mass affect variety? | `--top-p` at 0.2, 0.7 and 1 | Temperature 1 and top-k 40 |
+| What happens with only one choice? | `--top-k` at 1, 5 and 40 | Temperature 1 and top-p 1 |
+
+: One-factor comparisons. Pass `--temperature 1` explicitly for the last two rows. The local script defaults to zero. {#tbl-settings}
+
+Compare the number of **distinct strings** with the number of **distinct ideas**. The script also computes a distance for each of the ten pairs of replies. It splits both texts into sets of words, divides the size of their intersection by the size of their union and subtracts that fraction from one. A mean Jaccard distance near zero means the replies share much of their vocabulary. JSON keys also count, and reversing the order of the words can leave this score unchanged. Keep a separate count of answers that actually met the requirements.
+
+### Check a scientific answer
+
+```bash
+pixi run --locked python examples/provider.py qwen3:4b --local --task report
+```
+
+Read the abstract of [WHOTS Data Report 19](https://doi.org/10.5281/zenodo.17957338). Find the date WHOTS-19 went into the water and the date it came out. The program supplies two short summaries of those events. Check for `2023-06-17` and `2024-06-06` respectively. Which cruise recovered the mooring? Check the abstract even if the automatic grade says `verified`. The program compares the answer to its own stored dates.
+
+## Optional API comparison
+
+You can send one of these fixed tasks to OpenAI using the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create). Each run can incur a charge. You need internet access, an API account with billing set up, and a key you control. Enter it only at the hidden prompt in your own terminal. The client sends the key for authentication over HTTPS, together with the model ID, task text, requested schema and generation settings. No local model is required for this path.
+
+<!-- web-only -->
+[Check account setup, current prices and key handling](../../getting-started/keys.qmd#openai)
+<!-- /web-only -->
+
+```bash
+pixi run --locked python examples/provider.py gpt-6-luna --send --task extract --effort none
+```
+
+Compare the grade with the local result. Record the date, model, prompt, settings, elapsed time and usage. For ordinary uncached text, multiply the input token count by the input price per million tokens and do the same for the output, add the two amounts and divide by one million. Check the provider’s actual usage record for adjustments. A different model and service change several factors at once.
+
+The hosted example uses [structured output](https://developers.openai.com/api/docs/guides/structured-outputs) and [reasoning effort](https://developers.openai.com/api/docs/models/gpt-6-luna). It refuses temperature, top-k, top-p and repeated calls in hosted mode. To study effort, first decide on a spending limit. Each deliberate repeat with `--effort low` or `--effort medium` is a separate billable request. Grade each attempt against the same source.
+
+### Diagnose a failed request
+
+- **Invalid option.** Try `--local --temperature 3`. The command should stop before requesting inference. Check each model’s supported settings.
+- **Model missing or service unavailable.** Check the exact tag in `ollama list` and confirm the local service is running. For a timeout, check memory pressure and try a smaller model.
+- **Missing key or access denied.** Cancel the prompt and check account access and billing locally. Keep the key out of logs and notebooks.
+- **Malformed JSON.** Try `grade_response("{")` in the notebook. Expect `invalid JSON`. For a missing field or wrong type, compare the response with the schema.
+- **Unexpected response.** A refusal, an incomplete answer and a missing result are different from a factually incorrect answer. Record the failure category. A timed-out hosted request may already have been processed. Check usage before trying again.
+
+## Check and extend
+
+Run from a clean kernel. At temperature 1, k = 5 and p = 1, the probability of A rounds to 0.636409. At k = 1 it becomes 1. If Python reports an undefined name, run the preceding definitions first. Invalid k or p values raise a `ValueError`. Restore the allowed range before comparing experiments.
+
+1. Predict which candidates remain for p = 0.8. Verify that the distribution is approximately 73.11% A and 26.89% B.
+2. Compare a new seed with the original. Which quantities change even though the probabilities stay fixed?
+3. Remove `source` from the first reply. Check that the result is `wrong fields`.
+
+These examples extend the ICS 601 LLM APIs workshop. For the motivation behind nucleus sampling, see the original paper [@holtzman2020].
+
+<!-- web-only -->
+[Next, give an assistant a limited SQLite lookup](../access/index.qmd) · [Back to ICS 601](../../academic/ics601/index.qmd#workshops)
+<!-- /web-only -->

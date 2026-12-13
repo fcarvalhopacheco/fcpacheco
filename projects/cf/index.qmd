@@ -1,0 +1,59 @@
+---
+title: CF standard names
+description: A short variable name can hide the difference between a measurement per kilogram and one per cubic metre. Both need a precise meaning.
+author: Fernando Carvalho Pacheco
+content-id: cf
+kind: project
+project-id: cf
+order: 5
+project-role: Co-proposer of biogeochemical standard names
+methods: [CF conventions, NetCDF, Controlled vocabularies]
+project-url: https://cfconventions.org/Data/cf-standard-names/docs/standard-name-contributors.html
+related-projects: [mets, spots, hot]
+related-publications: [spots-data]
+status: reviewed
+date-modified: "2026-12-12"
+categories: [Oceanography, Data management, Scientific computing]
+topics: [methods, data]
+rights: All rights reserved
+---
+
+What does a variable called `dop` measure? In a seawater sample it might mean dissolved organic phosphorus. Even if we agree on that, we still need to know how the lab reported the result.
+
+The [Climate and Forecast (CF) conventions](https://cfconventions.org/) give scientists a shared way to describe variables in NetCDF files. A program can keep the short name it already uses and add a `standard_name` attribute that software can look up. That lookup connects two files even when their authors chose different abbreviations.
+
+## One sample, two quantities
+
+Suppose a fictional lab sends a file with this variable definition.
+
+```text
+float dop(sample) ;
+    dop:long_name = "DOP" ;
+```
+
+The lab confirms that the values are micromoles of dissolved organic phosphorus per kilogram of seawater. Now I can describe the values without changing them. Here is the same variable in NetCDF’s text notation.
+
+```text
+float dop(sample) ;
+    dop:long_name = "Dissolved organic phosphorus" ;
+    dop:standard_name =
+        "moles_of_dissolved_organic_phosphorus_per_unit_mass_in_sea_water" ;
+    dop:units = "umol kg-1" ;
+```
+
+For a value per unit **volume** the corresponding name is `mole_concentration_of_dissolved_organic_phosphorus_in_sea_water`. The [CF table](https://cfconventions.org/Data/cf-standard-names/current/build/cf-standard-name-table.html) gives canonical units of mol kg⁻¹ for the first quantity and mol m⁻³ for the second. Compatible scaled units are allowed.
+
+Changing the name alone would give the wrong answer. For example, take **0.20 µmol/kg** and assume a density of **1,025 kg/m³** for the sample. Multiplication gives **205 µmol/m³**, or 0.205 µmol/L. The density in this exercise is illustrative. For a real conversion, establish the water properties and reference conditions that apply to the sample.
+
+## How names reach the table
+
+I worked with Fernando Santiago-Mandujano and Karin Bjorkman on proposals for Hawaiʻi Ocean Time-series variables. Andrew Barna joined us on the second and third groups. We submitted names, proposed units and definitions, then discussed wording with reviewers. A name that works at one station needs to make sense to someone using another program’s data.
+
+- **September 2021** · Our [first 25 proposals](https://github.com/cf-convention/vocabularies/issues/151) included the per-volume phosphorus term. The [version 79 table](https://cfconventions.org/Data/cf-standard-names/79/build/cf-standard-name-table.html) records the outcome.
+- **October 2021** · Our [second group of 19](https://github.com/cf-convention/vocabularies/issues/169) went through several revisions. The [reviewers paused three phycoerythrin terms](https://github.com/cf-convention/vocabularies/issues/169#issuecomment-2256116231). The rest were accepted and the issue closed in 2023.
+- **December 2022** · The [third group](https://github.com/cf-convention/vocabularies/issues/145) covered HOT and the CLIVAR and Carbon Hydrographic Data Office (CCHDO). It included the per-mass term in the example above. The [editor confirmed publication of all 16 in version 83](https://github.com/cf-convention/vocabularies/issues/145#issuecomment-2256104582).
+
+For a new file, I would check the current definition and units, then retain the analytical method, sample identifiers and quality flags. Even a perfect name cannot tell you how the sample was collected.
+
+::: {data-records="related-cf"}
+:::

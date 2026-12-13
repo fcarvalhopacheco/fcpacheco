@@ -1,0 +1,54 @@
+---
+status: reviewed
+title: Working in a Jupyter notebook
+description: Run cells in order, save an experiment and check it in a fresh kernel.
+---
+
+A notebook is a file ending in `.ipynb`. It combines text cells, code cells and saved output. A running Python session is called a **kernel**. It remembers names between cells. Opening a notebook with visible results does not mean the kernel has run the code.
+
+## Recognize the two kinds of cells
+
+A **Markdown cell** holds an explanation, heading, link or equation. Double-click it to see the source. **Shift+Enter** formats it again. A **code cell** has an empty pair of square brackets or a number on its left. Running it sends the text to the kernel. A printed result, a graph or an error appears below.
+
+Try two code cells in a copy of the notebook. In the first enter `depth = 12`. In the second enter `print(depth * 2)`. Run both in order to see 24. Change 12 to 20 and run only the second cell. You’ll still see 24 because editing a cell leaves the kernel unchanged. Run both again to see 40.
+
+## In the browser {#browser}
+
+[Open the sampling notebook](../labs/notebooks/index.html?path=sampling.ipynb){.btn .btn-primary data-noresolveinput="true"}
+
+1. Wait for the hollow circle beside **Python (Pyodide)** in the toolbar. On a small screen, check the **…** menu. The editor can appear before the kernel is ready. The first run fetches Python and packages. A blocked network or a device with little memory can interrupt loading.
+2. Select the first Python cell. Press **Shift+Enter** to run and advance, or use the triangular Run control. A number appears to the left of a completed cell. An asterisk means the kernel is busy.
+3. Work down the document. Check that the first probability rounds to 0.636409. Change `temperature = 1.0` to `temperature = 2.0`, then rerun that cell and the ones below it. Look for 0.428656 and a shorter first bar.
+4. Select **Save and create checkpoint** in the notebook toolbar, then **File → Download**. The exported notebook includes your edited code and saved results. Storage belongs to this browser and site. A private window or cleared site data can remove it.
+
+### Understand the indicators
+
+**Not Trusted** concerns active content such as JavaScript in saved notebook output. It is separate from Python readiness. You can run the provided code without marking the notebook trusted. Read unfamiliar code before running it, even if a notebook is marked trusted. [Jupyter explains its trust model](https://jupyter-server.readthedocs.io/en/latest/operators/security.html#our-security-model).
+
+Check the **kernel status** control by hovering over the ring beside the kernel name. Wait for **Idle**. A nearby control opens the kernel log. A color alone doesn’t tell you whether the cell ran. Use the execution number and the printed result. If the kernel stays busy, try **Kernel → Interrupt Kernel**. If it never connects, check that your browser allows WebAssembly and site storage, reopen a fresh copy or use the local instructions below.
+
+JupyterLite runs Python on your device. The notebook may read data in this browser’s storage for the site and make network requests. Use fictional or public inputs only. Keep credentials, private datasets and unreviewed notebooks out of this workspace. An external model or database server does not start when you open a lesson.
+
+The four workshops keep their inputs in the cells. If you see a warning that Pyodide contents won’t sync with Jupyter Contents, you can still run them and download your edits. A file in the browser’s file list may be unavailable to Python’s `open()`. Use local JupyterLab for work that depends on reading files from disk.
+
+### Reset an experiment
+
+Use **Kernel → Restart Kernel and Run All Cells** to clear variables and execute the current text from the top. To undo edits, first download your work, then open the exercise in a fresh private window or upload the [original notebook](../downloads/sampling.ipynb){download="sampling.ipynb"} under a new name in the [full JupyterLite workspace](../labs/lab/index.html?path=sampling.ipynb){data-noresolveinput="true"}. Restarting a kernel leaves edited text in place.
+
+The site distributes a clean starting file. Your browser can keep an edited copy in IndexedDB even if you reload the page. To remove only one copy, download it first, open the JupyterLite file browser and remove the edited file. A private window gives you a separate temporary workspace. Clearing site data in browser settings is a wider reset. It can erase **all** notebooks and other data saved under the same host, including other project paths. Export anything you need before doing this. [More on browser storage](https://jupyterlite.readthedocs.io/en/stable/howto/configure/storage.html).
+
+## On your computer {#local}
+
+Extract the [sampling lesson](../downloads/sampling.zip). After [checking your Python environment](pixi.qmd), start the optional JupyterLab environment from the folder containing `pixi.toml`.
+
+```bash
+pixi run --locked -e lab notebook
+```
+
+Open the local URL printed in the terminal. Treat its access token as private. In JupyterLab, copy `downloads/sampling.ipynb` to a personal work folder before editing. Choose Python 3 and follow the same steps. Restart the kernel and run every cell in order. Confirm you get the same numbers from a fresh session. Shut the server down using **File → Shut Down** or its terminal prompt.
+
+## If a result looks wrong
+
+A `NameError` often means a definition was skipped. Restart and run all cells. If output changes between runs, look for a random seed, an edited input, stale files or cross-cell state. Record the inputs, version and expected result when you share a notebook.
+
+See the [JupyterLab notebook guide](https://jupyterlab.readthedocs.io/en/stable/user/notebook.html) and [file operations](https://jupyterlab.readthedocs.io/en/stable/user/files.html). Continue to [rendering with Quarto](quarto.qmd).

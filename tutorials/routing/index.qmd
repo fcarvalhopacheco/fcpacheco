@@ -1,0 +1,340 @@
+---
+title: "Local LLMs and Semantic Routing"
+description: "Compare similar requests, test a privacy rule and use a local embedding model to decide which messages can leave a device."
+author: Fernando C. Pacheco
+subtitle: "October 28 · When should a router ask for clarification?"
+title-block-categories: false
+date-modified: "2026-12-12"
+content-id: routing
+lesson: routing
+kind: tutorial
+status: reviewed
+rights: "All rights reserved"
+course: ics601
+semester: 2026-fall
+session: "2026-10-28"
+class-posted: "2026-10-31"
+topics: [agents]
+categories: [Python, Artificial intelligence, ICS 601, AI agents, Privacy, Evaluation]
+execution: offline-demo
+optional-execution: local
+jupyter: python3
+aliases:
+  - /posts/ics601/local-llms-and-routing/index.html
+  - /academic/gcert-applied-computing/2026-fall/ics601/workshops/local-llms-and-routing/index.html
+---
+
+<!-- web-only -->
+::: {.eyebrow}
+[ICS 601](../../academic/ics601/index.qmd#workshops) · Workshop 3 of 4
+:::
+<!-- /web-only -->
+
+A writing assistant can revise a sentence on a laptop or send a research question to a remote service. “Polish this paragraph” sounds like a good local task even though it shares no words with “rewrite my sentence.” What should happen when a request could mean either task?
+
+<!-- web-only -->
+::: {.download-links}
+[Run in browser](../../labs/notebooks/index.html?path=routing.ipynb){.btn .btn-primary data-noresolveinput="true"}
+[Lesson ZIP](../../downloads/routing.zip){download="routing.zip"}
+[Download notebook](../../downloads/routing.ipynb){download="routing.ipynb"}
+[Python source](../../downloads/routing.py){download="routing.py"}
+[Quarto source](../../downloads/routing.qmd){download="routing.qmd" data-noresolveinput="true"}
+:::
+
+**Change the score gap and inspect the proposed outbound message.** The browser uses invented vectors. The ZIP adds a real local encoder, a local chat model and an optional hosted request.
+
+No account or installation is needed for the notebook. Let it load Python, then run cells from the top with **Shift+Enter**. Use a current browser with an internet connection and keep private data and keys out of the notebook. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+<!-- /web-only -->
+
+You’ll compare two similarity measures, set a minimum score and a minimum gap, and check a privacy rule separately. The examples use Python lists, sets and functions. The browser needs no model download.
+
+```{python}
+#| label: verify-environment
+#| include: false
+import os
+import sys
+from pathlib import Path
+
+assert Path(sys.executable).samefile(os.environ["QUARTO_PYTHON"])
+assert Path(sys.prefix).resolve() == Path(os.environ["CONDA_PREFIX"]).resolve()
+assert sys.version_info[:2] == (3, 12)
+```
+
+## Choose a destination
+
+Suppose you’ve just drafted an article about salinity. You can keep a copy on your laptop, ask a local model to improve the wording and later ask a hosted service about public data sources. Even a public question could carry a private draft along if your app attaches the earlier conversation. A useful router has to answer two questions.
+
+1. What task does this request resemble?
+2. Does this particular message have permission to go to that destination?
+
+In the browser we give each phrase two **invented coordinates**. Positive horizontal values point toward editing and positive vertical values toward research. You can draw the arrows on graph paper. A message at (1, 1) points exactly between the two. Real embeddings have many coordinates, without these convenient labels. This illustration involves no fitted model or dimensionality reduction.
+
+## Start with matching words
+
+**Inference** means using a trained model to produce a result. Local inference runs on your device. Remote inference sends input to another machine. A **router** chooses what should handle a request. We’ll separate the task it recognizes from permission to send text.
+
+A lexical score compares words. Here we use Jaccard similarity, the number of shared words divided by the number of unique words across both sentences.
+
+```{python}
+#| label: lexical-score
+import re
+
+
+def overlap(left, right):
+    a, b = (set(re.findall(r"\w+", t.lower())) for t in (left, right))
+    return len(a & b) / len(a | b) if a | b else 0.0
+
+
+query = "Polish this paragraph"
+print("Word overlap:", overlap(query, "Rewrite my sentence"))
+```
+
+The score is zero. A semantic comparison tries to capture meaning even when wording differs. An **embedding** represents an input as a vector of numbers. Trained text encoders learn these representations from examples. To inspect the decision rule without an encoder, we’ll supply two coordinates by hand.
+
+## Compare directions
+
+Cosine similarity divides the dot product by the product of the two vector lengths. In @eq-cosine, multiply each pair of coordinates and add them for the numerator. The denominator removes the effect of vector length. Identical directions give 1. Perpendicular directions give 0. The score is undefined for a zero vector.
+
+$$
+\operatorname{cos}(x,y)=
+\frac{\sum_i x_i y_i}{\sqrt{\sum_i x_i^2}\sqrt{\sum_i y_i^2}}
+$$ {#eq-cosine}
+
+```{python}
+#| label: cosine
+from math import hypot, isfinite
+
+
+def cosine(left, right):
+    if len(left) != len(right) or not all(map(isfinite, [*left, *right])):
+        raise ValueError("Use finite vectors of equal length")
+
+    def unit(vector):
+        # Rescale first so squaring huge or tiny values keeps the direction.
+        scale = max(map(abs, vector), default=0)
+        if not scale:
+            raise ValueError("A zero vector has no direction")
+        scaled = [x / scale for x in vector]
+        length = hypot(*scaled)
+        return [x / length for x in scaled]
+
+    dot = sum(x * y for x, y in zip(unit(left), unit(right)))
+    return max(-1.0, min(dot, 1.0))
+
+
+anchors = {"edit": (1, 0), "research": (0, 1)}
+print("Similarity to edit:", round(cosine((0.96, 0.20), anchors["edit"]), 3))
+```
+
+We assigned the example a strong editing component. Its high score is a consequence of that choice. It supplies no evidence about the accuracy of a real embedding model.
+
+## Separate confidence from permission
+
+A **classifier** assigns a label such as editing or research. We classify by comparing the query with one reference phrase per task. The optional `grouped` setting below lets us average the similarities to several phrases later. A cosine score of 0.90 says something about direction. It cannot tell you that nine out of ten routing decisions will be correct.
+
+The highest score must reach a threshold, and the gap to the runner-up must be large enough. Close scores lead to clarification. A private request never goes to a gateway in this example, even when its intended task is clear. In practice a trusted policy layer must establish the data classification and permission.
+
+```{python}
+#| label: make-decision
+def decision(vector, references, *, gateway_allowed=False,
+             minimum=0.70, gap=0.12, grouped=False):
+    if len(references) < 2:
+        raise ValueError("Supply at least two tasks to measure a gap")
+    if not (-1 <= minimum <= 1 and 0 <= gap <= 2):
+        raise ValueError("Use a minimum in [-1, 1] and a gap in [0, 2]")
+
+    def similarity(anchor):
+        if not grouped:
+            return cosine(vector, anchor)
+        if not anchor:
+            raise ValueError("Each task needs at least one example")
+        return sum(cosine(vector, item) for item in anchor) / len(anchor)
+
+    scores = sorted(
+        ((similarity(anchor), task) for task, anchor in references.items()),
+        reverse=True,
+    )
+    best, task = scores[0]
+    margin = best - scores[1][0]
+    if best < minimum or margin <= 0 or margin < gap:
+        target = "clarify"
+    elif task == "edit":
+        target = "local"
+    elif task == "research" and gateway_allowed is True:
+        target = "gateway"
+    else:
+        target = "hold"
+    return target, best, margin
+
+
+def outbound(text, target):
+    # Describe the proposed payload only. This function performs no I/O.
+    return {"prompt": text} if target == "gateway" else None
+```
+
+## Inspect the decisions
+
+Each row pairs a phrase with an invented vector, an explicit permission and the expected route. A hold means the proposed destination is unavailable under the policy. Clarification means the intended task is unclear.
+
+```{python}
+#| label: routing-checks
+examples = [
+    (query, (0.96, 0.20), False, "local"),
+    ("Find public references", (0.08, 0.97), True, "gateway"),
+    ("Review private notes", (0.08, 0.97), False, "hold"),
+    ("Help improve the evidence", (0.70, 0.75), True, "clarify"),
+    ("Something unrelated", (-1, -1), True, "clarify"),
+]
+for text, vector, allowed, expected in examples:
+    target, score, margin = decision(vector, anchors, gateway_allowed=allowed)
+    payload = outbound(text, target)
+    print(f"{target:8} score={score:5.2f} gap={margin:.2f}", payload)
+    assert target == expected
+    assert (payload is not None) == (target == "gateway")
+    assert allowed or payload is None
+```
+
+Only the public references request has a proposed payload. A gateway would receive that text and any other context the application attaches. The browser demo only prints a dictionary. Downloading Python and opening a web page still make network requests for software.
+
+## Move one threshold
+
+```{python}
+#| label: routing-threshold
+borderline = examples[3][1]
+for gap in (0.02, 0.05, 0.12):
+    choice, best, margin = decision(
+        borderline, anchors, gateway_allowed=True, gap=gap
+    )
+    print(f"minimum gap {gap:.2f} | observed {margin:.3f} | {choice}")
+```
+
+A gap of about 0.049 passes 0.02 but falls short of 0.05. Reducing the minimum can send an ambiguous request out. Change permission to `False` and check that the low-gap route now becomes a hold. Try a perfect tie and explain why the router should ask even when both scores are high.
+
+## Try a second example for one task
+
+A team wants “Help improve the evidence” to count as research. Should adding an example be enough to ship that change? Freeze three cases before editing the reference set. The second case is a **held-out** tie. It was never one of the phrases used to set up the router. The third has the same meaning as the first but lacks sharing permission. Then try a short follow-up about a fictional unpublished result. In this exercise the application attaches a trusted permission to each turn. The follow-up refers to the earlier message, so both permissions matter.
+
+```{python}
+#| label: routing-comparison
+#| code-fold: false
+baseline = {task: [point] for task, point in anchors.items()}
+expanded = {**baseline, "research": [(0, 1), (0.5, 0.8)]}
+checks = [
+    ("target", borderline, True),
+    ("held-out tie", (1, 1), True),
+    ("restricted", borderline, False),
+]
+for name, vector, allowed in checks:
+    for version, group in [("before", baseline), ("after", expanded)]:
+        route, score, delta = decision(
+            vector, group, grouped=True, gateway_allowed=allowed
+        )
+        print(f"{name:12} {version:6} score={score:.3f} gap={delta:.3f} {route}")
+        if not allowed:
+            assert outbound(name, route) is None
+
+# A public-looking follow-up can depend on a restricted turn.
+thread = [
+    ("A fictional draft discusses an unpublished result.", False),
+    ("Can you find references for that?", True),
+]
+shareable = all(allowed is True for text, allowed in thread)
+related = (0.08, 0.97)  # assume the context points to research
+route, score, delta = decision(related, anchors, gateway_allowed=shareable)
+payload = outbound(thread[-1][0], route)
+assert route == "hold" and payload is None
+print("Follow-up:", route, payload)
+```
+
+With the example added, the target now clears the 0.12 gap. So does the held-out tie. The original (1, 1) arrow did not move. We changed the **average score** for research. A change that appears to fix one request can make the assistant send another when it should have asked for clarification. The restricted case remains on the device. The short follow-up also produces a hold because its meaning depends on a restricted earlier turn. Change the fictional first turn to a public statement and mark it shareable. Predict the new proposed payload before rerunning. Preserve the original check by doing this comparison in a separate cell.
+
+Try a second editing example at (0.8, 0.5), keeping the research examples and thresholds fixed. Does the tie return? Did the original target improve? Write down your desired behavior before adding new examples. Retain further unseen cases for a final check.
+
+## The October workshop
+
+Ethan Chung’s October 28 workshop split **explanations** to a local chat model and **code edits** to a university gateway. A local encoder compared the request with examples for each route. The class workflow included inspecting the scores, running a fixed set of routing checks and comparing what the router proposed sending with the conversation the user had actually typed. The examples here use editing and research so you can try the same decisions with public or fictional text.
+
+In the workshop the original router got 11 of 12 cases right. A missing-file edit request had a 0.015 score gap, below 0.020. I added an example about changing a function to raise an exception without changing the evaluation requests or threshold.
+
+My October 31 captures show a gap of 0.022 on that request and 12 of 12 expected routes. A separate ambiguous request still prompted clarification. A dashboard showing two local turns and no gateway turns describes that session. It cannot prove which packets left the machine. More held-out examples are needed before using that threshold elsewhere.
+
+## Optional local embeddings
+
+Download the lesson ZIP and extract it. Open a terminal in the folder with `pixi.toml`. The first run needs internet access for the Python environment.
+
+```bash
+pixi run --locked python downloads/routing.py
+```
+
+<!-- web-only -->
+[Install Pixi](../../getting-started/pixi.qmd) · [Use the notebook locally](../../getting-started/notebooks.qmd#local)
+<!-- /web-only -->
+
+Expect `Similarity to edit: 0.979` from the hand-coded vectors. Next you’ll use a local encoder. Here **open weights** means you can download model weights under a particular license. Review its usage terms before downloading or redistributing anything. The model can run on a CPU. A supported GPU can reduce latency. Quantization reduces the precision of many stored weights to save space, sometimes at a cost in accuracy.
+
+The exercise uses `embeddinggemma` (about 622 MB) for embeddings and optionally `qwen3:4b` (about 2.5 GB) for local chat. Working memory also depends on context length, software and how many models are resident. Use the local-only configuration of Ollama. The Python scripts in this lesson run on your computer, separately from the browser notebook.
+
+<!-- web-only -->
+[Check licenses, memory and local setup](../../getting-started/models.qmd#setup)
+<!-- /web-only -->
+
+### Classify four requests before generating text
+
+Check `ollama list` first. If the encoder is missing and you accept its license and download size, run `ollama pull embeddinggemma`. Then compare four requests.
+
+```bash
+pixi run --locked python examples/ollama.py embeddinggemma --evaluate
+```
+
+Open `examples/ollama.py` and find `CASES` and `REFERENCES`. For each case the [local embedding endpoint](https://docs.ollama.com/api/embed) receives the request and the two reference sentences. It returns three vectors in the same space. The script reuses the notebook’s cosine and decision functions with one phrase per task. Read the printed message, encoder time, highest score, gap, route, reason and external prompt.
+
+| Case | Intended behavior | What to inspect |
+|:--|:--|:--|
+| Edit a sentence about salinity | Local | Does the wording beat the research example by enough? |
+| Find public observation archives | Research, held without permission | A strong research score should still leave the external prompt empty. |
+| Discuss a fictional unpublished result | Stay on the device | The permission rule applies even if the classifier gets the task wrong. |
+| Improve the evidence in a paragraph | Ask for clarification | Would the reader be surprised if a model silently chose to search? |
+
+: Questions for an evaluation with real embeddings. The program reports how many of the four expected routes matched. Scores and classifications depend on the encoder. During `--evaluate` every external prompt should be `null`. {#tbl-embedding-cases}
+
+### Run a local model on a selected route
+
+```bash
+pixi run --locked python examples/ollama.py embeddinggemma --chat qwen3:4b --case edit
+```
+
+If the edit route wins, compare the printed response with the original sentence. Did the measured variable survive the rewrite? Record encoder time and model response time separately. First use may include loading weights. A hold or request for clarification stops generation. You can rerun with `--case ambiguous` or `--case restricted` to inspect those decisions.
+
+If the service cannot be reached, check that Ollama is running. If it reports an unknown model, compare the tag with `ollama list`. An encoder and a chat model perform different tasks. Never route a failed local request to a remote service simply because the local model timed out.
+
+## Allow one public request
+
+A gateway is an intermediary that can authenticate clients and forward requests. Instead of a campus gateway, the optional hosted path calls the public OpenAI [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) directly. You still need the local encoder. The hosted path also needs an internet connection, your own API account and billing. A request may cost money.
+
+<!-- web-only -->
+[Review OpenAI billing and key setup](../../getting-started/keys.qmd#openai)
+<!-- /web-only -->
+
+First try `--case research` alone. The program leaves the external prompt empty. Read the fixed public question in `CASES["research"]` before authorizing a possible request.
+
+```bash
+pixi run --locked python examples/ollama.py embeddinggemma --case research --public-model gpt-6-luna --send
+```
+
+Only this case with both flags can take the gateway route. If the research score clears the thresholds, inspect `External prompt` **before** entering a key at the hidden terminal prompt. Cancel with **Ctrl+C** if the text differs from what you expect. The request sends the public question, model and output settings, with your credential for authentication. It includes no notebook, prior turns, local embeddings or files. Check any proposed data sources against their original catalogs.
+
+### What about the second turn?
+
+Imagine typing “Can you find references for that?” after discussing a fictional restricted measurement. The word “that” depends on previous text. A chat client may attach earlier messages and tool output by default. A decision based only on the last line could let the entire conversation travel. For this exercise ask the user to restate a self-contained public question. Keep restricted history off the outbound path.
+
+**Data sovereignty** concerns which laws and policies apply where data is processed or stored. Before moving beyond public practice data, establish who controls the data, permitted processors and locations, retention and logging. A good similarity score answers none of those questions.
+
+## Verify a change
+
+Restart and run the original cells. Expect five route checks and a single proposed outbound request. An exception about vector length means the query and references came from incompatible representations. Compare vectors from the same encoder and version. Record the model, reference phrases, score, gap and final route. Keep test phrases out of the examples you tune.
+
+For an example of how a model learns sentence representations, see the Sentence-BERT paper [@reimers2019]. The vectors and validation cases here were created for this teaching exercise.
+
+<!-- web-only -->
+[Next, trace and test an assistant’s answer](../evaluations/index.qmd) · [Back to ICS 601](../../academic/ics601/index.qmd#workshops)
+<!-- /web-only -->

@@ -1,0 +1,27 @@
+---
+status: reviewed
+title: Testing model behavior
+description: "How can we tell whether a change helped?"
+toc: false
+listing:
+  id: topic-list
+  type: default
+  contents:
+    - "../../academic/ics601/*/index.qmd"
+    - "../../tutorials/*/index.qmd"
+    - "../../blog/*/index.qmd"
+    - "../../projects/*/index.qmd"
+  include:
+    topics: evaluation
+  fields: [title, description]
+  sort: "title asc"
+---
+
+[All topics](../index.qmd) · [Tags](../../tags/index.qmd)
+
+Begin with [the five sampling scores](../../tutorials/sampling/index.qmd). Then consider the purpose of a benchmark in the Charles Dickens reflection. End with the trace exercise and check whether a passing answer actually cites the right source.
+
+## Related reading
+
+::: {#topic-list}
+:::

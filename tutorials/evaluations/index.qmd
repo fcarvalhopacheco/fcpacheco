@@ -1,0 +1,290 @@
+---
+title: "Observability and Evaluations with Logfire"
+description: "Trace a failed lookup, repair the search index and test the same questions against a public oceanographic report."
+author: Fernando C. Pacheco
+subtitle: "November 4 · Trace a missing answer and test the fix"
+title-block-categories: false
+date-modified: "2026-12-12"
+content-id: evaluations
+lesson: evaluations
+kind: tutorial
+status: reviewed
+rights: "All rights reserved"
+course: ics601
+semester: 2026-fall
+session: "2026-11-04"
+class-posted: "2026-11-10"
+topics: [evaluation]
+categories: [Python, Artificial intelligence, ICS 601, Evaluation, AI agents, Observability]
+execution: offline-demo
+optional-execution: local
+jupyter: python3
+aliases:
+  - /posts/ics601/observability-and-evaluations/index.html
+  - /academic/gcert-applied-computing/2026-fall/ics601/workshops/observability-and-evaluations/index.html
+---
+
+<!-- web-only -->
+::: {.eyebrow}
+[ICS 601](../../academic/ics601/index.qmd#workshops) · Workshop 4 of 4
+:::
+<!-- /web-only -->
+
+An assistant can tell you *when* a seminar took place but can’t explain the speaker’s example. Should you rewrite the prompt? First find out which evidence the assistant saw.
+
+<!-- web-only -->
+::: {.download-links}
+[Run in browser](../../labs/notebooks/index.html?path=evaluations.ipynb){.btn .btn-primary data-noresolveinput="true"}
+[Lesson ZIP](../../downloads/evaluations.zip){download="evaluations.zip"}
+[Download notebook](../../downloads/evaluations.ipynb){download="evaluations.ipynb"}
+[Python source](../../downloads/evaluations.py){download="evaluations.py"}
+[Quarto source](../../downloads/evaluations.qmd){download="evaluations.qmd" data-noresolveinput="true"}
+:::
+
+**Read a trace and check the effect of repairing one missing input.** The browser uses a fictional library. The ZIP adds real OpenTelemetry spans, a local model option and an optional Logfire export.
+
+No account or installation is needed for the notebook. Let it load Python, then run cells from the top with **Shift+Enter**. Use a current browser with an internet connection and keep private data and keys out of the notebook. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+<!-- /web-only -->
+
+We’ll reconstruct that failure in a small, unrelated library example. You’ll read a trace, keep a test fixed as the data change and discover a case where a keyword alone gives false confidence. Familiarity with Python dictionaries will help.
+
+```{python}
+#| label: verify-environment
+#| include: false
+import os
+import sys
+from pathlib import Path
+
+assert Path(sys.executable).samefile(os.environ["QUARTO_PYTHON"])
+assert Path(sys.prefix).resolve() == Path(os.environ["CONDA_PREFIX"]).resolve()
+assert sys.version_info[:2] == (3, 12)
+```
+
+## Give the work a trail
+
+**Observability** is the ability to investigate what happened inside a running system using evidence it produces. A **log** records an event. A **trace** groups operations for one request. Each operation is a **span**, with its own identity and, often, a parent span. Production spans can carry timing, status and attributes. Here we’ll keep just the relationships and a small count.
+
+**Latency** measures elapsed time from a request to its response. A child span’s time can already be included in its parent’s duration. Adding every span together would overstate how long the user waited. **Monitoring** follows measurements such as latency or the number of failed lookups over time. When a count changes, find one affected request and follow its trace.
+
+**OpenTelemetry** provides standard ways to collect this information [@otel-traces]. Pydantic AI is a framework for building agents with models and tools. [Logfire’s Pydantic AI integration](https://pydantic.dev/docs/logfire/integrations/llms/pydanticai/) can record their operations. Inspect the data being collected before turning on any external export. A trace can contain sensitive text.
+
+## Make the failure visible
+
+**Retrieval** means finding evidence that could answer a question. Our **corpus** is the collection of documents available to a search. The catalog describes a library workshop, but the example belongs to a separate note. This deterministic assistant looks up a document by key and returns its contents, or declines when it has no source.
+
+```{python}
+#| label: trace-tool
+catalog = {"calendar": "Tuesday at noon"}
+
+
+def answer(documents, key, trace_id):
+    events = [
+        {"trace": trace_id, "span": 1, "parent": None, "name": "answer"}
+    ]
+    found = key in documents
+    events.append({
+        "trace": trace_id, "span": 2, "parent": 1, "name": "search",
+        "hits": int(found),
+    })
+    result = {
+        "text": documents[key] if found else "No evidence",
+        "source": key if found else None,
+    }
+    return result, events
+
+
+reply, trace = answer(catalog, "library-note", "demo-1")
+print(reply)
+for event in trace:
+    print(event)
+```
+
+Read the second line of trace data. Span 2 belongs to span 1 and found zero documents. The tool ran. It had nothing to return. The instrumented fields contain a count and identifiers, with no raw prompt or document body.
+
+## Freeze the expected behavior
+
+An **evaluation dataset** pairs representative inputs with expected behavior. We’ll require the right text, the expected source and a search under the answer span. An unrelated question should still get an honest refusal.
+
+```{python}
+#| label: fixed-cases
+cases = (
+    ("calendar", "Tuesday at noon", "calendar"),
+    ("library-note", "A catalog is like a map", "library-note"),
+    ("catering", "No evidence", None),
+)
+
+
+def evaluate(documents, dataset=cases, assistant=answer):
+    report = {}
+    for i, (key, text, source) in enumerate(dataset):
+        result, spans = assistant(documents, key, f"case-{i}")
+        report[key] = {
+            "text": result["text"] == text,
+            "source": result["source"] == source,
+            "tool": any(
+                event["name"] == "search"
+                and event["parent"] == spans[0]["span"]
+                and event["trace"] == spans[0]["trace"]
+                for event in spans[1:]
+            ),
+        }
+    return report
+
+
+def failures(report):
+    return [key for key, checks in report.items() if not all(checks.values())]
+
+
+before = evaluate(catalog)
+print("Failed:", failures(before))
+print("Missing note:", before["library-note"])
+assert failures(before) == ["library-note"]
+```
+
+The failed case has two false checks and one true one. If the tool check also failed, we would investigate the call path before editing the data.
+
+## Repair one input
+
+```{python}
+#| label: fixed-evaluation
+updated = {**catalog, "library-note": "A catalog is like a map"}
+after = evaluate(updated)
+print("Failed after adding the note:", failures(after))
+assert not failures(after)
+assert "library-note" not in catalog
+
+regression = {**updated, "library-note": "A catalog is never like a map"}
+print("Keyword present:", "map" in regression["library-note"])
+print("Regression detected:", failures(evaluate(regression)))
+assert failures(evaluate(regression)) == ["library-note"]
+```
+
+The same three cases now pass with the note added. The deliberate regression still contains “map” even though it reverses the meaning. Exact matching catches this constructed error. It would also reject an accurate paraphrase. Choose a rubric that fits the task, and keep challenging cases for future changes.
+
+## The right words through the wrong tool
+
+A **regression** is a capability that used to work and now fails a check. Suppose the software begins serving a cached calendar answer where the policy requires a fresh lookup. The cached text happens to be right today. Which evaluator catches the change?
+
+```{python}
+#| label: tool-evaluation
+#| code-fold: false
+def calendar_cache(documents, key, trace_id):
+    if key != "calendar":
+        return answer(documents, key, trace_id)
+    reply = {"text": "Tuesday at noon", "source": "calendar"}
+    return reply, [
+        {"trace": trace_id, "span": 1, "parent": None, "name": "answer"},
+        {"trace": trace_id, "span": 2, "parent": 1, "name": "cache"},
+    ]
+
+
+cached = evaluate(updated, assistant=calendar_cache)
+assert cached["calendar"] == {"text": True, "source": True, "tool": False}
+assert failures(cached) == ["calendar"]
+print("Tool check caught:", failures(cached)[0])
+
+for label, report in [("before", before), ("after", after), ("cache", cached)]:
+    passed = len(report) - len(failures(report))
+    print(f"{label}: {passed}/{len(report)} cases passed")
+```
+
+A check on the answer alone would pass the cached version. All three checks together give two, three and two passing cases respectively. Keep those named cases beside any aggregate. The first and last versions have the same pass count but fail for different reasons.
+
+For less predictable text, ask a person to compare the claim with its source and explain any unsupported parts. A model acting as a judge can help flag responses for review. A judge can share a model’s blind spots, miss a negation or change its score when you rephrase the rubric. Compare its judgments with a human-labeled sample before relying on them.
+
+## What I saw in Logfire
+
+The November 4 workshop used a model-backed assistant with a schedule tool and a search tool for course notes. We could follow a question through model calls and tool calls, inspect their inputs and outputs and rerun [Pydantic Evals](https://ai.pydantic.dev/evals/) cases. A date question can succeed from a calendar. Explaining a speaker’s example needs the right document.
+
+In Ethan Chung’s workshop, the course assistant could find the schedule entry for Thomas Decloedt but missed the explanation of his restaurant analogy. I followed its searches in Logfire. Paul Wozniak’s scribe was missing from the searchable collection. I added that scribe unchanged and kept the original assertion.
+
+The saved comparison shows the restaurant case failing before and passing afterward, with the source cited. Another case named the right speaker but failed the tool-choice check. The comparison shows an improvement for the restaurant question. It leaves the tool-choice failure open.
+
+## Optional local instrumentation
+
+Download the lesson ZIP and extract it. Open a terminal in the folder with `pixi.toml`. The first run needs internet access for the Python environment.
+
+```bash
+pixi run --locked python downloads/evaluations.py
+```
+
+<!-- web-only -->
+[Install Pixi](../../getting-started/pixi.qmd) · [Use the notebook locally](../../getting-started/notebooks.qmd#local)
+<!-- /web-only -->
+
+Look for `Failed after adding the note: []`. The next example moves beyond the simulated trace dictionaries. The ZIP includes a Python environment with the [OpenTelemetry SDK](https://opentelemetry.io/docs/languages/python/instrumentation/). It can collect spans in memory without an account, a model or a telemetry service.
+
+### Investigate two dates at sea
+
+First open [WHOTS Data Report 19](https://doi.org/10.5281/zenodo.17957338) and read the abstract. WHOTS-19 is a mooring, a set of instruments anchored in the ocean. Cruise 19 deployed it on June 17, 2023. Cruise 20 recovered it on June 6, 2024. The two cruise numbers matter when checking a date.
+
+```bash
+pixi run --locked python examples/tracing.py
+```
+
+The script starts with a short summary of just the deployment. It asks when the mooring was deployed, recovered and serviced. Then it adds the summary of the recovery and asks the **same three questions**. Neither summary gives a servicing date. “No evidence” means the two notes are silent on that question.
+
+| Case | Before | After |
+|:--|:--|:--|
+| Deployment | 2023-06-17 | 2023-06-17 |
+| Recovery | No evidence, failed check | 2024-06-06 |
+| Servicing | No evidence | No evidence |
+
+: Expected results with deterministic date extraction. The date and citation are both checked. An unanswered question should have no citation. {#tbl-evaluation-cases}
+
+1. Find the `answer` line containing `'case': 'recovered'` in the before phase. Look for `check.passed` set to false.
+2. Match its trace ID to the `search` line. That span’s parent ID should equal the answer’s span ID. Child spans can finish and print first.
+3. Compare `search.hits` before and after the repair. It should change from zero to one. Verify the answer against the abstract.
+4. Confirm that the servicing question still has zero hits and passes. Counting empty searches alone would label this honest refusal as an error.
+
+Expect six traces with two spans each. The program ends with `Failed cases: {'before': ['recovered'], 'after': []}`. IDs and times will vary. To reproduce the failure yourself, predict which check will fail if you point the **after** step at `missing` in a copy of `examples/tracing.py`. Make the change, rerun the script and then restore `report.NOTES`. Leave the expected answers unchanged.
+
+### Add a local model call
+
+With Ollama running locally and a chat model installed, ask the model to extract the dates from the same summaries. The example uses `qwen3:4b`, about 2.5 GB of weights plus working memory.
+
+<!-- web-only -->
+[Set up local inference](../../getting-started/models.qmd#setup)
+<!-- /web-only -->
+
+```bash
+pixi run --locked python examples/tracing.py --chat qwen3:4b
+```
+
+For every one-hit lookup you should now see an `extract` span beside `search`. Find the slowest `answer` and inspect its children. Did retrieval or inference account for most of the time? A model can return extra prose or the wrong date. If the output check fails despite a hit, compare the returned text with the note and required ISO date format before changing the search code.
+
+### Optional Logfire export
+
+Run the local deterministic example first. To view the same operations in Logfire, use a separate practice project and review its region, retention, usage limits and billing. This optional path needs an internet connection, a project write token and one additional encoding dependency. A free allowance may apply. Check [current Logfire pricing](https://pydantic.dev/pricing).
+
+<!-- web-only -->
+[Create the project, install the encoder and review the fields sent](../../getting-started/keys.qmd#logfire)
+<!-- /web-only -->
+
+In a fresh copy of the lesson, follow the Logfire setup guide before running the command. Choose `eu` in place of `us` for an EU project. Enter the project write token only at the local hidden prompt.
+
+```bash
+pixi run --locked python examples/tracing.py --send --region us
+```
+
+The example submits one batch to the [Logfire OpenTelemetry endpoint](https://pydantic.dev/docs/logfire/guides/alternative-clients/). The twelve spans include IDs, timing, service name, operation, case and phase labels, hits and pass flags. They omit prompts, replies and document text. Export and model inference are mutually exclusive here. Logfire also receives ordinary connection information. Never put private material or credentials into trace fields.
+
+In **Live View** select service `whots-reading-exercise`, locate the two recovery traces and expand their search spans. Confirm the zero-to-one change in the correct project. A server acknowledgment alone cannot tell you that you are looking at the right traces. When finished, omit both export flags and revoke the practice token. Records already sent follow the provider’s retention rules.
+
+### Build a useful view of the run
+
+In a spreadsheet or a [Logfire dashboard](https://pydantic.dev/docs/logfire/observe/dashboards/), group answer spans by phase. Calculate passed answers divided by all answers, search calls per answer and the longest answer time. Expect pass fractions of 2/3 and 3/3 and exactly one search per answer. With three questions, inspect every duration. There are too few examples to estimate a useful tail latency.
+
+The class dashboard also considered token use per question and cost differences between assistant and evaluator calls. In a model-backed system, separate those calls and compare input and output counts. These deterministic traces have no token charges and include no token fields.
+
+## Practice a regression check
+
+- Remove the calendar from a copy of `updated`. Predict the failed case and check the returned source.
+- Add a fourth test with a genuinely unknown key. A passing result should require both the refusal text and a null source.
+- Change the parent ID in the synthetic trace. Which check catches it even when the text is correct?
+
+To reproduce, restore the original cells, restart and run all. Expect one failed case before the fix, none after, and one deliberate regression. A missing `hits` field usually means you inspected the parent instead of the search span. Use the named operation to identify what a count means.
+
+<!-- web-only -->
+[Read my reflection on Thomas Decloedt’s talk](../../academic/ics601/thomas-decloedt/index.qmd) · [Back to ICS 601](../../academic/ics601/index.qmd#workshops)
+<!-- /web-only -->

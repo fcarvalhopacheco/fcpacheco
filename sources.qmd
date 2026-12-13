@@ -1,0 +1,34 @@
+---
+status: reviewed
+title: Sources and attribution
+description: How to cite the work, trace the illustrations and distinguish personal writing from shared material.
+---
+
+## Cite the right output {#publications}
+
+For research, use the [publications catalog](publications/index.qmd). Download the individual BibTeX entry or the [complete CSL JSON file](downloads/publications.csl.json). A conference abstract, dataset and later article can have different creator lists. Each is recorded separately and in source order.
+
+For a report, follow the title page or the DOI deposit. For data, cite the version you used. For example, the [SPOTS archive at BCO-DMO](https://www.bco-dmo.org/dataset/896862) distinguishes the version date from the issue date. Conference bylines identify contributors. The [CV](cv/index.qmd) lists my own presentations.
+
+For the teaching software, [CITATION.cff](CITATION.cff) supplies a version and author identifier. Cite a tutorial by author, title, version, URL and access date. The course dates refer to the original sessions.
+
+## Figures and source data
+
+- The [station map](research/index.qmd#stations) was generated from [HOT station positions](https://hahana.soest.hawaii.edu/hot/locations.html) and [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public-domain land polygons. No forecast model fields are used in this figure.
+- The [cruise history](projects/hot/index.qmd#cruises) and homepage chart count my participation by cruise start month through HOT-368. Sources include the HOT [participant](https://hahana.soest.hawaii.edu/hot/participants3.html), [chief scientist](https://hahana.soest.hawaii.edu/hot/participants5.html) and [ship](https://hahana.soest.hawaii.edu/hot/cruises1.html) records.
+- The [wave example](projects/hot-forecast/index.qmd) plots a rounded station series and two regional fields from the December 9, 2026 12 UTC [NOAA/NCEP GFS-Wave](https://registry.opendata.aws/noaa-gfs-bdp-pds/) cycle. The [public-domain data](https://www.weather.gov/disclaimer) are shown in my own historical illustration. For operational forecasts consult the [National Weather Service](https://www.weather.gov/).
+- The [mooring figure](projects/whots/index.qmd) plots nominal instrument depths from the [WHOTS-19 deployment inventory](https://www.soest.hawaii.edu/whots/wh19_dep.html). The [SPOTS figure](projects/spots/index.qmd) uses visit counts and coverage years adapted from Table 1 of [Lange et al. (2024)](https://doi.org/10.5194/essd-16-1901-2024), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- The personal avatar was created with DALL·E for the [original blog](blog/my-first-post/index.qmd). The HOT Forecast logo comes from the [project](https://hahana.soest.hawaii.edu/hot/Dreamweaver/hot-forecast/). Both are used for this portfolio with permission.
+- The [human review diagram](academic/ics601/david-lim/index.qmd#fig-review) is Fernando’s interpretation of David Lim’s discussion. The sampling chart is generated from the invented scores printed in the lesson. The remaining numerical exercises use synthetic fixtures.
+
+## Class work and software
+
+Ethan Chung’s ICS 601 workshop notebooks, starter materials and course guidance inform the curriculum. The [course portfolio](academic/ics601/index.qmd) credits the speakers and distinguishes Fernando’s scribe from his shorter personal reflections. Scott Nicolas reviewed the David Lim scribe. Paul Wozniak wrote the scribe relevant to the classroom evaluation example. Their documents are not distributed.
+
+AI assistance was used to migrate the site, develop new explanatory text, create independent Python exercises and implement validation. Historical first-person reflections come from Fernando’s writing. Classroom observations are transcribed from the course record, with limitations indicated on each page.
+
+[Quarto](https://quarto.org/), [JupyterLite](https://jupyterlite.readthedocs.io/), [Pyodide](https://pyodide.org/), [Matplotlib](https://matplotlib.org/), [Pixi](https://pixi.prefix.dev/) and [Typst](https://typst.app/) support the build and lessons. Their licenses remain with the respective distributions. Font files are from Fontsource’s [Public Sans](https://fontsource.org/fonts/public-sans) and [Source Serif 4](https://fontsource.org/fonts/source-serif-4) distributions, under the SIL Open Font License 1.1 ([Public Sans notice](assets/fonts/public-sans-OFL.txt), [Source Serif notice](assets/fonts/source-serif-4-OFL.txt)).
+
+## Rights and access
+
+See the [rights notice](LICENSE) and [contact me](about.qmd#contact) for permission to republish my work. Third-party data, publications, course materials and branding retain their own terms.

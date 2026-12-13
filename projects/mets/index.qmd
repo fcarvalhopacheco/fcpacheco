@@ -1,0 +1,51 @@
+---
+title: METS-RCN
+description: How can someone find a time series by the variable, place and period they need, even if they don’t know the name of the program?
+author: Fernando Carvalho Pacheco
+content-id: mets
+kind: project
+project-id: mets
+order: 6
+project-role: Report and data primer coauthor, speaker on HOT vocabulary mapping
+methods: [Metadata, Controlled vocabularies, Data discovery]
+project-url: https://www.us-ocb.org/new-report-fair-data-for-ocean-time-series/
+related-projects: [cf, spots, hot]
+related-publications: [mets-report, mets-primer, spots-paper, spots-data]
+related-tutorials: [evaluations]
+status: reviewed
+date-modified: "2026-12-12"
+categories: [Oceanography, Data management]
+topics: [data, methods]
+rights: All rights reserved
+---
+
+Imagine looking for programs that sampled dissolved oxygen in the North Pacific in 2014. You know the variable, the region and the year. You might have no idea what each lab calls its oxygen column or where the files are archived.
+
+The **Marine Ecological Time Series Research Coordination Network (METS-RCN)** brought scientists and data managers together to work on problems like this. One goal is to make records easier to find, access, combine and reuse, the four ideas behind the [FAIR principles](https://www.go-fair.org/fair-principles/).
+
+## My part in the discussion
+
+In 2022 I spoke about [marine data management at the ESIP Winter Meeting](https://www.youtube.com/watch?v=R64T6i7_xuc) and [mapping HOT parameters to the CF vocabulary](https://www.youtube.com/watch?v=4iFM7IAxZHU). The [Ocean Carbon & Biogeochemistry webinar archive](https://www.us-ocb.org/ocb-webinars/) includes the time-series session.
+
+The mapping starts with the people who know how the observations were made. Take a local name and its units, find the closest definition in the shared vocabulary and check the fit with the measurements. When a term is missing we can [propose a new one](../cf/index.qmd).
+
+I’m a coauthor of the network’s [report on FAIR data practices](https://doi.org/10.1575/1912/73186) and the [FAIR Data Primer for Data Producers](https://zenodo.org/records/18756286). The primer separates the work of the scientist and the repository. A scientist can document the instruments, units and sampling method. The archive can assign a persistent identifier and make the record discoverable after the project ends.
+
+## Connecting a variable to a dataset
+
+One example in the report follows the measurement of primary production at HOT. The group traced the work from collecting water to analyzing samples to identify which details to preserve. At the scale of a catalog, a different question comes up. How do we connect that measurement to the right cruise, data file and people?
+
+The network’s [Schema.org example, version 1.0.0](https://github.com/BCODMO/METS-RCN-TimeSeries-Schema.org/tree/1.0.0), shows one approach.
+
+1. The team stores records for projects, people, organizations, cruises, locations, datasets, variables and files in linked spreadsheet tabs.
+2. Each record has an identifier. A dataset can point to its cruises and investigators without retyping their descriptions.
+3. A Python notebook translates those links into JSON-LD, a format for publishing machine-readable relationships on the web. [Schema.org’s Dataset vocabulary](https://schema.org/Dataset) supplies properties for measured variables, coverage and access.
+
+Try following those links in an actual archive. Open [SPOTS at BCO-DMO](https://www.bco-dmo.org/dataset/896862). Find the version and DOI, then look for the oxygen parameter and its units. The [site histories](../spots/index.qmd) help narrow down where to look in 2014. Only the sample records can establish whether a particular station and depth had a usable oxygen result that year.
+
+## A question for retrieval systems
+
+Could a search assistant answer the opening question and show its evidence? I would test it with a case where the catalog spans 2014 but the requested variable is missing that year. A useful answer would distinguish a candidate dataset from an actual measurement and point back to the relevant records.
+
+::: {data-records="related-mets"}
+:::

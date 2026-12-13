@@ -1,0 +1,52 @@
+---
+title: 'Evaluations: How Industry Tests Models Before and After Deployment'
+description: A high benchmark score leaves questions about reliability when conditions change.
+author: Fernando Carvalho Pacheco
+content-id: charles-dickens
+kind: reflection
+course: ics601
+semester: 2026-fall
+session: '2026-10-14'
+date: '2026-10-14'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- evaluation
+categories:
+- ICS 601
+- Artificial intelligence
+- Evaluation
+aliases:
+- /posts/ics601/charles-dickens/index.html
+- /academic/gcert-applied-computing/2026-fall/ics601/seminars/charles-dickens/index.html
+speaker: Charles Dickens
+subtitle: Charles Dickens · Snorkel AI · Personal reflection
+class-posted: '2026-10-20'
+references:
+- id: seminar
+  type: speech
+  title: 'Evaluations: How Industry Tests Models Before and After Deployment'
+  author:
+  - family: Dickens
+    given: Charles
+  issued:
+    date-parts:
+    - - 2026
+      - 10
+      - 14
+  genre: Guest seminar
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+toc: false
+---
+
+My takeaway from Dickens’s talk was to ask what a benchmark measures and whether its conditions match the work we care about. [@seminar]
+
+## My reflection
+
+*Charlie Dicken's Seminar Thoughts:*
+How do we actually measure the progress of AI? We are constantly having  new models getting better scores and completing more difficult tasks, but does that really mean they are becoming more reliable? I found it interesting how some models can perform really well on benchmarks but still struggle with simple problems or give different results when the conditions change. What are they testing exactly? math problems...?  Another point I liked was how difficult it is to evaluate things that don't necessarily have one correct answer, like creativity, good judgment, or decision-making. It makes me wonder if we are focusing too much on scores rather than understanding how well these models actually perform outside of controlled tests. I think we need to pay more attention to how they deal with unexpected situations, mistakes, and changing conditions. After all, what's the point of getting a perfect score on a benchmark if the model still struggles with problems we might encounter in real life?
+
+[Trace a failed evaluation](../../../tutorials/evaluations/index.qmd)

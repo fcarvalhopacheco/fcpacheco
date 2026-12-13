@@ -1,0 +1,27 @@
+---
+status: reviewed
+title: Ocean observations
+description: "Shipboard measurements, moorings and model forecasts at Station ALOHA and beyond."
+toc: false
+listing:
+  id: topic-list
+  type: default
+  contents:
+    - "../../academic/ics601/*/index.qmd"
+    - "../../tutorials/*/index.qmd"
+    - "../../blog/*/index.qmd"
+    - "../../projects/*/index.qmd"
+  include:
+    topics: observations
+  fields: [title, description]
+  sort: "title asc"
+---
+
+[All topics](../index.qmd) · [Tags](../../tags/index.qmd)
+
+Start with the [station map and field methods](../../research/index.qmd#stations). For HOT Forecast, pay attention to the forecast reference time. For SPOTS, ask how the sampling interval affects comparisons between sites.
+
+## Related reading
+
+::: {#topic-list}
+:::

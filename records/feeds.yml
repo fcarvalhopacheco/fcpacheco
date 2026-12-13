@@ -1,0 +1,25 @@
+feeds:
+- /categories/blogging/index.xml
+- /categories/content-management/index.xml
+- /categories/devops/index.xml
+- /categories/documentation/index.xml
+- /categories/github-pages/index.xml
+- /categories/hugo/index.xml
+- /categories/index.xml
+- /categories/static-site-generators/index.xml
+- /categories/tutorials/index.xml
+- /index.xml
+- /posts/index.xml
+- /tags/blogging/index.xml
+- /tags/configuration/index.xml
+- /tags/deployment/index.xml
+- /tags/git/index.xml
+- /tags/github-pages/index.xml
+- /tags/homebrew/index.xml
+- /tags/hugo/index.xml
+- /tags/index.xml
+- /tags/macos/index.xml
+- /tags/papermod/index.xml
+- /tags/setup/index.xml
+- /tags/static-site/index.xml
+- /tags/yaml/index.xml

@@ -1,0 +1,74 @@
+---
+status: reviewed
+title: Git and cloning
+description: Make a local copy and identify the revision you are working on.
+---
+
+Git keeps a history of changes in a **repository**. A **commit** identifies a saved version. Cloning copies the history and files to your computer. Downloading a ZIP gives you the files at one point in time.
+
+## Install Git
+
+Check `git --version` first. If it prints a version, continue to the exercise.
+
+::: {.panel-tabset}
+## macOS
+
+Run `xcode-select --install` and accept the developer tools installer, or use `brew install git` if you already use Homebrew. See [Git for macOS](https://git-scm.com/install/mac).
+
+## Linux and WSL
+
+On Ubuntu or Debian, follow [Git’s Linux guide](https://git-scm.com/install/linux). Installing system packages requires permission on the machine.
+
+```bash
+sudo apt update
+sudo apt install git
+```
+
+## Windows
+
+For native PowerShell, use the [Git for Windows installer](https://git-scm.com/install/windows) or `winget install --id Git.Git -e --source winget`. Reopen the terminal. Install Git inside WSL if you plan to clone there.
+:::
+
+## Practice a clone
+
+Use a small [public example from GitHub](https://github.com/octocat/Hello-World). Start from a parent folder outside the portfolio.
+
+```bash
+git clone https://github.com/octocat/Hello-World.git hello-example
+cd hello-example
+git status
+git log -1 --oneline
+git remote -v
+cd ..
+```
+
+Look for a clean working tree, a short revision identifier and the remote address. If `hello-example` already exists, pick a different destination or enter the existing folder and inspect it. A clone does not give you permission to write to the original.
+
+For a research project, copy its verified clone URL into the same command in place of the example. Record the revision with `git rev-parse HEAD`. Keep downloaded archives and private data separate.
+
+
+## Keep your own changes
+
+Git runs on your computer. GitHub hosts repositories and helps people review changes. You can use Git without a GitHub account. Downloading a ZIP from a repository gives you a snapshot. A clone also gives you a history and a connection to the original repository.
+
+For a first experiment, use the extracted [lesson ZIP](../downloads/sampling.zip) in its own folder. If you only want to save a new version, copy `downloads/sampling.ipynb` to a different name and keep an untouched original. To practice Git, use a fresh lesson folder outside another repository.
+
+```bash
+git init
+git switch -c my-experiment
+git status --short
+git add downloads/sampling.py
+git diff --cached
+```
+
+A **branch** is a name for a line of work. The list from `status` shows which files Git knows about. `add` selects a file for the next commit. Check the proposed change in the last command. Press **q** if it opens a scrolling view.
+
+If you have configured your Git author name and email and are comfortable recording them in local history, save this starting point.
+
+```bash
+git commit -m "Keep the original sampling calculation"
+```
+
+Edit the temperature in `downloads/sampling.py`, save it and run `git diff -- downloads/sampling.py`. Look for one removed line and one added line. Run the [Python test](pixi.qmd#first-run) with the edited value, review the difference and commit your change if you want to keep it. Commits stay local until you publish them. Keep credentials, model files and environments out of Git. Make a separate backup of work you can’t afford to lose.
+
+See [the Git book on recording changes](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository) and [GitHub’s cloning guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).

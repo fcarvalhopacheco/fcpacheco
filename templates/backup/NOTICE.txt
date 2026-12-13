@@ -1,0 +1,15 @@
+Browser runtime for the Python workshops
+
+This directory contains unmodified runtime files and wheels selected for the four
+workshops. Pyodide is distributed under the Mozilla Public License 2.0. The source
+for this version and its build recipes are available at
+https://github.com/pyodide/pyodide/tree/314.0.8
+The distribution files are from https://cdn.jsdelivr.net/pyodide/v314.0.8/full/
+The Python standard library and pydoc data are from CPython 3.14.2
+https://github.com/python/cpython/tree/v3.14.2
+Emscripten source is available at
+https://github.com/emscripten-core/emscripten/tree/5.0.3
+Each other Python wheel carries its own license in the .dist-info directory.
+The extra comm and IPython lexer wheels in the sibling extras folder are from
+the Python Package Index. See the Pyodide lock and the extras index for versions.
+The accompanying license texts are retained from the releases identified above.

@@ -1,0 +1,370 @@
+basics:
+  name: Fernando Carvalho Pacheco
+  label: Marine Research Specialist
+  summary: Oceanographer working across research cruises, hydrographic data processing, quality control, and
+    scientific software. I support Hawaiʻi Ocean Time-series observations and develop tools for scientific
+    data and cruise planning.
+  location:
+    city: Honolulu
+    region: Hawaiʻi
+    countryCode: US
+  profiles:
+  - network: GitHub
+    username: fcarvalhopacheco
+    url: https://github.com/fcarvalhopacheco
+  - network: ORCID
+    username: 0000-0002-0376-5338
+    url: https://orcid.org/0000-0002-0376-5338
+  - network: Google Scholar
+    url: https://scholar.google.com/citations?user=JMEDVLQAAAAJ&hl=en
+  displayName: Fernando C. Pacheco
+  email: fernando.pacheco@hawaii.edu
+languages:
+- language: Portuguese
+  fluency: Native
+- language: English
+  fluency: Fluent
+- language: Spanish
+  fluency: Basic
+activities:
+- name: Marine Ecological Time Series Research Coordination Network
+  date: '2022'
+  summary: Marine data management and HOT vocabulary mapping presentations with the METS-RCN community.
+  id: mets-rcn
+- name: Climate and Forecast Virtual Meeting
+  date: '2021'
+  summary: Volunteer organizing committee.
+  id: cf-meeting
+- name: NSF EarthCube Ocean Time Series Data workshop
+  date: '2019'
+  summary: Selected participant during OceanObs’19 at UH Mānoa.
+  id: earthcube
+- name: OceanObs’19
+  date: '2019'
+  summary: Conference support committee in Honolulu.
+  id: oceanobs
+- name: XXIV National Meeting of Oceanography
+  date: '2012'
+  summary: Organizing committee.
+  id: enoc
+- name: UFSC Oceanography outreach
+  date: '2011'
+  summary: Developed materials for scientific events and extension.
+  id: outreach
+- name: XIV Latin American Congress of Marine Sciences
+  date: '2011'
+  summary: Congress support committee and UFSC Oceanography booth organization.
+  id: colacmar
+work:
+- id: hot
+  name: Research Corporation of the University of Hawaiʻi
+  position: Marine Research Specialist · Hawaiʻi Ocean Time-series
+  url: https://hahana.soest.hawaii.edu/hot/
+  startDate: '2019-10-01'
+  dateNote: HOT employment includes my previous position as Marine Research Associate III.
+  summary: Collect, process, analyze and quality-control shipboard and moored observations. Contribute interpretation,
+    writing and graphics to hydrographic reports and scientific publications.
+  highlights:
+  - Process CTD and dissolved-oxygen, thermosalinograph, shipboard ADCP and moored-instrument data. Troubleshoot
+    and calibrate instruments with the research team.
+  - Measure hydrographic sample salinity with an Autosalinometer, oversee measurement quality and train personnel
+    in salinometer use.
+  - Serve as chief scientist and watch leader on selected cruises. Plan station work, coordinate science operations
+    with the bridge and technical teams, and document data collection.
+  - Prepare, load and unload instruments. Train junior staff, volunteers and students in shipboard work and
+    help deploy and recover sampling systems.
+  - Develop scientific workflows and project web content with Python, MATLAB, Bash, NetCDF and Linux.
+  relatedProjects:
+  - hot-forecast
+  - spots
+  relatedPublications:
+  - hot35
+  - whots19
+  - spots-paper
+  - spots-data
+  - osm-three-decades
+- id: bios
+  name: Bermuda Institute of Ocean Sciences
+  position: Physical Oceanography Research Technician – Level 2
+  url: https://www.bios.asu.edu/ocean-monitoring
+  startDate: '2016-09-15'
+  endDate: '2019-08-30'
+  summary: Supported the Bermuda Atlantic Time-series Study, Hydrostation S and ocean acidification work through
+    offshore and inshore operations, software and hydrographic sample analysis.
+  highlights:
+  - Led CTD programming, processing, quality control and data dissemination. Led shipboard ADCP processing
+    using CODAS and UHDAS, and cruise data archiving.
+  - Oversaw shipboard instrumentation data quality, performed salinity and dissolved-oxygen analyses, and contributed
+    to BATS data reports.
+  - Served as a core sea-going BATS technician and as chief scientist on selected Hydrostation S cruises. Led
+    inshore fieldwork and processing.
+  relatedPublications:
+  - aslo-adcp
+  - sargasso-calcium
+- id: ufsc-2015
+  name: Universidade Federal de Santa Catarina (UFSC)
+  position: Oceanography intern
+  startDate: 2015-03
+  endDate: 2015-12
+  summary: Classified southern Santa Catarina beach systems and their geomorphology, morphodynamic features
+    and beach state using multitemporal satellite imagery.
+- id: uwa-field
+  name: University of Western Australia
+  position: Field Techniques in Marine Science (student field project)
+  startDate: 2014-02
+  endDate: 2014-05
+  summary: Planned and carried out a field project on flood-tide transport at Emu Point, Albany. Sampled suspended
+    particulate matter, used CTD and handheld echo-sounding equipment, measured tides, handled drifters from
+    a boat, and analyzed data with Excel and MATLAB.
+  kind: student fieldwork
+- id: lahimar
+  name: Universidade Federal de Santa Catarina (UFSC) · Maritime Hydraulics Laboratory
+  position: Research intern
+  startDate: 2012-04
+  endDate: 2012-07
+  summary: Analyzed spatial and temporal variability of sea-surface temperature in the southwest Atlantic Ocean
+    for 2002–2012 using MATLAB.
+- id: teaching
+  name: Universidade Federal de Santa Catarina (UFSC)
+  position: Teaching assistant · Oceanographic Data Analysis
+  startDate: 2011-08
+  endDate: 2011-12
+  summary: Supported students in sampling, data visualization, descriptive statistics, probability, hypothesis
+    testing, correlation and linear regression.
+- id: loc
+  name: Universidade Federal de Santa Catarina (UFSC) · Coastal Oceanography Laboratory
+  position: Research intern
+  startDate: 2010-09
+  endDate: 2011-07
+  summary: Characterized grain size and composition of marine sediments.
+education:
+- id: gcert
+  institution: University of Hawaiʻi at Mānoa
+  area: Applied Computing
+  studyType: Graduate Certificate
+  startDate: '2026'
+  dateNote: In progress · Fall 2026
+  portfolioPath: /academic/ics601/
+  portfolioLabel: ICS 601 portfolio
+- id: ifsc
+  institution: Federal Institute of Santa Catarina
+  area: Land surveying
+  studyType: Technician coursework
+  startDate: '2016'
+  endDate: '2016'
+  dateNote: Coursework only
+  summary: Topography I and II, technical drawing and computer-aided design.
+- id: ufsc
+  institution: Universidade Federal de Santa Catarina (UFSC)
+  area: Oceanography
+  studyType: Bachelor’s degree
+  startDate: '2009'
+  endDate: '2015'
+  summary: Final project on morphodynamic classification of ocean beaches using multitemporal satellite imagery
+    of southern Santa Catarina.
+- id: uwa
+  institution: University of Western Australia
+  area: Marine Sciences
+  studyType: Undergraduate exchange
+  startDate: '2013'
+  endDate: '2014'
+  summary: Physical oceanography, environmental change, GIS, computer analysis and visualization, field techniques
+    and science presentations. CNPq-funded exchange.
+skills:
+- name: Ocean observing
+  keywords:
+  - Hydrographic sampling
+  - CTD
+  - Shipboard ADCP
+  - Thermosalinograph
+  - Bottle salinity
+  - Dissolved oxygen
+  - Calibration
+  - Quality control
+  - Cruise planning
+  - Watch leadership
+  - Shipboard operations
+  id: ocean-observing
+- name: Scientific computing
+  keywords:
+  - Python
+  - MATLAB
+  - C++
+  - Bash
+  - Awk
+  - Jupyter
+  - Conda
+  - NetCDF
+  - CF conventions
+  - CODAS
+  - UHDAS
+  - Sea-Bird software
+  - PyGMT
+  - ArcGIS
+  - AutoCAD (basic)
+  id: scientific-computing
+- name: Software and documentation
+  keywords:
+  - Git
+  - GitHub
+  - Sphinx
+  - HTML
+  - CSS
+  - jQuery
+  - MySQL
+  - Linux
+  - macOS
+  - Windows
+  - Microsoft Office
+  - Vim
+  - PyCharm
+  id: software-documentation
+training:
+- name: Introduction to Networking (ICS 184)
+  date: '2026'
+  summary: University of Hawaiʻi Community Colleges, January–May.
+  id: introduction-to-networking-ics-184
+- name: AI in Cybersecurity (COM2194)
+  date: '2026'
+  summary: Honolulu Community College, March–May.
+  id: ai-in-cybersecurity-com2194
+- name: Introduction to Generative AI (COM2192)
+  date: '2026'
+  summary: Honolulu Community College, April–May.
+  id: introduction-to-generative-ai-com2192
+- name: Introduction to Machine Learning (COM2193)
+  date: '2026'
+  summary: Honolulu Community College, June–July.
+  id: introduction-to-machine-learning-com2193
+- name: Python Programmer
+  date: '2024'
+  summary: DataCamp coursework.
+  id: python-programmer
+- name: Welcome to the Django
+  date: '2022'
+  summary: Django, Python and test-guided web development.
+  id: welcome-to-the-django
+- name: Shipboard ADCP acquisition and processing
+  date: '2017'
+  summary: UHDAS and CODAS training at UH Mānoa SOEST.
+  id: shipboard-adcp-acquisition-and-processing
+- name: Sea-Bird Scientific instrument training
+  date: '2017'
+  summary: Sea-Bird Scientific training in Bellevue.
+  id: sea-bird-scientific-instrument-training
+- name: HYPACK 2015
+  date: '2015'
+  summary: A2 Marine Solution.
+  id: hypack-2015
+- name: Real-time kinematics
+  date: '2015'
+  summary: Coastal Oceanography Laboratory, Universidade Federal de Santa Catarina (UFSC).
+  id: real-time-kinematics
+- name: Bathymetry
+  date: '2015'
+  summary: Coll Projects.
+  id: bathymetry
+- name: First Aid & Rescue (NAUI)
+  date: '2014'
+  summary: University of Western Australia training.
+  id: first-aid-rescue-naui
+- name: Advanced Scuba Diving (NAUI)
+  date: '2014'
+  summary: University of Western Australia training.
+  id: advanced-scuba-diving-naui
+- name: Global Students Leadership Program
+  date: '2014'
+  summary: Australian Institute of Management program.
+  id: global-students-leadership-program
+- name: Centre for English Language Teaching bridging course
+  date: '2013'
+  summary: University of Western Australia.
+  id: centre-for-english-language-teaching-bridging-course
+- name: Sailor Auxiliary Deck
+  date: '2011'
+  summary: Port Authority of Santa Catarina maritime training.
+  id: sailor-auxiliary-deck
+- name: Autonomous Diving (CMAS)
+  date: '2008'
+  summary: University of Vale do Itajaí training.
+  id: autonomous-diving-cmas
+cruises:
+- name: HOT and WHOTS · R/V Kilo Moana
+  date: 2019–present
+  summary: Hydrographic and biogeochemical sampling, CTD console operation, selected chief scientist and watch
+    leadership assignments, underway instrument checks and staff training. Supported ADCP and LADCP, sediment
+    traps, Wirewalker, primary production and gas arrays, optics, net tows, plankton recorder and glider operations.
+  id: hot-and-whots-r-v-kilo-moana
+- name: HOT-366 · Station ALOHA and coastal transect
+  date: 2026-09
+  summary: Chief scientist. Planned science operations at Kahe, ALOHA and WHOTS, followed by the ALOHA-to-Kahuku
+    hydrographic transect. Scheduled transit and CTD station work around operational constraints and assessed
+    wind and current conditions.
+  id: hot-366-station-aloha-and-coastal-transect
+- name: HOT-357 · R/V Sikuliaq
+  date: 2025-03-10–15
+  summary: Hydrographic and biogeochemical sampling, CTD and optics operations, array and trap operations and
+    underway instrument work.
+  id: hot-357-r-v-sikuliaq
+- name: HOT-356 · R/V Sikuliaq
+  date: 2025-02-10–14
+  summary: Hydrographic and biogeochemical sampling, CTD and optics operations, array and trap operations and
+    underway instrument work.
+  id: hot-356-r-v-sikuliaq
+- name: HOT-316 · R/V Oceanus
+  date: 2019-10-16–20
+  summary: CTD, optics and net tows, sediment and sampling arrays, and surface and underway instrument comparisons.
+  id: hot-316-r-v-oceanus
+- name: HOT-311 · R/V Kilo Moana
+  date: 2019-05-01–05
+  summary: Invited CTD watch participant. Assisted in deployments and routine sampling.
+  id: hot-311-r-v-kilo-moana
+- name: Bermuda Atlantic Time-series Study · R/V Endeavor
+  date: '2019'
+  summary: CTD rosette and biogeochemical sampling, sediment trap and primary production operations, plankton
+    tows and pump operations.
+  id: endeavor-2019
+- name: BATS and Hydrostation S · R/V Atlantic Explorer
+  date: 2016–2019
+  summary: Core technician and instrumentation quality co-lead. Supported CTD, sampling, pumps, arrays and
+    glider operations. Hydrostation S chief scientist assignments included AE1827, AE1818, AE1728, AE1725,
+    AE1724 and AE1719.
+  id: bats-and-hydrostation-s-r-v-atlantic-explorer
+- name: Oceanic Flux Program · R/V Atlantic Explorer
+  date: 2017-08-23–25
+  summary: Invited to support emergency mooring recovery and redeployment in the Sargasso Sea.
+  id: oceanic-flux-program-r-v-atlantic-explorer
+- name: BATS and Hydrostation S · R/V Endeavor
+  date: 2017-02-14–19
+  summary: Hydrographic sampling, CTD casts, plankton and MOCNESS tows, sediment-trap and productivity arrays
+    and glider operations.
+  id: bats-and-hydrostation-s-r-v-endeavor
+- name: Santa Catarina continental shelf · R/V Solancy Moura
+  date: 2010-08-20–26
+  summary: Supported multidisciplinary shelf fieldwork through CTD operation and Niskin-bottle sampling.
+  id: santa-catarina-continental-shelf-r-v-solancy-moura
+presentations:
+- name: 'Recent advancements in marine data management: From ’omics to imaging and beyond'
+  date: '2022'
+  summary: Invited speaker for the METS-RCN session at the ESIP Winter Meeting.
+  url: https://www.youtube.com/watch?v=R64T6i7_xuc
+  id: recent-advancements-in-marine-data-management-from-omics-to-imaging-and-beyond
+- name: Hawaiʻi Ocean Time-series parameter mapping to Climate & Forecast vocabulary
+  date: '2022'
+  summary: Invited speaker for the TH38 session on FAIR marine ecological time-series data.
+  url: https://www.youtube.com/watch?v=4iFM7IAxZHU
+  id: hawai-i-ocean-time-series-parameter-mapping-to-climate-forecast-vocabulary
+projects:
+- id: hot-forecast
+- id: spots
+selection:
+  homepage:
+  - whots19
+  - spots-paper
+  resume:
+  - whots19
+  - spots-paper
+  - sargasso-calcium
+  cruises:
+  - hot-366-station-aloha-and-coastal-transect
+  - bats-and-hydrostation-s-r-v-atlantic-explorer

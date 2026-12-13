@@ -1,0 +1,32 @@
+---
+status: reviewed
+title: Getting started
+description: Change one number, see its effect and keep a copy of your work.
+toc: false
+---
+
+## Your first two minutes
+
+[Open the sampling experiment](../tutorials/sampling/index.qmd#try-a-new-shortlist){.btn .btn-primary}
+
+1. Choose **Run Python**. Your browser downloads the calculator. Wait for the first bar, labeled A, to read **63.64%**.
+2. Set **Temperature** to 2. Press **Run Python** again. The bar should shrink to **42.87%**.
+3. Now set **Top-k** to 1. This time A gets **100%**. Which setting eliminated the other choices?
+
+You just ran Python. The sliders change a small mathematical model of a choice between five letters. To see how the calculation works, [open the notebook](../labs/notebooks/index.html?path=sampling.ipynb){data-noresolveinput="true"}. This first visit needs an internet connection. There’s no sign-up or key.
+
+## Keep your own experiment
+
+[Download the LLM APIs lesson ZIP](../downloads/sampling.zip){download="sampling.zip"} and extract it. Use this one folder for the next few pages. You can skip anything you already know.
+
+1. [Files and the terminal](terminal.qmd) · Find the folder and read what’s inside it.
+2. [Git and GitHub](git.qmd) · Optional. Keep a record of your changes.
+3. [Python and Pixi](pixi.qmd) · Get the right interpreter and run the example on your computer.
+4. [Jupyter notebooks](notebooks.qmd) · Copy a notebook, change a cell and check the result after a restart.
+5. [Quarto](quarto.qmd) · Write a short report that recalculates a figure when its data change.
+
+Only interested in browser notebooks? Go straight to [the notebook controls](notebooks.qmd#browser).
+
+## Try a real language model
+
+Start with [running a local model](models.qmd) if you have enough disk space and memory. Review [accounts, costs and credentials](keys.qmd) before choosing a remote service. The four [workshops](../tutorials/index.qmd) explain which experiments each option supports.

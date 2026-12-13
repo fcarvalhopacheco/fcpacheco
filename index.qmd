@@ -1,0 +1,129 @@
+---
+status: reviewed
+aliases:
+  - "/page/1/index.html"
+pagetitle: Oceanography and scientific computing
+description: Fernando C. Pacheco, Brazilian oceanographer in Hawaiʻi. Research cruises, open-ocean observations, scientific software and hands-on computing lessons.
+page-layout: full
+toc: false
+sidebar: false
+page-navigation: false
+listing:
+  - id: recent-lessons
+    contents: tutorials/*/index.qmd
+    include:
+      course: ics601
+    sort: "session desc"
+    max-items: 3
+    fields: [title, description]
+    type: default
+  - id: recent-writing
+    contents: blog/*/index.qmd
+    sort: "date desc"
+    max-items: 2
+    fields: [title, description]
+    type: default
+---
+
+::: {data-records="schema"}
+:::
+
+:::::::: {.home-shell}
+
+::::::: {.intro-grid}
+
+::::: {.intro-copy}
+::: {.eyebrow}
+Oceanography & scientific computing
+:::
+
+# Fernando C. Pacheco {.unlisted .unnumbered}
+
+I’m an oceanographer from Brazil working with the [Hawaiʻi Ocean Time-series program](projects/hot/index.qmd) at the University of Hawaiʻi at Mānoa. I went from studying coastal environments in southern Brazil and Western Australia to collecting open-ocean observations in Bermuda and Hawaiʻi.
+
+Somewhere along the way I got just as interested in the instruments, software and computers behind the measurements. These days I’m also studying [applied computing](academic/index.qmd) and exploring how AI can help with everyday research questions.
+
+::: {.profile-links}
+[ICS 601 portfolio](academic/ics601/index.qmd){.btn .btn-primary .term-link}
+[Curriculum vitae](cv/index.qmd){.btn .btn-outline-secondary}
+[Résumé (PDF)](downloads/fernando-pacheco-resume.pdf)
+:::
+
+::: {data-records="home-profiles"}
+:::
+
+:::::
+
+:::: {.hero-chart}
+![](downloads/stations.svg){alt="Station ALOHA is north of Oʻahu, Kaena northwest and Kahe just west." width="790"}
+
+::: {.small-note}
+[View larger map](downloads/stations.svg) · [Station coordinates and sources](research/index.qmd#stations)
+:::
+::: {data-records="sailings"}
+:::
+::::
+:::::::
+
+<!-- The semester feature can be retired by removing this block. -->
+:::::: {.feature-line #featured-course}
+
+:::: {.feature-title}
+::: {.eyebrow}
+University of Hawaiʻi at Mānoa · Fall 2026
+:::
+
+## [ICS 601 portfolio](academic/ics601/index.qmd) {.unlisted}
+
+[Open the four workshops](academic/ics601/index.qmd#workshops) · [Try the live Python demo](tutorials/sampling/index.qmd#try-a-new-shortlist)
+::::
+
+::: {.feature-copy}
+How do you check an AI agent’s work when you’re still learning the subject? I asked David Lim that question during his seminar, *Working in the Agentic Era*.
+
+[Read my scribe notes and reflection](academic/ics601/david-lim/index.qmd)
+:::
+
+::::::
+<!-- End semester feature. -->
+
+:::::: {.editorial-pair}
+::::: {.home-projects}
+## Fieldwork & software {.unlisted}
+
+::: {data-records="projects"}
+:::
+
+[Explore research and projects](research/index.qmd)
+:::::
+
+::: {.home-pubs}
+## Selected publications {.unlisted}
+
+::: {data-records="selected"}
+:::
+
+[All publications and datasets](publications/index.qmd)
+:::
+::::::
+
+::::: {.editorial-pair .clean-list}
+:::: {.home-learning}
+## Tutorials & notebooks {.unlisted}
+
+::: {#recent-lessons}
+:::
+
+[All tutorials](tutorials/index.qmd) · [Getting started](getting-started/index.qmd)
+::::
+
+:::: {.home-writing}
+## From the blog {.unlisted}
+
+::: {#recent-writing}
+:::
+
+[Writing archive](archive/index.qmd)
+::::
+:::::
+::::::::

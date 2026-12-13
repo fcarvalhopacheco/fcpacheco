@@ -1,0 +1,36 @@
+---
+status: reviewed
+aliases:
+  - "/tags/blogging/index.html"
+  - "/tags/blogging/page/1/index.html"
+  - "/tags/configuration/index.html"
+  - "/tags/configuration/page/1/index.html"
+  - "/tags/deployment/index.html"
+  - "/tags/deployment/page/1/index.html"
+  - "/tags/git/index.html"
+  - "/tags/git/page/1/index.html"
+  - "/tags/github-pages/index.html"
+  - "/tags/github-pages/page/1/index.html"
+  - "/tags/homebrew/index.html"
+  - "/tags/homebrew/page/1/index.html"
+  - "/tags/hugo/index.html"
+  - "/tags/hugo/page/1/index.html"
+  - "/tags/macos/index.html"
+  - "/tags/macos/page/1/index.html"
+  - "/tags/papermod/index.html"
+  - "/tags/papermod/page/1/index.html"
+  - "/tags/setup/index.html"
+  - "/tags/setup/page/1/index.html"
+  - "/tags/static-site/index.html"
+  - "/tags/static-site/page/1/index.html"
+  - "/tags/yaml/index.html"
+  - "/tags/yaml/page/1/index.html"
+title: Tags
+description: Subjects in the blog, course writing and executable tutorials.
+toc: false
+---
+
+A count is the number of articles carrying a tag. One article can have several tags. [Explore the topic guides](../topics/index.qmd) for a suggested reading order.
+
+::: {data-records="tags"}
+:::

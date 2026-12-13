@@ -1,0 +1,24 @@
+---
+draft: true
+status: draft
+kind: post
+content-id: replace-with-stable-slug
+title: "Question or specific finding"
+description: "What readers will take away."
+author: "Replace with verified byline"
+date: null
+date-modified: null
+topics: [methods]
+categories: [Writing]
+rights: "Confirm the scope before review"
+---
+
+Start with the question and its context.
+
+## What I tried
+
+Link the material you used, describe the decision and show evidence for it.
+
+## What I learned
+
+State the result, a limitation and how a reader can check the claim.

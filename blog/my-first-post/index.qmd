@@ -1,0 +1,507 @@
+---
+title: 🚀 How to Set Up Hugo with the PaperMod Theme on macOS
+author: Fernando C. Pacheco
+description: A detailed guide on setting up Hugo with the PaperMod theme on macOS, including installation, configuration, and deployment to GitHub Pages.
+date: '2025-03-04T08:55:21-10:00'
+date-modified: '2026-12-09T12:00:00-10:00'
+original-date: '2025-03-03T08:55:21-10:00'
+kind: post
+status: reviewed
+content-id: my-first-post
+topics:
+- publishing
+- methods
+categories:
+- Hugo
+- PaperMod
+- macOS
+- Git
+- GitHub Pages
+- Writing
+- YAML
+- Homebrew
+execution: local
+rights: All rights reserved
+aliases:
+- /posts/my-first-post/index.html
+---
+
+::: {.callout-note}
+## From the archive
+
+I started this post on March 3, 2025. It was published on March 4 and revised on December 9, 2026. The commands and configuration below document the previous Hugo site. They are historical examples, including a publishing workflow. For the current site, see [Quarto and reproducibility](../../getting-started/quarto.qmd).
+:::
+
+## Why I chose Hugo
+
+I wanted a place to keep notes about the projects and tools I work with. Hugo
+appealed to me because I can write posts in Markdown, keep the source in Git,
+and publish the resulting site without running a server or database. I chose
+PaperMod for its straightforward layout, search, and light and dark themes.
+
+This guide walks through the setup on macOS, including the configuration choices
+I made for this blog. I updated it after a newer Hugo version exposed compatibility
+issues with my older copy of PaperMod. Your setup may differ, but I hope these
+steps make the process easier to follow.
+
+Other options include [Jekyll](https://jekyllrb.com/), [Eleventy](https://www.11ty.dev/),
+and [Quarto](https://quarto.org/). I started with Hugo because I wanted to try it.
+
+## Step 1: Install the Tools on macOS
+
+You will need a Mac, a terminal, a text editor, and a basic knowledge of Markdown.
+A GitHub account is needed only if you want to publish the site on GitHub Pages.
+This guide uses Hugo 0.162.1 or later; commands assume you are using zsh or bash.
+
+### Install Homebrew
+
+If you do not have Homebrew, follow the instructions at [brew.sh](https://brew.sh/).
+After installation, follow any instructions it prints to add Homebrew to your `PATH`,
+then check it with:
+
+```sh
+brew --version
+```
+
+### Install Hugo and Git
+
+```sh
+brew install hugo git
+hugo version
+git --version
+```
+
+The version output will vary by Mac and Hugo release. See the [Hugo macOS
+installation guide](https://gohugo.io/installation/macos/) if you need another
+installation method. If Git asks you to configure your identity before your first
+commit, follow [GitHub's instructions](https://docs.github.com/en/get-started/git-basics/setting-your-username-in-git).
+
+## Step 2: Create a Hugo Site
+
+Choose a parent directory where you want to keep the project, then run:
+
+```sh
+hugo new site myblog --format yaml
+cd myblog
+```
+
+Hugo creates `hugo.yaml`, `content/`, `themes/`, and other project directories.
+**Run the remaining commands from the `myblog` project root**, the directory
+containing `hugo.yaml`. If you open a new terminal later, return there first.
+
+## Step 3: Install PaperMod
+
+Initialize Git in the project and add [PaperMod](https://github.com/adityatelange/hugo-PaperMod/wiki/Installation)
+as a submodule:
+
+```sh
+git init
+git submodule add --depth=1 https://github.com/adityatelange/hugo-PaperMod.git themes/PaperMod
+```
+
+Git records the selected theme commit; it does not update automatically. When
+cloning the project on another computer, initialize the submodule:
+
+```sh
+git submodule update --init --recursive
+```
+
+To update PaperMod later, run the command below, test the site, and commit the
+changed submodule reference. Theme updates can change layouts or require a newer
+Hugo version.
+
+```sh
+git submodule update --remote themes/PaperMod
+hugo
+```
+
+## Step 4: Configure Your Blog
+
+Open `hugo.yaml` in your editor and replace its contents with this starting
+configuration, with comments explaining my choices. It uses my own title, social
+icons, avatar, and URLs as examples: replace them with your own. For a GitHub
+Pages **project** repository, the URL includes the repository name; use a
+trailing slash. The Resume link needs a corresponding page, so remove it if you
+do not have one.
+
+```yaml
+# 🌍 Base URL where your site will be hosted
+baseURL: "https://fcarvalhopacheco.github.io/fcpacheco/"
+
+# 📢 Default language for the site
+locale: en-us
+
+# Title of the blog
+title: "Fernando C. Pacheco"
+
+# Theme to be used (PaperMod)
+theme: ["PaperMod"]
+
+# Configuration for Markdown rendering
+markup:
+  goldmark:
+    extensions:
+      definitionList: true # Enables support for definition lists
+      footnote: true # Enables footnotes
+      linkify: true # Automatically converts URLs into links
+      strikethrough: true # Enables strikethrough formatting
+      table: true # Enables table support
+      taskList: true # Enables GitHub-style task lists
+      typographer: true # Enables smart typography features
+    parser:
+      attribute:
+        block: false # Disables attributes for block elements
+        title: true # Enables attribute-based titles
+      autoHeadingID: true # Automatically generates heading IDs
+      autoHeadingIDType: github # Uses GitHub-style heading IDs
+    renderer:
+      hardWraps: false # Disables hard line breaks
+      unsafe: true # Allow raw HTML in trusted Markdown content
+      xhtml: false # Disables XHTML output
+
+# Hugo site settings (top-level, not inside params)
+enableRobotsTXT: false # Do not generate robots.txt
+timeZone: Pacific/Honolulu # Use Hawaii time for dates
+
+# Parameters for site customization
+params:
+  defaultTheme: auto # Auto-switch between dark/light mode
+
+  # Blog description and author
+  description: "A collection of my thoughts, ideas, and projects."
+  author: "Fernando C. Pacheco"
+
+  # SEO keywords
+  keywords:
+    - Blog
+    - Fernando C. Pacheco
+    - Programming
+    - Coding
+    - Software
+    - Hardware
+    - Oceanography
+
+  env: production # Use production behavior for PaperMod
+  comments: true # Show the comments area when a provider is configured
+
+  # Home page settings
+  homeInfoParams:
+    Title: "Hi there, I'm Fernando. 👋"
+    Content: >
+      <div>
+          <p style="float: left; padding-right: 00px;">
+              <img alt="emoji avatar of me" src="fcp_avatar.webp" height="200px" width="200px">
+          </p>
+          <p style="margin-top: 50px;">
+            This blog is my digital notebook—where I document my ideas,
+            experiments, and projects in technology, oceanography, and beyond.
+          </p>
+      </div>
+
+  # Blog post settings
+  ShowReadingTime: true # Display estimated reading time
+  ShowPostNavLinks: true # Show navigation links between posts
+
+  # Cover image settings
+  cover:
+    responsiveImages: true # Enable responsive images
+
+  # Social media links
+  socialIcons:
+    - name: github
+      url: "https://github.com/fcarvalhopacheco"
+    - name: x
+      url: "https://x.com/_fcpacheco_"
+    - name: paypal
+      url: "https://www.paypal.com/paypalme/fcpacheco"
+    - name: buymeacoffee
+      url: "https://buymeacoffee.com/fcpacheco"
+    - name: googlescholar
+      url: "https://scholar.google.com/citations?user=JMEDVLQAAAAJ&hl=en"
+
+  # Editing options
+  editPost:
+    URL: "https://github.com/fcarvalhopacheco/fcpacheco"
+    Text: "Suggest Changes"
+    appendFilePath: true
+
+# Language settings
+languages:
+  en:
+    label: "English"
+    weight: 1
+    taxonomies:
+      category: categories
+      tag: tags
+    #💡 **Explanation:**
+    # The `menu:` section defines navigation links that appear in the top menu.
+    # To enable some of  menu items, we need to create `archives.md` and
+    #`search.md` in the `content/` folder.
+    menu:
+      main:
+        - identifier: Blog
+          name: "✍️ Blog"
+          url: /archives/
+          weight: 5
+        - identifier: search
+          name: "🔍 Search"
+          url: /search/
+          weight: 10
+        - identifier: Tags
+          name: "🏷️ Tags"
+          url: /tags/
+          weight: 10
+        - identifier: Resume
+          name: "Resume"
+          url: /resume/
+          weight: 35
+
+# Output formats
+outputs:
+  home:
+    - HTML
+    - RSS
+    - JSON
+```
+
+For a user site in a repository named `YOUR-USERNAME.github.io`, use
+`https://YOUR-USERNAME.github.io/` instead. The `locale` and `label` settings
+replace `languageCode` and `languageName`, which were deprecated in Hugo 0.158.0.
+See [Hugo's explanation of the changes](https://discourse.gohugo.io/t/deprecations-in-v0-158-0/56869).
+
+### Add the archive and search pages
+
+Create `content/archives.md` with:
+
+```yaml
+---
+title: "Archive"
+layout: "archives"
+url: "/archives/"
+summary: "Browse all blog posts."
+---
+```
+
+Create `content/search.md` with:
+
+```yaml
+---
+title: "Search"
+layout: "search"
+url: "/search/"
+summary: "Find blog posts."
+placeholder: "Type to search..."
+---
+```
+
+PaperMod's [features guide](https://github.com/adityatelange/hugo-PaperMod/wiki/Features)
+describes these layouts and the JSON output needed by search. Add other menu
+links only after creating their pages.
+
+### Create your first post
+
+From the project root:
+
+```sh
+hugo new content content/posts/my-first-post.md
+```
+
+Open the file, write your post below the front matter, and save it. New posts
+are drafts by default. Preview them with `hugo server -D`; change `draft: true`
+to `draft: false` in the post's front matter when you are ready to publish.
+Depending on your Hugo version and archetype, the front matter may use TOML
+(`draft = true`) instead of YAML (`draft: true`).
+
+### Customize the homepage
+
+`homeInfoParams` adds an introduction above the post list; `socialIcons` adds
+links below it. The example above includes the GitHub, X, PayPal, Buy Me a
+Coffee, and Google Scholar icons I use. PaperMod provides these icons by name;
+change the URLs to your own, or remove icons you do not need. See the
+[PaperMod social icon list](https://github.com/adityatelange/hugo-PaperMod/wiki/Icons).
+
+#### Create and add an avatar
+
+I created my avatar with DALL-E and saved it as `fcp_avatar.webp`. To use your
+own, create an image with DALL-E or another tool, save it as a WebP image, and
+copy it into the project's `static/` directory. For example, if your image is in
+Downloads, run this from the project root, adjusting the filename as needed:
+
+```sh
+cp ~/Downloads/my-avatar.webp static/fcp_avatar.webp
+```
+
+The example `homeInfoParams` HTML refers to `fcp_avatar.webp` and sets its size
+and alternative text. Replace those values to match your image. On my project
+site the image is available at `/fcpacheco/fcp_avatar.webp`; on yours use your
+own repository path. The image source in the example is relative to the
+homepage, which keeps it under that project path. `unsafe: true` permits the
+HTML in this introduction, so use it only with content you trust.
+
+#### Adjust icon spacing
+
+The configuration above is the complete example. The `markup` section controls
+Markdown rendering; `params` holds PaperMod settings, including the homepage
+and social icons; `languages` holds navigation; and `outputs` enables the JSON
+index used by search. Keep the comments as a reference while adjusting it.
+
+To customize styles, create the directory and a stylesheet:
+
+```sh
+mkdir -p assets/css/extended
+touch assets/css/extended/custom.css
+```
+
+For example, add this to `assets/css/extended/custom.css`:
+
+```css
+.home-info .entry-footer {
+  margin-top: -50px; /* Move the icons closer to the avatar */
+  margin-left: 30px; /* Shift them to the right */
+  display: flex;
+  justify-content: flex-start;
+}
+
+.home-info .entry-footer a {
+  font-size: 22px;
+  padding: 0;
+  margin: 1px 5px; /* Space between icons */
+}
+```
+
+PaperMod includes CSS files from `assets/css/extended/` automatically. Adjust these values for your image and screen size. Check the
+result at different screen widths. Avoid links to `localhost` in published posts:
+they point to each reader's computer.
+
+## Step 5: Preview and Build
+
+From the project root, start the server with drafts included:
+
+```sh
+hugo server -D
+```
+
+Open the exact URL printed in the terminal; for a project site it may be
+`http://localhost:1313/myblog/`. Hugo watches files for changes. Press `Ctrl+C`
+to stop the server. To build the published site without drafts, run:
+
+```sh
+hugo
+```
+
+The generated site goes into `public/`. Check the home page, a post, the archive,
+and search in your browser before publishing.
+
+### Troubleshooting
+
+- **Theme or module not found:** Check that you are in the project root, that
+  `theme` matches the folder name in `themes/`, and run
+  `git submodule update --init --recursive` after cloning.
+- **Deprecation warnings:** Use `locale` and `label` in the configuration. If
+  warnings or missing partials come from an older theme, update the theme and
+  test it with your installed Hugo version. Project-level templates in `layouts/`
+  override theme templates and may need review when the theme is updated.
+- **Search returns no results:** Confirm `JSON` is included in the home outputs,
+  `content/search.md` uses `layout: "search"`, and published posts exist.
+
+## Step 6: Publish with GitHub Pages
+
+This example uses GitHub Actions to build and publish a project repository.
+Create an empty repository named `myblog` on GitHub, and set its Pages source to
+**GitHub Actions** under **Settings → Pages**. Check [GitHub's Pages availability
+and repository requirements](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+for your account.
+
+Create `.gitignore` in the project root with:
+
+```gitignore
+/public/
+/resources/_gen/
+.hugo_build.lock
+```
+
+Create `.github/workflows/hugo.yaml` with the workflow below. It checks out
+submodules, installs Hugo 0.162.1, builds the site, and deploys its `public/`
+artifact. The version is pinned to make builds reproducible; update it after
+testing your site and theme together. This example uses the extended edition
+available for 0.162.1; newer Hugo releases have changed their edition names.
+
+```yaml
+name: Build and deploy Hugo site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source and theme
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6
+      - name: Install Hugo
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/hugo.tar.gz" \
+            https://github.com/gohugoio/hugo/releases/download/v0.162.1/hugo_extended_0.162.1_linux-amd64.tar.gz
+          mkdir -p "$RUNNER_TEMP/hugo-bin"
+          tar -xzf "$RUNNER_TEMP/hugo.tar.gz" -C "$RUNNER_TEMP/hugo-bin" hugo
+          echo "$RUNNER_TEMP/hugo-bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
+```
+
+If using a custom domain, extra Hugo modules, Sass, or other build tools, adapt
+the workflow using the [official Hugo GitHub Pages guide](https://gohugo.io/host-and-deploy/deploy-to-github-pages/).
+The commands below assume a new local repository with no existing `origin`:
+
+```sh
+git add .
+git commit -m "Create Hugo blog"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/myblog.git
+git push -u origin main
+```
+
+Replace `YOUR-USERNAME` with your GitHub username and authenticate when prompted.
+If you already have an `origin`, inspect it with `git remote -v` and use your
+existing remote instead. Open the repository's **Actions** tab and wait for the
+build and deploy jobs to succeed. Then visit the Pages URL shown in **Settings →
+Pages**. A push alone does not prove the site deployed: inspect the workflow
+logs if either job fails.
+
+## Where to go from here
+
+Once the site is running, make it your own: change the introduction, add your
+links, and write a post about something you have been working on. The
+[PaperMod documentation](https://github.com/adityatelange/hugo-PaperMod/wiki)
+has more options when you need them.

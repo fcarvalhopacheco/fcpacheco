@@ -1,0 +1,62 @@
+---
+draft: true
+status: draft
+kind: tutorial
+content-id: replace-with-stable-slug
+lesson: replace-with-stable-slug
+title: "What will this calculation tell us?"
+description: "Describe the result a reader can reproduce."
+author: "Replace with verified byline"
+date: null
+date-modified: null
+execution: local
+topics: [methods]
+categories: [Python]
+rights: "Confirm the scope before review"
+jupyter: python3
+title-block-categories: false
+---
+
+Introduce the problem, who uses the result, what the reader needs and what they will learn.
+
+<!-- web-only -->
+Describe how to run the lesson. For a verified browser lesson, add the launch and download links from an existing lesson and update every slug. Link the relevant getting-started guide.
+<!-- /web-only -->
+
+```{python}
+#| label: verify-environment
+#| include: false
+import os
+import sys
+from pathlib import Path
+
+assert Path(sys.executable).samefile(os.environ["QUARTO_PYTHON"])
+assert Path(sys.prefix).resolve() == Path(os.environ["CONDA_PREFIX"]).resolve()
+assert sys.version_info[:2] == (3, 12)
+```
+
+## Make a prediction
+
+Define terms, inputs, units, assumptions and sources. Explain the method in words.
+
+## Run the calculation
+
+```{python}
+# Replace this small check with the actual method and an independent test.
+from math import isclose
+
+values = [1.0, 2.0, 3.0]
+mean = sum(values) / len(values)
+print(mean)
+assert isclose(mean, 2.0)
+```
+
+Interpret the result and explain what it cannot establish.
+
+## Change one input
+
+Give a specific exercise, a check, a likely error and a way to diagnose it.
+
+## Reproduce and read further
+
+Record the source, versions, seed where applicable, limitations, credits and citations.

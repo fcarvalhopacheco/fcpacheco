@@ -1,0 +1,30 @@
+---
+status: reviewed
+title: Publications & data
+description: Journal articles, technical reports, datasets and conference contributions in oceanography.
+toc: false
+page-layout: article
+aliases: [/research/publications/index.html]
+---
+
+::: {.download-links}
+[All citations (BibTeX)](../downloads/publications.bib){download="publications.bib"}
+[CSL JSON](../downloads/publications.csl.json){download="publications.csl.json"}
+[Full records (JSON)](../downloads/publications.json){download="publications.json"}
+:::
+
+Search by title, author, program or DOI. My name appears in **bold** in each byline. [About these citations](../sources.qmd#publications)
+
+```{=html}
+<form id="publication-filter" class="pub-controls" aria-label="Filter publications" hidden>
+  <label>Year<select name="year"><option value="">All years</option></select></label>
+  <label>Output type<select name="kind"><option value="">All types</option></select></label>
+  <label>Search outputs<input type="search" name="query" placeholder="WHOTS, salinity…" autocomplete="off"></label>
+  <button type="reset" class="btn btn-outline-secondary">Clear filters</button>
+  <output aria-live="polite"></output>
+</form>
+<script defer src="../assets/publications.js"></script>
+```
+
+::: {data-records="publications"}
+:::

@@ -1,0 +1,82 @@
+---
+status: reviewed
+title: Curriculum vitae
+subtitle: Fernando Carvalho Pacheco
+description: Marine Research Specialist · Oceanography and scientific computing
+toc: true
+toc-depth: 2
+toc-title: On this CV
+aliases: [/resume/index.html, /curriculum-vitae/index.html]
+---
+
+::: {.download-links}
+[Academic CV (PDF)](../downloads/fernando-pacheco-cv.pdf){.btn .btn-primary}
+[Two-page résumé (PDF)](../downloads/fernando-pacheco-resume.pdf){.btn .btn-outline-secondary}
+[Résumé data (JSON)](../downloads/resume.json)
+:::
+
+::: {data-records="cv-summary"}
+:::
+
+::: {data-records="profiles"}
+:::
+
+::: {.cv-jump}
+[Experience](#experience) · [Education](#education) · [Expertise](#expertise) · [Projects](#projects) · [Outputs](#outputs) · [Cruises](#cruises) · [Presentations](#presentations) · [Training](#training) · [Activities](#activities) · [Languages](#languages)
+:::
+
+## Experience {#experience}
+
+::: {data-records="cv-work"}
+:::
+
+## Education {#education}
+
+::: {data-records="cv-education"}
+:::
+
+## Scientific and technical expertise {#expertise}
+
+::: {data-records="cv-skills"}
+:::
+
+## Scientific projects {#projects}
+
+::: {data-records="cv-projects"}
+:::
+
+## Publications and datasets {#outputs}
+
+[Filter the complete record or download citations](../publications/index.qmd)
+
+::: {data-records="cv-outputs"}
+:::
+
+## Research cruises {#cruises}
+
+[Browse my HOT cruises by year, vessel and role](../projects/hot/index.qmd#cruises) · [WHOTS mooring observations](../projects/whots/index.qmd)
+
+::: {data-records="cv-cruises"}
+:::
+
+## Presentations {#presentations}
+
+::: {data-records="cv-presentations"}
+:::
+
+## Professional training {#training}
+
+Selected courses, workshops and field training.
+
+::: {data-records="cv-training"}
+:::
+
+## Professional activities {#activities}
+
+::: {data-records="cv-activities"}
+:::
+
+## Languages {#languages}
+
+::: {data-records="cv-languages"}
+:::

@@ -1,0 +1,50 @@
+---
+title: 'AI in the Cloud: Data Sovereignty, Infrastructure, and Real-World Tradeoffs'
+description: Data ownership and who will maintain AI-generated code after the initial excitement.
+author: Fernando Carvalho Pacheco
+content-id: francisco-gonzalez
+kind: reflection
+course: ics601
+semester: 2026-fall
+session: '2026-10-21'
+date: '2026-10-21'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- data
+categories:
+- ICS 601
+- Artificial intelligence
+- Data management
+- Governance
+aliases:
+- /posts/ics601/francisco-gonzalez/index.html
+- /academic/gcert-applied-computing/2026-fall/ics601/seminars/francisco-gonzalez/index.html
+speaker: Francisco Gonzalez
+subtitle: Francisco Gonzalez · Personal reflection
+class-posted: '2026-10-28'
+references:
+- id: seminar
+  type: speech
+  title: 'AI in the Cloud: Data Sovereignty, Infrastructure, and Real-World Tradeoffs'
+  author:
+  - family: Gonzalez
+    given: Francisco
+  issued:
+    date-parts:
+    - - 2026
+      - 10
+      - 21
+  genre: Guest seminar
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+toc: false
+---
+
+Gonzalez asked whether we really need AI for everything. I connected that question to who owns our data and who takes responsibility for software over time. [@seminar]
+
+## My reflection
+
+Francisco brought up a good question during the seminar: do we really need AI for everything? With so many new tools coming out, it feels like everyone is rushing to use them without thinking much about whether they're actually the best solution. Another point is regarding data ownership, that made me think about how easily we give companies access to our information without fully knowing what happens to it. And with AI now writing so much code, I wonder what happens a few years from now when something breaks and nobody really understands how the system was built. Technology is moving super fast, which is exciting, but I think we're sometimes forgetting that someone still needs to understand, maintain, and take responsibility for what we're creating.

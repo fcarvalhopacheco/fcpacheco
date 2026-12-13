@@ -1,0 +1,29 @@
+---
+status: reviewed
+title: About Fernando
+description: Oceanography, research software and ways to get in touch.
+---
+
+My full name is Fernando Carvalho Pacheco. In Honolulu, I work with the Hawaiʻi
+Ocean Time-series team. Some days I’m measuring the salinity of seawater
+samples. On others, I’m writing Python or MATLAB to process observations and
+check instrument records.
+
+A recurring question in this work is how someone outside the cruise team will
+interpret a measurement years later. That question connects my interests in
+quality control, shared vocabularies and research infrastructure.
+
+[Research and fieldwork](research/index.qmd) · [Academic portfolio](academic/index.qmd) · [CV and résumé](cv/index.qmd)
+
+## Contact
+
+For research and professional inquiries, email [fernando.pacheco@hawaii.edu](mailto:fernando.pacheco@hawaii.edu).
+
+::: {data-records="profiles"}
+:::
+
+[Follow on X](https://x.com/_fcpacheco_) · [Subscribe by RSS](blog/index.xml)
+
+## Support
+
+These tutorials are available without a subscription. If you’d like to support the writing, you can use [Buy Me a Coffee](https://buymeacoffee.com/fcpacheco) or [PayPal](https://www.paypal.com/paypalme/fcpacheco).

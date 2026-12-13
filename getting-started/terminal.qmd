@@ -1,0 +1,85 @@
+---
+status: reviewed
+title: Files and the terminal
+description: Find a downloaded lesson, read a command and check which folder it affects.
+---
+
+A file browser shows a folder as a window full of names and icons. A **terminal** lets you explore the same files by typing. The **shell** reads a command, runs it and prints a new prompt when it’s ready. Your operating system, such as macOS, Linux or Windows, controls which files and programs you can use.
+
+Download [sampling.zip](../downloads/sampling.zip){download="sampling.zip"}. A ZIP file is a package. Extract it first. Open the resulting **sampling** folder in Finder or File Explorer. Look for `README.md`, `pixi.toml`, `pixi.lock`, `downloads` and `examples`. Some extraction tools put the folder inside a second folder with the same name.
+
+## Find the same folder in a terminal
+
+In the examples, type only the text in a code block. Press Return or Enter after each line. Prompts such as `$`, `%` and `PS>` may appear on your screen automatically.
+
+::: {.panel-tabset}
+### macOS
+
+Use **Command+Space**, search for **Terminal** and press Return. Type `cd` and a space, drag the extracted folder into the window and press Return. Or, if the folder is in Downloads, use
+
+```bash
+cd "$HOME/Downloads/sampling"
+pwd
+ls -a
+```
+
+### Linux
+
+Open **Terminal** from the applications menu. In many file browsers you can also right-click the extracted folder and choose **Open in Terminal**. If your Downloads folder has a different name, adjust the first command.
+
+```bash
+cd "$HOME/Downloads/sampling"
+pwd
+ls -a
+```
+
+### Windows
+
+Choose **Start → Terminal** and open **PowerShell**. In File Explorer use **Extract All** on the ZIP. Copy the folder path from the address bar if needed.
+
+```powershell
+Set-Location "$HOME\Downloads\sampling"
+Get-Location
+Get-ChildItem -Force
+```
+
+For the locked Python environment use [Windows Subsystem for Linux (WSL 2)](https://learn.microsoft.com/en-us/windows/wsl/install) on an x86-64 PC. An administrator can install it with `wsl --install` on supported Windows versions. Follow the restart and Ubuntu account prompts. Windows and Linux have different home directories. From your Ubuntu terminal, `explorer.exe .` opens the current Linux folder in Explorer. Extract a copy there and follow the Linux instructions.
+:::
+
+The first line changes the **working directory**, the starting place for commands. The second prints its path. Check that it ends in `sampling`. The last lists files, including hidden entries. Seeing extra entries such as `.` and `..` is normal.
+
+## Read a command
+
+In the macOS, Linux or WSL shell, try
+
+```bash
+ls -l downloads
+```
+
+- `ls` is the command. It lists files.
+- `-l` is an option that asks for details such as file size and modification date.
+- `downloads` names the directory to inspect. Here it means a folder inside the lesson. It’s different from the computer’s Downloads folder.
+
+Look for `sampling.ipynb`, `sampling.py` and `sampling.qmd`. The part after the final dot is the **extension**. These are a Jupyter notebook, a Python script and a Quarto source document. If your file browser hides extensions, the terminal is a useful second check.
+
+## Walk down one level and back
+
+```bash
+cd downloads
+pwd
+ls
+cd ..
+ls pixi.toml
+```
+
+The last command should print `pixi.toml`. Here `..` means parent directory and `.` means the current directory. On macOS and Linux, a name that starts with a dot, such as `.pixi`, is usually hidden from a plain `ls`.
+
+An **absolute path** starts at the filesystem root. In `"$HOME/Downloads/sampling"` the shell expands `$HOME` to your home directory. A **relative path**, such as `downloads/sampling.py`, starts where you are. Quotes keep a path like `"My lessons/sampling"` together. Press Tab partway through a name to ask the shell to complete it. On many systems capitalization matters.
+
+## Recover from a wrong turn
+
+Try `ls missing-example-file`. The shell should say it cannot find that file. Nothing was created or changed. If you see the same message for a real file, check `pwd`, then `ls`, then the spelling. **Command not found** usually points to the first word instead. Check whether the program is installed.
+
+When a program is running, the prompt may disappear. **Control+C** asks it to stop. If you accidentally leave a quotation mark open and see a continuation prompt, use the same shortcut and retype the line. Avoid pasting commands you don’t understand, especially commands that delete files or ask for administrator access.
+
+Next, [save revisions with Git](git.qmd) or [run Python with Pixi](pixi.qmd).

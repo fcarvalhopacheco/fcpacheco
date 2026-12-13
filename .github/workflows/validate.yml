@@ -1,0 +1,74 @@
+name: Validate portfolio
+on:
+  push:
+    branches: [phase2/portfolio]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      home:
+        value: ${{ jobs.review.outputs.home }}
+      downloads:
+        value: ${{ jobs.review.outputs.downloads }}
+    inputs:
+      make-pages-artifact:
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      home: ${{ steps.digests.outputs.home }}
+      downloads: ${{ steps.digests.outputs.downloads }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.86.0
+          environments: default quality lab
+          locked: true
+          cache: true
+          cache-write: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      - name: Retrieve pinned quality checks and Chromium
+        run: |
+          pixi run --locked fetch-qa
+          pixi run --locked -e quality python -m playwright install --with-deps chromium --only-shell
+      - name: Check kernel, notebooks, rendering, citations, links, PDFs and privacy
+        run: pixi run --locked reproduce
+      - name: Exercise optional local tracing without an exporter account
+        run: pixi run --locked -e lab python examples/tracing.py
+      - name: Run browser, accessibility and Python interactions
+        run: pixi run --locked test-browser
+      - name: Record identities of the validated files
+        id: digests
+        run: |
+          echo "home=$(sha256sum _site/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "downloads=$(sha256sum _site/downloads/SHA256SUMS | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Verify the self-contained release with external requests blocked
+        if: inputs.make-pages-artifact == true || github.ref == 'refs/heads/phase2/portfolio'
+        run: |
+          pixi run --locked make-demo --fetch
+          pixi run --locked test-demo
+      - name: Save the same site with its offline Python runtime
+        if: inputs.make-pages-artifact == true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: offline-portfolio-${{ github.sha }}
+          path: .review/demo/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Package only the audited website
+        if: inputs.make-pages-artifact == true && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: .review/demo/
+          include-hidden-files: true

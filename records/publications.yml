@@ -1,0 +1,615 @@
+- id: mets-primer
+  type: Educational resource
+  name: FAIR Data Primer for Data Producers
+  authors:
+  - Audrey Mickle
+  - Danie Kinkade
+  - Erin Satterthwaite
+  - Heather Benway
+  - Angelicque White
+  - Justin Buck
+  - Pier Luigi Buttigieg
+  - Kim Currie
+  - Dana Stuart Gerlach
+  - Rut Pedrosa Pàmies
+  - Nico Lange
+  - Frank Muller-Karger
+  - Todd O'Brien
+  - Margaret O'Brien
+  - Fernando Carvalho Pacheco
+  - Albert Plueddemann
+  - Adam Shepherd
+  - Raquel Somavilla Cabrillo
+  publisher: Zenodo
+  releaseDate: '2026-02-24'
+  doi: 10.5281/zenodo.18756286
+  version: v1
+  url: https://zenodo.org/records/18756286
+  verification: Zenodo creator list
+- id: mets-report
+  type: Technical report
+  name: FAIR Data Practices for Marine Ecological Time Series (NSF EarthCube Research Coordination Network)
+  authors:
+  - Heather Benway
+  - Danielle Kinkade
+  - Angelicque White
+  - Audrey Mickle
+  - Justin Buck
+  - Adam Shepherd
+  - Fernando Pacheco
+  - Nico Lange
+  - Todd O’Brien
+  - Carla Berghoff
+  - Charlotte Miskin-Hymas
+  - Nicola Guisewhite
+  - Melchor González-Dávila
+  - Magdalena Santana-Casiano
+  - Thomas Mansfield
+  - Sebastian Mieruch
+  - J. Alexander Brearley
+  - Leocadio Blanco Bercial
+  - Enrique Montes
+  - Kate Morkeski
+  - Dana Gerlach
+  - Al Plueddemann
+  - Liza Wright-Fairbanks
+  publisher: Ocean Carbon and Biogeochemistry
+  releaseDate: '2026'
+  pages: 35
+  doi: 10.1575/1912/73186
+  url: https://www.us-ocb.org/publications/workshop-reports-and-special-volumes/
+  verification: Report title page and OCB recommended citation
+- id: hot-webodv-2026
+  type: Conference presentation
+  name: Updates from the Hawaii Ocean Time-series (HOT) webODV – Interactive Online Analysis and Visualization
+  authors:
+  - Sebastian Mieruch-Schnülle
+  - Angelicque E. White
+  - Fernando Carvalho Pacheco
+  - Lance A. Fujieki
+  - James T. Potemra
+  - Fernando Santiago-Mandujano
+  - David M. Karl
+  - Reiner Schlitzer
+  releaseDate: 2026-02
+  publisher: Ocean Sciences Meeting · Glasgow
+  number: '2034820'
+  url: https://studio.m-anage.com/agu/osm26/webprogrampreliminary/Paper2034820.html
+  verification: Official conference record
+- id: hot35
+  type: Technical report
+  name: 'Hawaii Ocean Time-series Data Report 35: 2023'
+  authors:
+  - Lance A. Fujieki
+  - Fernando Santiago-Mandujano
+  - Fernando Carvalho Pacheco
+  - James Potemra
+  - Angelicque White
+  releaseDate: 2026-01
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '12052'
+  url: https://hahana.soest.hawaii.edu/hot/reports/rep_y35.pdf
+  verification: SOEST report title page
+- id: whots19
+  type: Technical report
+  name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site
+    (WHOTS): 2023–2024, Data Report #19'
+  authors:
+  - Fernando Carvalho Pacheco
+  - Fernando Santiago-Mandujano
+  - James T. Potemra
+  - Albert J. Plueddemann
+  - Robert A. Weller
+  - Daniel Fitzgerald
+  - Nancy R. Galbraith
+  releaseDate: '2025-12-20'
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '12056'
+  version: 1.0.0
+  pages: '163'
+  doi: 10.5281/zenodo.17957338
+  url: https://zenodo.org/records/17957338
+  license: CC-BY-4.0
+  verification: DataCite deposit and SOEST identifier
+- id: whots18
+  type: Technical report
+  name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site
+    (WHOTS): 2022–2023, Data Report #18'
+  authors:
+  - Fernando Carvalho Pacheco
+  - Fernando Santiago-Mandujano
+  - James T. Potemra
+  - Albert J. Plueddemann
+  - Robert A. Weller
+  - Daniel Fitzgerald
+  - Nancy R. Galbraith
+  releaseDate: '2024-12-27'
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  version: 1.0.0
+  number: '11882'
+  doi: 10.5281/zenodo.14285350
+  url: https://zenodo.org/records/14285350
+  license: CC-BY-4.0
+  verification: DataCite deposit and SOEST identifier
+- id: hot-oxygen-2024
+  type: Poster
+  name: Open Ocean Oxygen Trends and more Based on the Hawaii Ocean Time-series (HOT) – Interactive Online
+    Analysis and Visualization
+  authors:
+  - Sebastian Mieruch-Schnülle
+  - Angelicque E. White
+  - Lance A. Fujieki
+  - James T. Potemra
+  - Fernando Santiago-Mandujano
+  - Fernando Carvalho Pacheco
+  - David M. Karl
+  - Reiner Schlitzer
+  releaseDate: '2024-12-12'
+  publisher: AGU Fall Meeting · Washington, DC
+  number: OS43E-0619
+  url: https://studio.m-anage.com/agu/agu24/preliminaryview.cgi/Paper1713898.html
+  verification: Official conference record
+- id: hot34
+  type: Technical report
+  name: 'Hawaii Ocean Time-series Data Report 34: 2022'
+  authors:
+  - Lance A. Fujieki
+  - Fernando Santiago-Mandujano
+  - Fernando Carvalho Pacheco
+  - James Potemra
+  - Angelicque White
+  releaseDate: 2024-12
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '11868'
+  url: https://hahana.soest.hawaii.edu/hot/reports/rep_y34.pdf
+  verification: SOEST report title page
+- id: whots-cruise-19
+  type: Technical report
+  name: UH Contributions to WHOTS-19 Cruise Report
+  authors:
+  - Fernando Santiago-Mandujano
+  - Fernando Carvalho Pacheco
+  - Dan Fitzgerald
+  - Kelsey Maloney
+  - Tully Rohrer
+  - Camille Adkison
+  - James Potemra
+  releaseDate: '2024-04'
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  url: https://www.soest.hawaii.edu/whots/proc_reports/WHOTS19_Cruise_Report.pdf
+  verification: UH cruise report title page
+- id: spots-paper
+  type: Journal article
+  name: Synthesis Product for Ocean Time Series (SPOTS) – a ship-based biogeochemical pilot
+  authors:
+  - Nico Lange
+  - Björn Fiedler
+  - Marta Álvarez
+  - Alice Benoit-Cattin
+  - Heather Benway
+  - Pier Luigi Buttigieg
+  - Laurent Coppola
+  - Kim Currie
+  - Susana Flecha
+  - Dana S. Gerlach
+  - Makio Honda
+  - I. Emma Huertas
+  - Siv K. Lauvset
+  - Frank Muller-Karger
+  - Arne Körtzinger
+  - Kevin M. O'Brien
+  - Sólveig R. Ólafsdóttir
+  - Fernando C. Pacheco
+  - Digna Rueda-Roa
+  - Ingunn Skjelvan
+  - Masahide Wakita
+  - Angelicque White
+  - Toste Tanhua
+  releaseDate: '2024-04-16'
+  publisher: Earth System Science Data
+  volume: '16'
+  pages: 1901–1931
+  doi: 10.5194/essd-16-1901-2024
+  url: https://essd.copernicus.org/articles/16/1901/2024/
+  issue: '4'
+  verification: Crossref journal record
+  license: CC-BY-4.0
+- id: spots-data
+  type: Dataset
+  name: Synthesis Product for Ocean Time Series (SPOTS)
+  authors:
+  - Nico Lange
+  - Björn Fiedler
+  - Marta Álvarez
+  - Alice Benoit-Cattin
+  - Heather Benway
+  - Pier Luigi Buttigieg
+  - Laurent Coppola
+  - Kim I. Currie
+  - Susana Flecha
+  - Dana Stuart Gerlach
+  - Makio C Honda
+  - Emma I. Huertas
+  - Danie Kinkade
+  - Frank Muller-Karger
+  - Siv Kari Lauvset
+  - Arne Körtzinger
+  - Kevin M. O'Brien
+  - Sólveig Ólafsdóttir
+  - Fernando Carvalho Pacheco
+  - Digna Rueda-Roa
+  - Ingunn Skjelvan
+  - Masahide Wakita
+  - Angelicque E. White
+  - Toste Tanhua
+  releaseDate: '2024-02-23'
+  publisher: Biological and Chemical Oceanography Data Management Office
+  version: '2'
+  license: CC-BY-4.0
+  doi: 10.26008/1912/bco-dmo.896862.2
+  url: https://www.bco-dmo.org/dataset/896862
+  versionDate: '2024-02-22'
+  verification: BCO-DMO and DataCite release
+- id: whots17
+  type: Technical report
+  name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site
+    (WHOTS): 2021–2022, Data Report #17'
+  authors:
+  - Fernando Carvalho Pacheco
+  - Fernando Santiago-Mandujano
+  - James T. Potemra
+  - Albert J. Plueddemann
+  - Robert A. Weller
+  - Daniel Fitzgerald
+  - Nancy R. Galbraith
+  releaseDate: '2024-02-12'
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '11768'
+  version: 1.0.0
+  doi: 10.5281/zenodo.10652516
+  url: https://zenodo.org/records/10652516
+  license: CC-BY-4.0
+  verification: DataCite deposit and SOEST identifier
+- id: osm-spots
+  type: Conference abstract
+  name: Synthesis Product for Ocean Time-Series (SPOTS) – A ship-based biogeochemical pilot
+  authors:
+  - Nico Lange
+  - Bjoern Fiedler
+  - Marta Álvarez
+  - Alice Benoit Cattin
+  - Heather M Benway
+  - Pier Luigi Buttigieg
+  - Laurent Coppola
+  - Kim Irene Currie
+  - Susana Flecha
+  - Makio Honda
+  - Emma Huertas
+  - Siv K Lauvset
+  - Frank E Muller-Karger
+  - Arne Koertzinger
+  - Kevin O’Brien
+  - Solveig Olafsdottir
+  - Digna T Rueda-Roa
+  - Fernando Carvalho Pacheco
+  - Ingunn Skjelvan
+  - Masahide Wakita
+  - Angelicque E White
+  - Toste S Tanhua
+  releaseDate: 2024-02
+  publisher: Ocean Sciences Meeting
+  number: '1484097'
+  url: https://studio.m-anage.com/agu/osm24/preliminaryview.cgi/Paper1484097.html
+  verification: Official conference record
+- id: hot33
+  type: Technical report
+  name: 'Hawaii Ocean Time-series Data Report 33: 2021'
+  authors:
+  - Lance A. Fujieki
+  - Fernando Santiago-Mandujano
+  - Fernando Carvalho Pacheco
+  - James Potemra
+  - Angelicque White
+  releaseDate: 2023-12
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '11724'
+  url: https://hahana.soest.hawaii.edu/hot/reports/rep_y33.pdf
+  verification: SOEST report title page
+- id: hot32
+  type: Technical report
+  name: 'Hawaii Ocean Time-series Data Report 32: 2020'
+  authors:
+  - Lance A. Fujieki
+  - Fernando Santiago-Mandujano
+  - Fernando Carvalho Pacheco
+  - James Potemra
+  - Angelicque White
+  releaseDate: 2023-02
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '11612'
+  url: https://hahana.soest.hawaii.edu/hot/reports/rep_y32.pdf
+  verification: SOEST report title page
+- id: whots-cruise-18
+  type: Technical report
+  name: UH Contributions to WHOTS-18 Cruise Report
+  authors:
+  - Fernando Santiago-Mandujano
+  - Fernando Carvalho Pacheco
+  - Dan Fitzgerald
+  - Kelsey Maloney
+  - Tully Rohrer
+  - James Harris III
+  - Noah Howins
+  - James Potemra
+  releaseDate: '2022-11'
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  url: https://www.soest.hawaii.edu/whots/proc_reports/WHOTS18_Cruise_Report.pdf
+  verification: UH cruise report title page
+- id: whots16
+  type: Technical report
+  name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site
+    (WHOTS): 2019–2021, Data Report #16'
+  authors:
+  - Fernando Carvalho Pacheco
+  - Fernando Santiago-Mandujano
+  - James T. Potemra
+  - Albert J. Plueddemann
+  - Robert A. Weller
+  - Daniel Fitzgerald
+  - Nancy R. Galbraith
+  releaseDate: '2022-10-30'
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '11592'
+  version: 0.0.7
+  doi: 10.5281/zenodo.7312691
+  url: https://zenodo.org/records/7312691
+  license: CC-BY-4.0
+  verification: DataCite deposit and SOEST identifier
+- id: sargasso-calcium
+  type: Journal article
+  name: Seasonal changes in seawater calcium and alkalinity in the Sargasso Sea and across the Bermuda carbonate
+    platform
+  authors:
+  - Alyssa J. Griffin
+  - Zachary Anderson
+  - John Ballard
+  - Nicholas R. Bates
+  - Rebecca Garley
+  - Rod Johnson
+  - Todd Martz
+  - Fernando Pacheco
+  - Yuichiro Takeshita
+  - Andreas J. Andersson
+  releaseDate: 2022-01
+  publisher: Marine Chemistry
+  volume: '238'
+  pages: '104064'
+  doi: 10.1016/j.marchem.2021.104064
+  url: https://linkinghub.elsevier.com/retrieve/pii/S0304420321001493
+  verification: Crossref journal record
+- id: osm-three-decades
+  type: Conference abstract
+  name: 'The Hawaii Ocean Time-series: Three Decades of Measuring Open-Ocean Variability'
+  authors:
+  - Fernando Carvalho Pacheco
+  - Fernando Santiago-Mandujano
+  - James Potemra
+  releaseDate: '2022'
+  publisher: Ocean Sciences Meeting · Online
+  number: '2036'
+  url: https://osm2022.secure-platform.com/a/gallery/rounds/3/details/2036
+  verification: Official conference record
+  presenter: Fernando Carvalho Pacheco
+- id: hot31
+  type: Technical report
+  name: 'Hawaii Ocean Time-series Data Report 31: 2019'
+  authors:
+  - Lance A. Fujieki
+  - Fernando Santiago-Mandujano
+  - Fernando Carvalho Pacheco
+  - Daniel Fitzgerald
+  - James Potemra
+  - Angelicque White
+  releaseDate: 2021-12
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '11424'
+  url: https://hahana.soest.hawaii.edu/hot/reports/rep_y31.pdf
+  verification: SOEST report title page and institutional contribution record
+- id: hot30
+  type: Technical report
+  name: 'Hawaii Ocean Time-series Data Report 30: 2018'
+  authors:
+  - Lance A. Fujieki
+  - Fernando Santiago-Mandujano
+  - Fernando Carvalho Pacheco
+  - Ksenia Trifonova
+  - Daniel Fitzgerald
+  - James Potemra
+  - Angelicque White
+  releaseDate: 2020-12
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '11159'
+  url: https://hahana.soest.hawaii.edu/hot/reports/rep_y30.pdf
+  verification: SOEST report title page and institutional contribution record
+- id: whots15
+  type: Technical report
+  name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site:
+    2018–2019, Data Report #15'
+  authors:
+  - Fernando Carvalho Pacheco
+  - Fernando Santiago-Mandujano
+  - Kellen Rosburg
+  - Andrew King
+  - Ksenia Trifonova
+  - Albert Plueddemann
+  - Robert Weller
+  - James Potemra
+  - Roger Lukas
+  - Jefrey Snyder
+  - Daniel Fitzgerald
+  - Nan Galbraith
+  releaseDate: 2020-12
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '11186'
+  url: https://www.soest.hawaii.edu/whots/WHOTS-15_datareport.pdf
+  verification: SOEST report title page
+- id: osm-clio
+  type: Conference abstract
+  name: Gradients in Functional Capabilities in the Sargasso Sea as determined by Metaproteomes collected by
+    the Biogeochemical AUV Clio
+  authors:
+  - Mak A. Saito
+  - Matthew R. McIlvin
+  - Eric W. Chan
+  - Dawn M. Moran
+  - Brian Searle
+  - Natalie Cohen
+  - Marissa Morgan Kellogg
+  - Rebecca Chmiel
+  - Paloma Lopez
+  - Fernando Pacheco
+  - Zachary Anderson
+  - Rodney J. Johnson
+  - Michael Jakuba
+  - John A. Breier Jr.
+  releaseDate: 2020-02
+  publisher: Ocean Sciences Meeting · San Diego
+  number: '651610'
+  url: https://studio.m-anage.com/agu/osm20/preliminaryview.cgi/Paper651610.html
+  verification: Official conference record
+- id: osm-eddy-storm
+  type: Poster
+  name: Investigation of Eddy–Storm Induced Near Inertial Wave Motions in the Northern Sargasso Sea
+  authors:
+  - James Hilditch
+  - Maureen H. Conte
+  - Rodney J. Johnson
+  - Fernando Pacheco
+  - Rut Pedrosa Pamies
+  releaseDate: 2020-02
+  publisher: Ocean Sciences Meeting · San Diego
+  number: '651473'
+  url: https://studio.m-anage.com/agu/osm20/preliminaryview.cgi/Paper651473.html
+  verification: Official conference record
+- id: osm-sargasso-budget
+  type: Poster
+  name: Meridional Heat and Salinity Budgets of the Sargasso Sea Inferred from Two Decades of Ocean Time-series
+    and Transect Observations
+  authors:
+  - Rodney J. Johnson
+  - Nicholas Robert Bates
+  - Michael W. Lomas
+  - Samuel Stevens
+  - Paul Lethaby
+  - Zachary Anderson
+  - Fernando Pacheco
+  - Anthony Knap
+  releaseDate: 2020-02
+  publisher: Ocean Sciences Meeting · San Diego
+  number: '656848'
+  url: https://studio.m-anage.com/agu/osm20/preliminaryview.cgi/Paper656848.html
+  verification: Official conference record
+- id: osm-calcium
+  type: Conference abstract
+  name: Seasonal changes in seawater calcium and alkalinity in the Sargasso Sea and across the Bermuda carbonate
+    platform
+  authors:
+  - Alyssa Jean Griffin
+  - Zachary Anderson
+  - John Ballard
+  - Nicholas Robert Bates
+  - Rebecca Garley
+  - Rodney Johnson
+  - Todd R Martz
+  - Fernando Pacheco
+  - Yuichiro Takeshita
+  - Andreas J Andersson
+  releaseDate: 2020-02
+  publisher: Ocean Sciences Meeting · San Diego
+  number: '655252'
+  url: https://studio.m-anage.com/agu/osm20/preliminaryview.cgi/Paper655252.html
+  verification: Official conference record
+- id: whots14
+  type: Technical report
+  name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site:
+    2017–2018, Data Report #14'
+  authors:
+  - Fernando Santiago-Mandujano
+  - Fernando Pacheco
+  - Kellen Rosburg
+  - Andrew King
+  - Ksenia Trifonova
+  - Albert Plueddemann
+  - Robert Weller
+  - Roger Lukas
+  - Jeffrey Snyder
+  - Nan Galbraith
+  releaseDate: 2019-12
+  publisher: University of Hawaiʻi at Mānoa · SOEST
+  number: '10879'
+  url: https://www.soest.hawaii.edu/whots/WHOTS-14_datareport.pdf
+  verification: SOEST report title page
+- id: aslo-adcp
+  type: Poster
+  name: An assessment of currents in the upper ocean at the Bermuda Atlantic Time-Series Study site using a
+    vessel-mounted acoustic Doppler current profiler
+  authors:
+  - F. Pacheco
+  - U. Ferreira de Pinho
+  - P. Lethaby
+  - R. Johnson
+  - N. Bates
+  releaseDate: '2019'
+  publisher: ASLO Aquatic Sciences Meeting · San Juan
+  number: '416'
+  url: https://www.aslo.org/wp-content/uploads/ASLO-2019-Program-Book-with-addendum.pdf#page=82
+  verification: Official conference record
+- id: osm-coupling
+  type: Conference abstract
+  name: Coupling Between Offshore and Inshore Physical-Biogeochemical Processes in Bermuda
+  authors:
+  - Andreas J Andersson
+  - Camille Grimaldi
+  - Nicholas Robert Bates
+  - Travis Courtney
+  - Rebecca Garley
+  - Rodney J Johnson
+  - Tim J Noyes
+  - Fernando Pacheco
+  - Samuel Stevens
+  releaseDate: 2018-02
+  publisher: Ocean Sciences Meeting
+  number: '314710'
+  url: https://studio.m-anage.com/agu/os18/preliminaryview.cgi/Paper314710.html
+  verification: Official conference record
+- id: operacao-oceano
+  type: Conference proceedings
+  name: 'Operação Oceano: um jogo cooperativo sobre oceanografia'
+  authors:
+  - Maria Eduarda Alves dos Santos
+  - Fernando Carvalho Pacheco
+  - Caio Barbosa Fest
+  - Daniel Carazzai
+  - Giovanni Buffon
+  - José Lucas Caetano de Oliveira
+  - Alessandra Fonseca
+  releaseDate: 2012-11
+  publisher: V Congresso Brasileiro de Oceanografia · Rio de Janeiro
+  pages: '2054'
+  url: https://aoceano.org.br/wp-content/uploads/2025/08/livro_resumos_cbo_2012.pdf#page=2154
+  verification: Published abstract, p. 2054 (114 MiB PDF). The program lists the first two authors in reverse order.
+- id: abequa-arvoredo
+  type: Conference proceedings
+  name: Caracterização sedimentológica da área de entorno da Reserva Biológica Marinha do Arvoredo com base
+    na proporção entre areia e lama
+  authors:
+  - Leticia Vasques dos Reis Portella Nascimento
+  - Fernando Carvalho Pacheco
+  - Marie Laurence Paquette
+  - José Gustavo Natorf de Abreu
+  - Jarbas Bonetti
+  releaseDate: '2011'
+  publisher: XIII Congresso da Associação Brasileira de Estudos do Quaternário
+  pages: 1–5
+  url: https://www.abequa.org.br/anais-do-congresso-da-abequa-2011-pdf/
+  verification: Official conference record

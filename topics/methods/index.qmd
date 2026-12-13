@@ -1,0 +1,27 @@
+---
+status: reviewed
+title: Reproducible methods
+description: "Keep the inputs, decisions and tests needed to revisit a claim."
+toc: false
+listing:
+  id: topic-list
+  type: default
+  contents:
+    - "../../academic/ics601/*/index.qmd"
+    - "../../tutorials/*/index.qmd"
+    - "../../blog/*/index.qmd"
+    - "../../projects/*/index.qmd"
+  include:
+    topics: methods
+  fields: [title, description]
+  sort: "title asc"
+---
+
+[All topics](../index.qmd) · [Tags](../../tags/index.qmd)
+
+Which forecast was available when a ship left port? [HOT Forecast](../../projects/hot-forecast/index.qmd) shows why a valid time and a model initialization time answer different questions. Try [writing a computational document](../../getting-started/quarto.qmd) to keep a figure with the steps that produced it.
+
+## Related reading
+
+::: {#topic-list}
+:::

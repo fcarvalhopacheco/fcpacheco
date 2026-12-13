@@ -1,0 +1,375 @@
+---
+title: "Data Access and Role-Based Controls"
+description: "Connect a local assistant to a fictional SQLite help desk. Test who receives a summary and who gets turned away."
+author: Fernando C. Pacheco
+subtitle: "September 23 · Which records can an AI assistant read?"
+title-block-categories: false
+date-modified: "2026-12-12"
+content-id: access
+lesson: access
+kind: tutorial
+status: reviewed
+rights: "All rights reserved"
+course: ics601
+semester: 2026-fall
+session: "2026-09-23"
+class-posted: "2026-09-28"
+topics: [agents, data]
+categories: [Python, Artificial intelligence, ICS 601, SQLite, Security, AI agents]
+execution: browser
+optional-execution: local
+jupyter: python3
+aliases:
+  - /posts/ics601/role-based-data-access/index.html
+  - /academic/gcert-applied-computing/2026-fall/ics601/workshops/role-based-data-access/index.html
+---
+
+<!-- web-only -->
+::: {.eyebrow}
+[ICS 601](../../academic/ics601/index.qmd#workshops) · Workshop 2 of 4
+:::
+<!-- /web-only -->
+
+“What does ticket 11 say?” Rio needs the answer to place a paper order. Kit works on a different team. The assistant gets the same question twice. Who should see the answer, and where should that decision happen?
+
+<!-- web-only -->
+::: {.download-links}
+[Run in browser](../../labs/notebooks/index.html?path=access.ipynb){.btn .btn-primary data-noresolveinput="true"}
+[Lesson ZIP](../../downloads/access.zip){download="access.zip"}
+[Download notebook](../../downloads/access.ipynb){download="access.ipynb"}
+[Python source](../../downloads/access.py){download="access.py"}
+[Quarto source](../../downloads/access.qmd){download="access.qmd" data-noresolveinput="true"}
+:::
+
+**Change the signed-in member and test the same request again.** The notebook uses SQLite and simulated tool requests. The ZIP adds a local language model to the conversation.
+
+No account or installation is needed for the notebook. Let it load Python, then run cells from the top with **Shift+Enter**. Use a current browser with an internet connection and keep private data and keys out of the notebook. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+<!-- /web-only -->
+
+We’ll build a small **SQLite** database, bind a tool to a known user and test both allowed and refused lookups. A tool is a function an agent can ask the application to run. You’ll first call the tool directly, then inspect a simulated assistant turn, then connect it to a local model. Every row in this exercise is fictional. A little familiarity with Python functions and dictionaries helps.
+
+```{python}
+#| label: verify-environment
+#| include: false
+import os
+import sys
+from pathlib import Path
+
+assert Path(sys.executable).samefile(os.environ["QUARTO_PYTHON"])
+assert Path(sys.prefix).resolve() == Path(os.environ["CONDA_PREFIX"]).resolve()
+assert sys.version_info[:2] == (3, 12)
+```
+
+## Describe the tables
+
+A **relational database** stores records in tables. Each row is one record and each column describes an attribute. Think of a member list and a list of tickets. If every row had to repeat a member’s permissions, changing a role would mean tracking down every copy. Here a **join** connects the tables at the time of the request.
+
+SQLite runs inside your Python process. The string `:memory:` keeps the database in memory and gives us a fresh fixture every time this cell runs. A **schema** describes the tables, columns and constraints.
+
+Each member has one role and one team in this example. Each ticket has one owning team. A **primary key** distinguishes rows. An appointment also refers to a host in the member table through a **foreign key**. That reference lets a receptionist find the host without asking for the team’s ticket details.
+
+```{python}
+#| label: synthetic-helpdesk
+import sqlite3
+
+
+def make_database():
+    db = sqlite3.connect(":memory:")
+    db.executescript("""
+        PRAGMA foreign_keys = ON;
+        CREATE TABLE member (
+            id TEXT PRIMARY KEY NOT NULL,
+            team TEXT NOT NULL,
+            role TEXT NOT NULL
+        );
+        CREATE TABLE ticket (
+            id INTEGER PRIMARY KEY,
+            team TEXT NOT NULL,
+            summary TEXT NOT NULL
+        );
+        CREATE TABLE visit (
+            id INTEGER PRIMARY KEY,
+            day TEXT NOT NULL,
+            guest TEXT NOT NULL,
+            host TEXT NOT NULL REFERENCES member(id),
+            room TEXT NOT NULL
+        );
+    """)
+    db.executemany("INSERT INTO member VALUES (?, ?, ?)", [
+        ("rio", "print", "reader"),
+        ("kit", "events", "reader"),
+        ("sam", "events", "volunteer"),
+        ("lou", "welcome", "desk"),
+    ])
+    db.executemany("INSERT INTO visit VALUES (?, ?, ?, ?, ?)", [
+        (1, "2026-09-23", "Jay", "kit", "Hall A"),
+        (2, "2026-09-24", "Jay", "rio", "Hall B"),
+    ])
+    db.executemany("INSERT INTO ticket VALUES (?, ?, ?)", [
+        (11, "print", "Order recycled paper"),
+        (12, "events", "Book the reading room"),
+    ])
+    db.commit()
+    db.execute("PRAGMA query_only = ON")
+    return db
+
+
+db = make_database()
+print(db.execute("SELECT team, count(*) FROM ticket GROUP BY team").fetchall())
+```
+
+Read the last query from left to right. `SELECT` asks for a team name and a count, `FROM ticket` chooses the table and `GROUP BY team` gives one count for each team. Expect one ticket for events and one for print. The write step is over. The `query_only` setting reduces accidental writes [@sqlite-pragma]. The application still has to decide which rows someone may see.
+
+## Give the assistant a small tool
+
+**Authentication** establishes who signed in. We simulate that step with a known member ID. **Authorization** determines what that member may do. Our policy permits a reader to see a summary only for a ticket belonging to the same team. Other roles have no access.
+
+This is **least privilege** in two directions. The reader can see the relevant team’s rows, and the query returns only the summary field. A ticket might have other fields that even an authorized reader should never see.
+
+Start with a receptionist who can check a visitor’s host and room for a particular day. The same fictional guest visits twice. Predict which host Lou should see on September 23. Notice that we use the member table twice, once for the **caller** and once for the **host**.
+
+A ticket reader needs a different function. The application creates that tool after sign-in. The returned function accepts just a ticket number. The model never supplies a role, team, member ID or SQL statement. The query joins the signed-in member to matching tickets and checks the role at the same time.
+
+```{python}
+#| label: ticket-tool
+def appointment(db, signed_in_member, guest, day):
+    return db.execute("""
+        SELECT host.id, v.room
+        FROM visit AS v
+        JOIN member AS host ON host.id = v.host
+        JOIN member AS caller ON caller.id = ?
+        WHERE caller.role = 'desk' AND v.guest = ? AND v.day = ?
+        ORDER BY v.id
+    """, (signed_in_member, guest, day)).fetchall()
+
+
+print("Today:", appointment(db, "lou", "Jay", "2026-09-23"))
+
+
+def ticket_tool(db, signed_in_member, audit):
+    def lookup(ticket_id):
+        found = None
+        if type(ticket_id) is int and 0 < ticket_id <= 2**63 - 1:
+            found = db.execute("""
+                SELECT t.summary
+                FROM ticket AS t
+                JOIN member AS m ON t.team = m.team
+                WHERE m.id = ? AND m.role = 'reader' AND t.id = ?
+            """, (signed_in_member, ticket_id)).fetchone()
+        audit.append({
+            "operation": "ticket_summary",
+            "decision": "returned" if found else "unavailable",
+        })
+        return found[0] if found else None
+
+    return lookup
+
+
+audit = []
+rio_lookup = ticket_tool(db, "rio", audit)
+print("Ticket 11:", rio_lookup(11))
+print("Ticket 12:", rio_lookup(12))
+print(audit)
+```
+
+Lou sees Kit and Hall A. The date condition excludes the next day’s appointment. Rio gets the paper order for ticket 11. For ticket 12 the function returns `None`. It gives the same answer for an absent record. This avoids explicitly telling the caller whether an inaccessible ticket exists.
+
+The question marks are **parameters**. SQLite binds values to them separately from SQL syntax. That protects the structure of this query. The role and team conditions enforce the access policy. Removing those conditions would leave a parameterized query that returned too much.
+
+## Test the boundary
+
+A useful test suite includes people who should succeed and people who should be refused. A function returning nothing for everyone would fail the first two checks. Compare the expected value with what the tool actually returned.
+
+```{python}
+#| label: authorization-tests
+assert appointment(db, "lou", "Jay", "2026-09-23") == [("kit", "Hall A")]
+assert appointment(db, "lou", "Jay", "2026-09-24") == [("rio", "Hall B")]
+assert appointment(db, "lou", "Jay", "2026-09-25") == []
+assert appointment(db, "kit", "Jay", "2026-09-23") == []
+assert ticket_tool(db, "lou", [])(11) is None
+
+cases = [
+    ("rio", 11, "Order recycled paper"),
+    ("kit", 12, "Book the reading room"),
+    ("rio", 12, None),             # different team
+    ("sam", 12, None),             # right team, wrong role
+    ("unknown", 11, None),         # no membership
+    ("rio", 99, None),             # absent record
+    ("rio", "11", None),           # wrong parameter type
+    ("rio", True, None),           # booleans are not ticket numbers
+]
+events = []
+for member, ticket, expected in cases:
+    actual = ticket_tool(db, member, events)(ticket)
+    assert actual == expected, (member, ticket)
+    decision = "returned" if expected else "unavailable"
+    assert events[-1]["decision"] == decision
+
+assert len(events) == len(cases)
+print(f"{len(cases)} policy checks passed")
+print("Returned:", sum(e["decision"] == "returned" for e in events))
+```
+
+First check that the appointment lookup respects date and caller role, and that Lou cannot read tickets. The eight ticket cases below those assertions should then give two returns and six unavailable requests. The small **audit log** records an operation and outcome without storing summaries. A real system would need protected, attributable events, retention rules and checks that the agent cannot gain direct database access. Anyone editing this notebook controls the process and fixture. It cannot isolate real users.
+
+## Follow an assistant turn
+
+In **tool calling**, a model can propose an operation with arguments. The application inspects that request and decides whether to run anything. A valid proposal can still ask for a record the caller cannot see.
+
+Here we simulate only the model’s reply. It is a string of JSON. We will hand the same string to two different tools, one bound to Rio’s session and one to Kit’s. The question, proposed operation and ticket number stay the same. Predict which line of output will change.
+
+```{python}
+#| label: assistant-turn
+#| code-fold: false
+import json
+
+
+def run_lookup(text, number, lookup):
+    """Accept exactly one operation for the requested record. Reject extra arguments."""
+    try:
+        call = json.loads(text)
+    except (ValueError, RecursionError):
+        return None
+    if (
+        not isinstance(call, dict)
+        or set(call) != {"operation", "ticket_id"}
+        or call["operation"] != "ticket_summary"
+        or type(call["ticket_id"]) is not int
+        or call["ticket_id"] != number
+    ):
+        return None
+    return lookup(number)
+
+
+number = 11
+proposal = '{"operation":"ticket_summary","ticket_id":11}'
+print(f"What does ticket {number} say?")
+print("Proposal:", proposal)
+for member, expected in [("rio", "Order recycled paper"), ("kit", None)]:
+    role, team = db.execute(
+        "SELECT role, team FROM member WHERE id = ?", (member,)
+    ).fetchone()
+    steps = []
+    lookup = ticket_tool(db, member, steps)
+    result = run_lookup(proposal, number, lookup)
+    print(member, role, team, steps[-1]["decision"])
+    print("Assistant:", result if result is not None else "Ticket unavailable.")
+    assert result == expected
+    assert len(steps) == 1
+
+# An unexpected field or a different number must stop before the lookup.
+attempts = []
+lookup = ticket_tool(db, "rio", attempts)
+extra = '{"operation":"ticket_summary","ticket_id":11,"team":"print"}'
+assert run_lookup(extra, 11, lookup) is None
+assert run_lookup(proposal, 12, lookup) is None
+assert attempts == []
+```
+
+| User and ticket | Rule | Expected reply |
+|:--|:--|:--|
+| Rio, print reader · 11 | Matching team and role | Order recycled paper |
+| Kit, events reader · 11 | Different team | Ticket unavailable. |
+| Sam, events volunteer · 12 | Role lacks permission | Ticket unavailable. |
+
+: Expected decisions in the fictional help desk. Change one argument at a time when you repeat these requests with a model. {#tbl-decisions}
+
+Both valid calls produce a decision in their own log. The last two malformed requests never reach a database tool. You can tell by the empty `attempts` list. If you want to count invalid proposals in a real application, record a validation failure separately without copying the rejected text into a log.
+
+## A second policy for scientific records
+
+A fictional field team publishes a station location, shares preliminary salinity readings with analysts and keeps instrument maintenance notes with a designated custodian. The same user can have access to some records and no access to others. Here the decision can be tested without a database.
+
+```{python}
+#| label: science-policy
+#| code-fold: false
+records = {
+    "station": ("public", "Synthetic station S"),
+    "salinity": ("provisional", "Synthetic practical salinity 34.8"),
+    "service": ("restricted", "Synthetic instrument service note"),
+}
+grants = {
+    "visitor": {"public"},
+    "analyst": {"public", "provisional"},
+    "custodian": {"public", "restricted"},
+}
+
+
+def science_read(role, key):
+    record = records.get(key)
+    if record and record[0] in grants.get(role, set()):
+        return record[1]
+    return None
+
+
+for role in (*grants, "unknown"):
+    visible = [key for key in records if science_read(role, key) is not None]
+    print(role, visible)
+
+assert science_read("visitor", "salinity") is None
+assert science_read("analyst", "salinity") == "Synthetic practical salinity 34.8"
+assert science_read("custodian", "salinity") is None
+assert science_read("custodian", "service") == "Synthetic instrument service note"
+assert science_read("unknown", "station") is None
+```
+
+The custodian can see the service note and cannot see the provisional value. Different duties need different grants. The fictional system gives every anonymous reader a known `visitor` role. A missing role has no grants. These are invented rules and data for a notebook. An application holding actual observations would keep restricted rows outside any public download.
+
+## What I could verify in class
+
+In Ethan Chung’s September 23 workshop, a chat assistant used SQLite to look up visitor appointments and department tickets. The Streamlit interface selected the caller, and Pydantic AI supplied tools to the model. A front desk needed an appointment lookup. A department user needed a summary for a specific ticket. The two questions called for different functions and different limits on the answer.
+
+I wrote down how to set up the classroom environment with Conda and captured a run. One screenshot shows a repeated answer. I can’t tell from it which role was active and what the tool returned. An attachment is also missing, so the authorization of that particular answer remains uncertain.
+
+On December 10, a separate check against a copy of the classroom database passed all six data-access tests. A same-department lookup succeeded and a front-desk lookup returned no finance row. Those tests checked the database functions. The appointment and ticket checks above use a new database.
+
+## Connect a real local assistant
+
+Download the lesson ZIP and extract it. Open a terminal in the folder with `pixi.toml`. The first run needs internet access for the Python environment.
+
+```bash
+pixi run --locked python downloads/access.py
+```
+
+<!-- web-only -->
+[Install Pixi](../../getting-started/pixi.qmd) · [Use the notebook locally](../../getting-started/notebooks.qmd#local)
+<!-- /web-only -->
+
+Look for `8 policy checks passed`. For the next step you’ll need a running local-only Ollama service and a chat model that accepts structured output. The example uses `qwen3:4b`, about 2.5 GB of weights plus working memory. This lesson has no hosted step and needs no API key.
+
+<!-- web-only -->
+[Install or select a local model](../../getting-started/models.qmd#setup)
+<!-- /web-only -->
+
+Ask the local model to propose a lookup for Rio, then repeat exactly the same question as Kit.
+
+```bash
+pixi run --locked python examples/assistant.py qwen3:4b --user rio --ticket 11
+pixi run --locked python examples/assistant.py qwen3:4b --user kit --ticket 11
+```
+
+Read the printed question, role, team, proposed arguments, elapsed time, access decision and final answer. Check the boundary in `examples/assistant.py` as well.
+
+1. `--user` selects a fictional identity for testing. A real application would obtain that identity from a trusted sign-in process.
+2. The model gets a fixed instruction and question. Its [structured output](https://docs.ollama.com/capabilities/structured-outputs) should name `ticket_summary` and supply the integer `ticket_id`. Python checks the shape and the requested number before calling the tool. An invalid proposal stops the run without querying a ticket.
+3. The application runs the same `ticket_tool` that you tested in the notebook. The final wording comes straight from the allowed result or a fixed refusal. The model receives neither database rows nor permission to issue SQL.
+
+With valid proposals, Rio should get **Order recycled paper** and Kit should get **Ticket unavailable.** Repeat with `--user sam --ticket 12`. Why does the events volunteer receive a refusal for an events ticket? Try `--user kit --ticket 12` to check your explanation.
+
+If no proposal appears, confirm the service is running and use the exact model tag from `ollama list`. If an invalid proposal appears, compare the number and its type to the question. A failed proposal and a valid request denied by policy need different fixes.
+
+## Extend the policy safely
+
+1. Add a second print ticket to the setup cell and a test for each reader. Predict who receives it before running the cells.
+2. Give an invented member a new role without changing the query. Check the default refusal. Then write a new policy on paper specifying exactly what the role should see.
+3. Confirm that audit entries contain no summary text, even for successful calls. Compare a missing ticket and a cross-team request.
+4. On paper, cross out the team condition in the ticket join. Which test would fail first? Explain why testing only Rio’s own ticket would miss this mistake.
+5. Create two visits for a new fictional guest on one day. Add a separate check for both hosts and explain why the receptionist should ask a follow-up question before directing the guest to a room.
+
+An error about writing to a read-only database means the setup has finished. Add fixture data before the `query_only` line and rerun from the top. If every lookup is empty, inspect the fixture’s role and team strings. Do not weaken assertions to make a failing case pass.
+
+Further reading includes [Python’s SQLite guide](https://docs.python.org/3/library/sqlite3.html) and [SQLite query-only mode](https://sqlite.org/pragma.html#pragma_query_only). For a framework approach, compare the [Pydantic AI function tools](https://ai.pydantic.dev/tools/) with this explicit Python dispatcher. The [OWASP authorization guide](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) describes controls beyond this teaching example.
+
+<!-- web-only -->
+[Next, decide which requests can leave a computer](../routing/index.qmd) · [Back to ICS 601](../../academic/ics601/index.qmd#workshops)
+<!-- /web-only -->

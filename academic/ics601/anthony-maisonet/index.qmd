@@ -1,0 +1,52 @@
+---
+title: 'AI Security: Adversarial Testing, Misuse, and Defense'
+description: Security practices need to be ready before AI tools can access important systems.
+author: Fernando Carvalho Pacheco
+content-id: anthony-maisonet
+kind: reflection
+course: ics601
+semester: 2026-fall
+session: '2026-09-30'
+date: '2026-09-30'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- agents
+categories:
+- ICS 601
+- Artificial intelligence
+- Security
+- AI agents
+aliases:
+- /posts/ics601/anthony-maisonet/index.html
+- /academic/gcert-applied-computing/2026-fall/ics601/seminars/anthony-maisonet/index.html
+speaker: Anthony Maisonet
+subtitle: Anthony Maisonet · Holocron Security · Personal reflection · Public excerpt
+class-posted: '2026-09-30'
+references:
+- id: seminar
+  type: speech
+  title: 'AI Security: Adversarial Testing, Misuse, and Defense'
+  author:
+  - family: Maisonet
+    given: Anthony
+  issued:
+    date-parts:
+    - - 2026
+      - 9
+      - 30
+  genre: Guest seminar
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+toc: false
+---
+
+One issue I took from Maisonet’s seminar was the importance of having someone inside an organization who understands the systems being protected. [@seminar]
+
+## Excerpt from my reflection
+
+In my work I deal with servers, backups, scientific data, and a lot of older workflows that have been running for many years. But I came from an oceanography degree and now we are also starting to think about using more AI tools and agents, which makes things even more complicated. My main takeaway is that before giving AI access to important systems, we really need to make sure the infrastructure and security practices underneath are actually ready for it.
+
+[Practice enforcing access rules with SQLite](../../../tutorials/access/index.qmd)

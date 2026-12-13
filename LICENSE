@@ -1,0 +1,22 @@
+Rights and reuse
+
+Fernando Carvalho Pacheco retains rights in the portfolio writing, personal
+reflections, CV text and original illustrations. No general license for
+republication of that material or third-party content is offered.
+
+The author reserves rights in the website code and new teaching examples.
+The four previous workshop packages used the MIT license. That permission
+applies to those versions only. They are not redistributed here.
+
+The Natural Earth land polygons are public domain. The HOT station positions
+are a small transcription of published factual coordinates. Cite the station
+list and review the program's terms before further use. Source datasets,
+articles, logos, the avatar and classroom materials retain their own rights.
+See sources.qmd for the origins and terms of each figure. The SPOTS station
+subset was adapted from Table 1 of Lange et al. (2024), doi:10.5194/essd-16-1901-2024,
+under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The station
+wave-height values are from the public-domain NOAA/NCEP GFS-Wave forecast.
+
+Public Sans and Source Serif 4 are distributed under the SIL Open Font License
+1.1. See assets/fonts/*-OFL.txt. Runtime dependencies retain the licenses and
+notices delivered with their distributions. See sources.qmd for provenance.

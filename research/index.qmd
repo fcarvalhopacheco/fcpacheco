@@ -1,0 +1,59 @@
+---
+status: reviewed
+title: Research & Projects
+description: From planning a cruise to comparing observations across oceans.
+aliases: ["/projects/index.html"]
+page-layout: full
+toc: false
+sidebar: false
+page-navigation: false
+listing:
+  id: project-list
+  contents: "../projects/*/index.qmd"
+  include:
+    kind: project
+  fields: [image, title, description]
+  type: default
+  sort: "order asc"
+  image-align: left
+  image-height: "auto"
+---
+
+::::: {.research-collection}
+
+::: {.research-intro}
+Before a cruise I look at forecasts to see what we might encounter at sea. Back in the lab I might spend a day looking into a difference between two measurements of the same water. Both questions lead me to the software and methods behind the numbers.
+
+[My HOT cruise history](../projects/hot/index.qmd#cruises) · [Station map](#stations) · [Publications and data](../publications/index.qmd)
+:::
+
+## Fieldwork, software and data {#projects}
+
+::: {#project-list}
+:::
+
+:::: {.station-story}
+
+## Three stations off Oʻahu {#stations}
+
+![Nominal HOT station positions. Map prepared for this site from the HOT station list and Natural Earth land polygons.](../downloads/stations.svg){#fig-stations fig-alt="Kahe is near the west coast of Oʻahu, Kaena is farther northwest, and Station ALOHA lies in deep water north of Oʻahu."}
+
+The coastal station at Kahe and the open-ocean station at ALOHA sample different settings. @fig-stations places them alongside Kaena. The symbols give nominal station positions. A ship’s actual location and the movement of the water during a cast must come from the cruise record.
+
+::: {data-records="stations"}
+:::
+
+The [HOT station table](https://hahana.soest.hawaii.edu/hot/locations.html) gives coordinates in degrees and decimal minutes. I divided the minutes by 60, added the degrees and used a negative sign for west longitude. The map uses an equirectangular projection at 22° N and the 1∶10 million [Natural Earth land layer](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/), version 5.1.2. The scale is approximate. This is a location guide for reading the science.
+
+[Station CSV](../data/stations.csv) · [Land outlines in GeoJSON](../data/islands.geojson) · [Vector map](../downloads/stations.svg){download="stations.svg"} · [Reproduce the figure](../reproducibility.qmd#map)
+
+## Hydrography and quality control
+
+A conductivity, temperature and depth package (CTD) records the water column during a cast. We also collect water in bottles at selected depths. I work on CTD and dissolved oxygen processing and measure the salinity of discrete samples. Comparing those records can help reveal where a sensor, sample or processing step deserves a closer look.
+
+The value alone cannot tell the whole story. To revisit it later I need the cast, sampling depth, instrument, units, method and quality flags. The [HOT data reports](https://hahana.soest.hawaii.edu/hot/reports/reports.html) document the work behind that record. I also contribute to reports for the Woods Hole Oceanographic Institution Hawaiʻi Ocean Time-series Site (WHOTS) [@hot35; @whots19].
+
+Over many cruises we can look for changes in the ocean. To interpret a trend, we also need to know what changed in the way we measured it. [Follow a cast through the HOT program](../projects/hot/index.qmd) or explore how [SPOTS](../projects/spots/index.qmd) brings together records from many programs.
+
+::::
+:::::

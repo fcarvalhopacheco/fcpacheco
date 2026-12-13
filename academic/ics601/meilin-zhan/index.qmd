@@ -1,0 +1,50 @@
+---
+title: 'Loop Engineering: Building AI Systems That Act, Evaluate and Improve'
+description: Code can run without errors and still give the wrong scientific result.
+author: Fernando Carvalho Pacheco
+content-id: meilin-zhan
+kind: reflection
+course: ics601
+semester: 2026-fall
+session: '2026-10-07'
+date: '2026-10-07'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- agents
+categories:
+- ICS 601
+- Artificial intelligence
+- AI agents
+- Scientific computing
+aliases:
+- /posts/ics601/meilin-zhan/index.html
+- /academic/gcert-applied-computing/2026-fall/ics601/seminars/meilin-zhan/index.html
+speaker: Meilin Zhan
+subtitle: Meilin Zhan · Airbnb · Personal reflection
+class-posted: '2026-10-13'
+references:
+- id: seminar
+  type: speech
+  title: 'Loop Engineering: Building AI Systems That Act, Evaluate and Improve'
+  author:
+  - family: Zhan
+    given: Meilin
+  issued:
+    date-parts:
+    - - 2026
+      - 10
+      - 7
+  genre: Guest seminar
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+toc: false
+---
+
+I understood loop engineering as a way to use feedback to improve what an agent does on the next attempt. [@seminar]
+
+## My reflection
+
+Nice ideia regarding loop engineering and how AI agents can improve through feedback instead of just completing a task and moving on. This connects a lot with my own experience using AI to build tools and automate workflows for our oceanographic research program. I've noticed that even when AI generates code that runs without errors, it doesn't necessarily mean the results are correct. Sometimes I only catch mistakes after questioning the output or comparing it with real data. One thing I found interesting was the idea of turning repeated mistakes into reusable skills and instructions, so we don't have to keep correcting the same problems.

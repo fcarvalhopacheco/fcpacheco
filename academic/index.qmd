@@ -1,0 +1,49 @@
+---
+status: reviewed
+title: Education
+description: From coastal fieldwork in Brazil and Western Australia to applied computing at the University of Hawaiʻi at Mānoa.
+toc: true
+toc-depth: 2
+---
+
+## University of Hawaiʻi at Mānoa {#uh}
+
+**[Graduate Certificate in Applied Computing](https://www.outreach.hawaii.edu/programs/gcert-in-ac/)** · In progress · Fall 2026
+
+### [ICS 601 · Applied Computing Industry Seminar](ics601/index.qmd)
+
+How do people decide whether an AI system is useful, whether it works and who can use the data behind it? My seminar portfolio brings together the discussions, my revised scribe on David Lim’s talk and four practical workshops.
+
+[Explore the portfolio](ics601/index.qmd){.btn .btn-primary}
+
+[Read my revised scribe and reflection](ics601/david-lim/index.qmd) · [Try the four workshops](ics601/index.qmd#workshops)
+
+## Universidade Federal de Santa Catarina {#ufsc}
+
+**Bachelor’s degree in Oceanography** · UFSC, Brazil · 2009–2015
+
+For my final project I compared satellite images taken at different times along the coast of southern Santa Catarina. I used the shapes and features visible in those images to classify ocean beaches by their morphodynamic state, the way beach form and coastal processes interact.
+
+Earlier, I worked on the grain size and composition of marine sediments at the Coastal Oceanography Laboratory. On the *Solancy Moura* I helped operate the CTD and collect water samples on the continental shelf. My work on sediment characteristics near the Arvoredo reserve appears in the [2011 conference record](../publications/index.qmd#abequa-arvoredo).
+
+I also supported students in **Oceanographic Data Analysis** as a teaching assistant, from plotting observations to testing hypotheses and fitting regressions. At the Maritime Hydraulics Laboratory I used MATLAB to examine changes in sea surface temperature across the southwest Atlantic from 2002 to 2012.
+
+## University of Western Australia {#uwa}
+
+**Undergraduate exchange in Marine Sciences** · UWA, Australia · 2013–2014
+
+My CNPq-funded exchange included physical oceanography, environmental change, geographic information systems and scientific visualization.
+
+### Flood tide at Emu Point, Albany {#emu-point}
+
+In *Field Techniques in Marine Science* I planned and carried out a project on what the incoming tide transports through Emu Point. We measured tides, sampled suspended particles and followed drifters from a boat. I used a CTD and a handheld echo sounder in the field, then Excel and MATLAB for the analysis.
+
+Those measurements answer different questions. A drifter follows moving water. A water sample tells us how much material was suspended at a particular place and time. Relating the two requires knowing where and when we sampled. That same issue comes up when [comparing ship and mooring observations](../projects/whots/index.qmd) in Hawaiʻi.
+
+## Further coursework and training {#training}
+
+- **Computing** · In 2026 my coursework included networking through the University of Hawaiʻi Community Colleges and classes in generative AI, machine learning and AI in cybersecurity at Honolulu Community College.
+- **Ocean instruments** · In 2017 I took Sea-Bird Scientific instrument training and studied shipboard ADCP data acquisition and processing with UHDAS and CODAS at UH Mānoa.
+- **Surveying** · In 2016 I took land surveying coursework at the Instituto Federal de Santa Catarina (IFSC), including topography, technical drawing and computer-aided design.
+
+[Education in my CV](../cv/index.qmd#education) · [Training and workshops](../cv/index.qmd#training) · [Research cruises](../cv/index.qmd#cruises)

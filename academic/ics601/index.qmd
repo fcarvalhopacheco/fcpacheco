@@ -1,0 +1,105 @@
+---
+title: Applied Computing Industry Seminar
+subtitle: "ICS 601 · Fall 2026"
+description: "Fernando C. Pacheco’s revised seminar notes, reflections and four Python workshops for the Graduate Certificate in Applied Computing at the University of Hawaiʻi at Mānoa."
+content-id: ics601
+kind: course
+status: reviewed
+course: ics601
+semester: 2026-fall
+aliases:
+  - /academic/gcert-applied-computing/index.html
+  - /academic/gcert-applied-computing/2026-fall/index.html
+  - /academic/gcert-applied-computing/2026-fall/ics601/index.html
+  - /academic/gcert-applied-computing/2026-fall/ics601/seminars/index.html
+  - /academic/gcert-applied-computing/2026-fall/ics601/workshops/index.html
+  - /posts/ics601/index.html
+  - /courses/ics601/index.html
+listing:
+  - id: seminar-list
+    contents: "*/index.qmd"
+    include:
+      kind: [scribe, reflection]
+    type: table
+    fields: [date, speaker, title]
+    field-display-names:
+      date: Session
+      speaker: Speaker
+      title: Seminar
+    sort: "date asc"
+    date-format: "MMM D"
+    sort-ui: false
+    filter-ui: false
+  - id: workshop-list
+    contents: "../../tutorials/*/index.qmd"
+    include:
+      course: ics601
+    sort: "session asc"
+    fields: [title, subtitle, description]
+    type: default
+references:
+  - id: handout
+    type: manuscript
+    title: "ICS 601 portfolio content starter and seminar schedule"
+    author: [{family: Chung, given: Ethan}]
+    issued: {date-parts: [[2026]]}
+    publisher: University of Hawaiʻi at Mānoa
+    genre: Fall course handout
+  - id: slides
+    type: speech
+    title: "Session 6.0, portfolio development"
+    author: [{family: Chung, given: Ethan}]
+    issued: {date-parts: [[2026, 12, 9]]}
+    genre: Instructor slides
+    publisher: University of Hawaiʻi at Mānoa
+---
+
+I’m taking ICS 601 with Ethan Chung as part of the Graduate Certificate in Applied Computing at the University of Hawaiʻi at Mānoa. Guest speakers and hands-on workshops explored how people build, test and govern data science and AI systems.
+
+**How can I tell when a plausible result deserves my trust?** In oceanography, a figure can look right even when a calibration or a quality flag is wrong. The workshops let me study that problem at different scales, from the choice of a single token to the checks around a complete answer.
+
+::: {.course-links}
+[Seminar reflections](#seminars) [Four workshops](#workshops) [Try the Python experiment](../../tutorials/sampling/index.qmd#try-a-new-shortlist)
+:::
+
+::: {.course-feature}
+::: {.eyebrow}
+Featured revised scribe · September 9
+:::
+
+## Working in the Agentic Era {#featured}
+
+David Lim described how his team uses agents at Tatsu Works. I asked how someone working outside their field can recognize a mistake. My scribe covers his examples, the questions we asked and what I’d want to check before trusting an agent with oceanographic data.
+
+[Read my scribe notes and reflection](david-lim/index.qmd){.btn .btn-primary} [Jump to my reflection](david-lim/index.qmd#my-reflection)
+:::
+
+## Seminar timeline {#seminars}
+
+We began on August 26 with [the evolution of AI](evolution-of-ai/index.qmd). September 9 was my turn to write the seminar notes. The other links lead to my shorter reflections, including an excerpt for September 30.
+
+::: {#seminar-list}
+:::
+
+**Dec 8 · Shivam Kishore** · Digital Transformation, AI Governance, and Sustainability. *Schedule entry only.* [@handout]
+
+On December 9 the class turned to [building a portfolio](portfolio-development/index.qmd), starting with a visitor and one piece of work worth opening [@slides].
+
+## Technical workshops {#workshops}
+
+Each workshop starts with a result you can change in a browser, then takes the experiment further on your own computer. I’ve kept my classroom observations alongside the new examples so you can compare what happened in class with what you measure yourself.
+
+::: {#workshop-list .clean-list}
+:::
+
+## Follow a question across sessions {#course-guides-and-resources}
+
+- **Who can read the data?** Start with [Thomas Decloedt’s talk](thomas-decloedt/index.qmd), try the [SQLite assistant](../../tutorials/access/index.qmd) and consider [Francisco Gonzalez’s discussion of data sovereignty](francisco-gonzalez/index.qmd).
+- **How would you catch a mistake?** Compare [Meilin Zhan’s feedback loops](meilin-zhan/index.qmd) with [Charles Dickens’s evaluations](charles-dickens/index.qmd). Then [trace a missing answer](../../tutorials/evaluations/index.qmd) about a September seminar.
+- **What does an agent need to know about the ocean?** Read [my reflection on Mahdi Belcaid’s talk](mahdi-belcaid/index.qmd) and see how [SPOTS](../../projects/spots/index.qmd) brings measurements from different programs together.
+
+New to Python? [Start with the notebook controls](../../getting-started/notebooks.qmd#browser). For a separate example from my work at sea, see [HOT Forecast](../../projects/hot-forecast/index.qmd).
+
+## Acknowledgments
+
+Ethan Chung provided the workshop materials and portfolio guidance [@handout]. I thank the speakers and classmates who contributed to the discussions, and Scott Nicolas for reviewing my scribe. I used AI assistance to develop and test the independent teaching examples. [Credits and sources](../../sources.qmd#class-work-and-software)

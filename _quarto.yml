@@ -1,0 +1,158 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - about.qmd
+    - reproducibility.qmd
+    - sources.qmd
+    - /academic/
+    - /research/
+    - /projects/
+    - /tutorials/
+    - /getting-started/
+    - /publications/
+    - /blog/
+    - /cv/
+    - /archive/
+    - /topics/
+    - /tags/
+  pre-render:
+    - python scripts/prepare.py
+  post-render:
+    - python scripts/feeds.py
+  resources:
+    - /assets/fonts/
+    - /assets/*.webp
+    - /assets/*.svg
+    - /assets/*.js
+    - /labs/
+    - /downloads/
+    - /data/stations.csv
+    - /data/islands.geojson
+    - /CITATION.cff
+    - /LICENSE
+    - /.nojekyll
+
+website:
+  title: Fernando C. Pacheco
+  draft-mode: gone
+  description: Ocean observations, scientific software and applied computing at the University of Hawaiʻi at Mānoa.
+  # The GitHub Pages project path is also used for feeds and canonical links.
+  site-url: https://fcarvalhopacheco.github.io/fcpacheco/
+  favicon: assets/avatar.webp
+  search:
+    location: navbar
+    type: overlay
+    show-item-context: true
+  page-navigation: true
+  bread-crumbs: true
+  navbar:
+    collapse-below: lg
+    background: light
+    right:
+      - {text: "Research & Projects", href: research/index.qmd}
+      - {text: Tutorials, href: tutorials/index.qmd}
+      - {text: Education, href: academic/index.qmd}
+      - {text: Publications, href: publications/index.qmd}
+      - {text: Blog, href: blog/index.qmd}
+      - {text: CV, href: cv/index.qmd}
+  sidebar:
+    - id: course
+      style: floating
+      contents:
+        - academic/index.qmd
+        - section: ICS 601
+          href: academic/ics601/index.qmd
+          contents:
+            - {text: David Lim, href: academic/ics601/david-lim/index.qmd}
+            - {text: Thomas Decloedt, href: academic/ics601/thomas-decloedt/index.qmd}
+            - {text: Anthony Maisonet, href: academic/ics601/anthony-maisonet/index.qmd}
+            - {text: Meilin Zhan, href: academic/ics601/meilin-zhan/index.qmd}
+            - {text: Charles Dickens, href: academic/ics601/charles-dickens/index.qmd}
+            - {text: Francisco Gonzalez, href: academic/ics601/francisco-gonzalez/index.qmd}
+            - {text: Sanjiv Nathwani, href: academic/ics601/sanjiv-nathwani/index.qmd}
+            - {text: Mahdi Belcaid, href: academic/ics601/mahdi-belcaid/index.qmd}
+            - {text: Evolution of AI, href: academic/ics601/evolution-of-ai/index.qmd}
+            - {text: Portfolio development, href: academic/ics601/portfolio-development/index.qmd}
+    - id: learn
+      style: floating
+      contents:
+        - tutorials/index.qmd
+        - section: Getting started
+          href: getting-started/index.qmd
+          contents:
+            - {text: Files and the terminal, href: getting-started/terminal.qmd}
+            - {text: Git and cloning, href: getting-started/git.qmd}
+            - {text: Python and Pixi, href: getting-started/pixi.qmd}
+            - {text: Jupyter notebooks, href: getting-started/notebooks.qmd}
+            - {text: Quarto and reproducibility, href: getting-started/quarto.qmd}
+            - {text: Configuration and keys, href: getting-started/keys.qmd}
+            - {text: Run a local model, href: getting-started/models.qmd}
+        - section: Python workshops
+          contents:
+            - {text: Token sampling, href: tutorials/sampling/index.qmd}
+            - {text: Access control, href: tutorials/access/index.qmd}
+            - {text: Semantic routing, href: tutorials/routing/index.qmd}
+            - {text: Tracing and evaluation, href: tutorials/evaluations/index.qmd}
+    - id: research
+      style: floating
+      contents:
+        - section: Research & Projects
+          href: research/index.qmd
+          contents:
+            - {text: HOT Forecast, href: projects/hot-forecast/index.qmd}
+            - {text: Hawaiʻi Ocean Time-series, href: projects/hot/index.qmd}
+            - {text: WHOTS, href: projects/whots/index.qmd}
+            - {text: SPOTS, href: projects/spots/index.qmd}
+            - {text: CF standard names, href: projects/cf/index.qmd}
+            - {text: METS-RCN, href: projects/mets/index.qmd}
+    - id: writing
+      style: floating
+      contents:
+        - section: Blog
+          href: blog/index.qmd
+          contents:
+            - {text: Learning Hugo, href: blog/my-first-post/index.qmd}
+        - archive/index.qmd
+        - topics/index.qmd
+        - tags/index.qmd
+  page-footer:
+    left: "[Fernando Carvalho Pacheco](/about.qmd) · Honolulu, Hawaiʻi"
+    center: "[Topics](/topics/index.qmd) · [Tags](/tags/index.qmd) · [Archive](/archive/index.qmd) · [RSS](/blog/index.xml)"
+    right: "[Reproducibility](/reproducibility.qmd) · [Sources](/sources.qmd) · [Support](/about.qmd#support)"
+
+filters:
+  - scripts/views.lua
+  - quarto
+
+format:
+  html:
+    theme:
+      light: [default, styles/light.scss, styles/site.scss]
+      dark: [default, styles/dark.scss, styles/site.scss]
+    css: assets/fonts.css
+    toc: true
+    toc-depth: 3
+    code-copy: true
+    code-fold: show
+    canonical-url: true
+    html-math-method: mathml
+    fig-format: png
+    link-external-icon: false
+    lang: en
+    grid:
+      body-width: 850px
+      sidebar-width: 225px
+      margin-width: 220px
+      gutter-width: 26px
+
+execute:
+  daemon: false
+  error: false
+  echo: true
+  warning: false
+
+bibliography: [references/reading.bib, downloads/publications.csl.json]
+link-citations: true
+reference-section-title: "Works cited"

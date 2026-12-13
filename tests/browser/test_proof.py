@@ -1,0 +1,216 @@
+"""Acceptance requires a live Python runtime, not a notebook viewer."""
+
+import json
+import os
+import re
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import expect
+
+from quality_data import verified
+
+SHOTS = Path(
+    ".review/demo-screens" if os.getenv("PORTFOLIO_DEMO") == "1" else ".review/screens"
+)
+
+
+def wait_for_kernel(page):
+    expect(page.locator(".jp-Notebook").first).to_be_visible(timeout=90000)
+    # JupyterLite paints the editor while the asynchronous WebAssembly kernel starts.
+    expect(
+        page.locator('.jp-Toolbar-kernelName[aria-label="Python (Pyodide)"]').first
+    ).to_be_attached(timeout=90000)
+    expect(
+        page.locator('.jp-Notebook-ExecutionIndicator[data-status="idle"]').first
+    ).to_be_attached(timeout=180000)
+
+
+def run_cell(page, number, edited=None, *, toolbar=False):
+    cell = page.locator(".jp-Notebook .jp-CodeCell").nth(number)
+    editor = cell.locator(".cm-content").first
+    editor.click()
+    expect(editor).to_be_focused()
+    if edited:
+        page.keyboard.press("ControlOrMeta+a")
+        page.keyboard.insert_text(edited)
+    if toolbar:
+        page.locator('.jp-NotebookPanel-toolbar [title^="Run this cell"]').first.click()
+    else:
+        page.keyboard.press("Control+Enter")
+    expect(cell.locator(".jp-InputPrompt").first).to_have_text(
+        re.compile(r"\[\d+\]:"), timeout=150000
+    )
+    expect(cell.locator(".jp-OutputArea-error")).to_have_count(0)
+    return cell.locator(".jp-OutputArea")
+
+
+def save_and_export(page):
+    page.locator(
+        '.jp-NotebookPanel-toolbar [title^="Save and create checkpoint"]'
+    ).first.click()
+    expect(page.locator(".jp-mod-dirty")).to_have_count(0)
+    page.locator(".lm-MenuBar-item").filter(has_text="File").first.click()
+    with page.expect_download() as pending:
+        page.locator('.lm-Menu-item[data-command="docmanager:download"]').click()
+    download = pending.value
+    assert download.suggested_filename == "sampling.ipynb"
+    assert download.failure() is None
+    notebook = json.loads(download.path().read_bytes())
+    return [c for c in notebook["cells"] if c["cell_type"] == "code"]
+
+
+def test_sampling(page, origin):
+    address = f"{origin}/fcpacheco/tutorials/sampling/"
+    page.goto(address)
+    expect(page.locator("main")).to_contain_text("A probability: 0.636409")
+    expect(page.locator("#fig-distribution img").first).to_be_visible()
+    expect(page.locator("#eq-softmax")).to_be_attached()
+    expect(page.locator("#ref-holtzman2020")).to_be_attached()
+    form = page.get_by_role("form", name="Python sampling experiment")
+    run = form.get_by_role("button", name="Run Python")
+    run.click()
+    expect(form).to_contain_text("63.64%", timeout=120000)
+    expect(form).to_contain_text("1,273 draws")
+    slider = form.get_by_role("slider")
+    slider.focus()
+    page.keyboard.press("Home")
+    expect(form).to_contain_text("100.00%")
+    expect(form.get_by_label("Temperature")).to_have_value("0")
+    form.get_by_label("Temperature").fill("2")
+    run.click()
+    expect(form).to_contain_text("42.87%")
+    form.get_by_label("Top-k").fill("1")
+    run.click()
+    expect(form).to_contain_text("100.00%")
+    form.get_by_role("button", name="Reset").click()
+    expect(form.get_by_label("Temperature")).to_have_value("1")
+    expect(form.locator("meter")).to_have_count(0)
+    form.get_by_label("Top-p").fill("0.8")
+    run.click()
+    expect(form).to_contain_text("2 of 5", timeout=120000)
+    expect(form.get_by_role("meter")).to_have_count(5)
+    page.add_script_tag(path=verified("axe.min.js"))
+    violations = form.evaluate("""async el => (await axe.run(el, {
+        runOnly: {type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
+    })).violations.map(row=>row.id)""")
+    assert not violations, violations
+    form.get_by_label("Temperature").fill("-1")
+    run.click()
+    expect(form.get_by_label("Temperature")).to_be_focused()
+    assert not form.evaluate("form=>form.checkValidity()")
+    form.get_by_label("Temperature").fill("1")
+    run.focus()
+    page.keyboard.press("Enter")
+    expect(form).to_contain_text("2 of 5", timeout=120000)
+    form.screenshot(path=SHOTS / "exercise.png")
+    page.set_viewport_size({"width": 375, "height": 812})
+    form.get_by_label("Top-k").fill("1")
+    run.click()
+    expect(form).to_contain_text("100.00%")
+    form.screenshot(path=SHOTS / "exercise-375.png")
+    print("Exercise A: 63.64% → 42.87% → 100.00%; reset, p=.8 retained 2")
+
+
+def test_notebook_edit_and_figure(page, origin):
+    page.set_viewport_size({"width": 375, "height": 812})
+    page.goto(f"{origin}/fcpacheco/tutorials/sampling/")
+    page.get_by_role("link", name="Run in browser", exact=True).click()
+    assert "/fcpacheco/labs/notebooks/" in page.url and "sampling.ipynb" in page.url
+    wait_for_kernel(page)
+    notebook = page.locator(".jp-Notebook").first
+    assert notebook.bounding_box()["width"] >= 330
+    expect(notebook.get_by_role("link", name="Return to the tutorial").first).to_be_visible()
+    for width in (320, 375):
+        page.set_viewport_size({"width": width, "height": 812})
+        trust = page.locator(".jp-NotebookTrustedStatus")
+        expect(trust).to_be_visible()
+        assert trust.evaluate("""e => {
+          const box=e.getBoundingClientRect();
+          const parent=document.querySelector('#menu-panel-wrapper').getBoundingClientRect();
+          return box.right <= innerWidth && box.bottom <= parent.bottom+1;
+        }""")
+    original = run_cell(page, 0)
+    expect(original).to_contain_text("Temperature = 1")
+    changed = run_cell(
+        page,
+        0,
+        'temperature = 2.0\nlogits = [4, 3, 2, 1, 0]\nprint(f"Temperature = {temperature:g}")',
+        toolbar=True,
+    )
+    expect(changed).to_contain_text("Temperature = 2", timeout=30000)
+    changed.evaluate("el => el.scrollIntoView({block:'center'})")
+    page.screenshot(path=SHOTS / "notebook-375.png")
+    page.set_viewport_size({"width": 768, "height": 1024})
+    run_cell(page, 1)
+    expect(run_cell(page, 2)).to_contain_text("A probability: 0.428656")
+    page.set_viewport_size({"width": 1440, "height": 954})
+    figure = run_cell(page, 3).locator("img").first
+    expect(figure).to_be_visible(timeout=120000)
+    assert figure.evaluate("el => el.naturalWidth > 250 && el.naturalHeight > 100")
+    figure.evaluate("el => el.scrollIntoView({block:'center'})")
+    page.screenshot(path=SHOTS / "notebook.png")
+    expect(run_cell(page, 4)).to_contain_text("Observed share of A:")
+    expect(run_cell(page, 5)).to_contain_text("disagrees with record")
+    cells = save_and_export(page)
+    assert len(cells) == 6 and all(cell["execution_count"] for cell in cells)
+    assert "temperature = 2.0" in "".join(cells[0]["source"])
+    assert "A probability: 0.428656" in str(cells[2]["outputs"])
+    assert any("image/png" in o.get("data", {}) for o in cells[3]["outputs"])
+    print("Edited, executed and exported the notebook at T=2. P(A)=0.428656 with the chart.")
+
+
+@pytest.mark.parametrize(
+    "slug, expected",
+    [
+        (
+            "access",
+            [
+                "('events', 1)",
+                "Ticket 12: None",
+                "8 policy checks passed",
+                "Assistant: Ticket unavailable.",
+                "analyst ['station', 'salinity']",
+            ],
+        ),
+        (
+            "routing",
+            [
+                "Word overlap: 0.0",
+                "Similarity to edit: 0.979",
+                None,
+                "Find public references",
+                "minimum gap 0.12 | observed 0.049 | clarify",
+                "held-out tie",
+            ],
+        ),
+        (
+            "evaluations",
+            [
+                "No evidence",
+                "Failed: ['library-note']",
+                "Regression detected: ['library-note']",
+                "Tool check caught: calendar",
+            ],
+        ),
+    ],
+)
+def test_workshop_notebooks(page, origin, slug, expected):
+    page.goto(f"{origin}/fcpacheco/tutorials/{slug}/")
+    page.get_by_role("link", name="Run in browser", exact=True).click()
+    assert f"/fcpacheco/labs/notebooks/index.html?path={slug}.ipynb" in page.url
+    wait_for_kernel(page)
+    expect(page.locator(".jp-Notebook .jp-CodeCell")).to_have_count(len(expected))
+    for number, text in enumerate(expected):
+        output = run_cell(page, number)
+        if text:
+            expect(output).to_contain_text(text, timeout=15000)
+        if slug == "access" and number == 2:
+            expect(output).to_contain_text("Returned: 2")
+        elif slug == "routing" and number == 4:
+            expect(output).to_contain_text("minimum gap 0.02 | observed 0.049 | gateway")
+        elif slug == "evaluations" and number == 2:
+            expect(output).to_contain_text("Failed after adding the note: []")
+    output.first.evaluate("el => el.scrollIntoView({block:'center'})")
+    page.screenshot(path=SHOTS / f"notebook-{slug}.png")
+    print(f"Executed all {len(expected)} {slug} cells in Pyodide.")

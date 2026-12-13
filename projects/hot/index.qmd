@@ -1,0 +1,67 @@
+---
+title: Hawaiʻi Ocean Time-series
+description: From planning the station work to checking bottle salinity, here is how one measurement becomes part of a long ocean record.
+author: Fernando Carvalho Pacheco
+content-id: hot
+kind: project
+project-id: hot
+order: 2
+project-role: Shipboard operations, chief scientist assignments, hydrography and data processing
+methods: [CTD, Bottle salinity, Dissolved oxygen, Shipboard ADCP]
+project-url: https://hahana.soest.hawaii.edu/hot/
+related-projects: [hot-forecast, whots, spots]
+related-publications: [hot35, hot34, hot33, hot32, hot31, hot30, hot-webodv-2026]
+image: ../../downloads/stations.svg
+image-alt: The HOT stations at Kahe, Kaena and ALOHA off Oʻahu.
+status: reviewed
+date-modified: "2026-12-12"
+categories: [Oceanography, Scientific computing, Data management]
+topics: [observations, data]
+rights: All rights reserved
+---
+
+I first sailed with the [Hawaiʻi Ocean Time-series (HOT)](https://hahana.soest.hawaii.edu/hot/) on HOT-311 in May 2019 as a guest on the CTD watch. I joined the program that October. Today my work ranges from planning station operations to looking for small differences between instruments and water samples.
+
+[Explore my cruises](#cruises) · [Locate the stations](../../research/index.qmd#stations) · [Explore HOT data](#data)
+
+## One salinity measurement {#salinity}
+
+The ship returns to Station ALOHA repeatedly. We can change sensors, ships and sampling teams over the years. How can we tell whether a small change in salinity came from the ocean or from the way we measured it?
+
+### Before we sail
+
+We plan the sequence of stations and casts, prepare instruments and review the conditions we might encounter. As chief scientist I coordinate the science work with the bridge and technical teams. On [HOT-366](https://hahana.soest.hawaii.edu/hot/csreports/cs366.pdf), for example, the plan included Kahe, ALOHA and WHOTS, followed by a series of stations between ALOHA and the coast near Kahuku.
+
+### On the CTD watch
+
+A **CTD** measures conductivity, temperature and pressure as we lower it through the water. Pressure tells us how deep the instrument is. From all three measurements we calculate practical salinity.
+
+The instrument travels with a ring of sampling bottles called a rosette. On the way back up we stop at selected depths and close bottles to collect water. A bottle number, station, cast and closing time let us match that water to the sensor readings at the stop. As watch leader I also help train new members of the team in this work.
+
+### Back in the lab
+
+I measure the salinity of water samples with a laboratory salinometer and train others to use it. The bottle sample gives us a second way to estimate salinity. A useful first plot puts **bottle salinity minus CTD salinity** on the horizontal axis and pressure increasing downward on the vertical axis.
+
+A single large difference might lead us back to the sample log. A small difference repeated over many casts might lead us to examine a sensor’s calibration history. If salinity changes rapidly with depth, even a small mismatch in sampling position can matter. We check the context before assigning a quality flag or applying a correction.
+
+### From a cast to a time series {#data}
+
+My other processing work includes dissolved oxygen, near-surface temperature and salinity measured along the ship’s track, and currents measured by an acoustic Doppler current profiler (ADCP). I contribute to the figures, analysis and writing in the [annual HOT data reports](https://hahana.soest.hawaii.edu/hot/reports/reports.html) [@hot35].
+
+To explore a cast, start with [HOT-DOGS](https://hahana.soest.hawaii.edu/hot/hot-dogs/) or [HOT webODV](https://hot.webodv.awi.de/data). Select a station and cruise, check the [measurement methods](https://hahana.soest.hawaii.edu/hot/protocols/protocols.html) and read the flags. If you compare a profile with a bottle sample, check whether you have a downcast profile or the measurements at bottle closure. The ship and water can move between those two passes.
+
+## My HOT cruises {#cruises}
+
+::: {data-records="cruises"}
+:::
+
+```{=html}
+<script defer src="../../assets/cruises.js"></script>
+```
+
+“Participant” groups my other shipboard roles, including watch work. The log covers numbered HOT cruises. It excludes scheduled sailings and separate mooring cruises.
+
+[Download my cruise log (CSV)](../../downloads/hot-cruises.csv){download="hot-cruises.csv"} · [HOT participants](https://hahana.soest.hawaii.edu/hot/participants3.html) · [Chief scientists](https://hahana.soest.hawaii.edu/hot/participants5.html) · [Cruise reports and vessels](https://hahana.soest.hawaii.edu/hot/cruises1.html)
+
+::: {data-records="related-hot"}
+:::

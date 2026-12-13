@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 384" width="620" height="384">
+  <title>Human and agent verification loop</title>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" viewBox="0 0 9 8"><path d="M0 0 9 4 0 8Z" fill="#277873"/></marker></defs>
+  <rect width="620" height="384" rx="18" fill="#e8f3ef"/>
+  <g stroke="#277873" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <path d="M285 79H333"/><path d="M454 122V194"/><path d="M334 241H286"/><path d="M545 209C614 181 605 66 569 76"/>
+  </g>
+  <g fill="#fffdf6" stroke="#277873" stroke-width="2">
+    <rect x="55" y="38" width="226" height="82" rx="12"/><rect x="338" y="38" width="226" height="82" rx="12"/>
+    <rect x="338" y="200" width="226" height="82" rx="12"/><rect x="55" y="200" width="226" height="82" rx="12"/>
+  </g>
+  <g fill="#102d3d" font-family="system-ui,sans-serif" text-anchor="middle" font-size="22" font-weight="600">
+    <text x="168" y="86">Human defines task</text><text x="451" y="86">Agent drafts work</text>
+    <text x="451" y="248">Human verifies</text><text x="168" y="248">Revised result</text>
+    <text x="310" y="337">If checks fail, give feedback and try again.</text>
+  </g>
+</svg>

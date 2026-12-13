@@ -1,0 +1,52 @@
+---
+title: Agentic Systems with Pydantic AI
+description: Ideas for research agents that need shared vocabularies, clear permissions and ways to check their work.
+author: Fernando Carvalho Pacheco
+content-id: mahdi-belcaid
+kind: reflection
+course: ics601
+semester: 2026-fall
+session: '2026-12-02'
+date: '2026-12-02'
+published-title: Session date
+date-modified: '2026-12-12'
+rights: All rights reserved
+status: reviewed
+topics:
+- agents
+categories:
+- ICS 601
+- Artificial intelligence
+- AI agents
+- Data management
+- Oceanography
+aliases:
+- /posts/ics601/mahdi-belcaid/index.html
+- /academic/gcert-applied-computing/2026-fall/ics601/seminars/mahdi-belcaid/index.html
+speaker: Mahdi Belcaid
+subtitle: Mahdi Belcaid · University of Hawaiʻi at Mānoa · Personal reflection
+references:
+- id: seminar
+  type: speech
+  title: Agentic Systems with Pydantic AI
+  author:
+  - family: Belcaid
+    given: Mahdi
+  issued:
+    date-parts:
+    - - 2026
+      - 12
+      - 2
+  genre: Guest seminar
+  event-title: ICS 601 Applied Computing Industry Seminar
+  publisher: University of Hawaiʻi at Mānoa
+toc: false
+---
+
+Belcaid’s discussion of ontologies and silent decisions made me think about what an agent needs to know before it can work with ocean time-series data. [@seminar]
+
+## My reflection
+
+Mahdi’s Talk Reflection: Lots of ideas for things I’ve been trying to build at work (not implemented), especially how to move from just using AI tools to actually building an AI infrastructure that can work with our research data and servers. The discussion about knowledge engineering, ontologies, and avoiding silent decisions connects somehow with the work we’ve been doing through the METS-RCN group, where we’re trying to standardize vocabularies and metadata across oceanographic time-series programs. If we already struggle to make different datasets and programs use the same terminology, how can we expect AI agents to understand our data correctly without giving them that background knowledge? I’d like to experiment with PydanticAI to build local agents that can safely interact with our DB and datasets, help with data processing, check for errors, generate and talk to the reports, yearly-reports … and more. But that also brings up all the things discussed in the talk: access permissions, guardrails, logging, error handling, and controlling costs.  I’m also curious about running local LLMs on our servers instead of depending entirely on Claude, GPT, or Gemini. Maybe the model-routing ideas from one of our previous classes could help us choose different models depending on the task. I’m also trying to understand agent orchestration, but the number of available tools is already overwhelming! Has anyone here started working with agent orchestration or tried tools like Herdr? I’d be interested in hearing what people are using, where they started, or whether there are any good hands-on courses. I have plenty of ideas for what these agents could do, but figuring out how to connect everything reliably, securely, and without making the system unnecessarily complicated is probably the biggest challenge. Thanks for the talk! (edited)
+
+[Try a local routing decision](../../../tutorials/routing/index.qmd) · [Explore the SPOTS collaboration](../../../projects/spots/index.qmd)

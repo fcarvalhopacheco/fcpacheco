@@ -1,0 +1,144 @@
+---
+status: reviewed
+title: Run a local model
+description: "Run a language model on your own computer, inspect what it returns and measure the cost in time and memory."
+---
+
+A language model can run on the same computer as your Python program. You can ask it to read a short record, return a few fields and compare its answer with the source. The exercise takes one small ZIP from this site and a much larger model download from [Ollama](https://ollama.com/).
+
+If you want to experiment without installing anything, start with the [sampling notebook](../tutorials/sampling/index.qmd). Its five scores are invented. The steps below run a trained model.
+
+## What will run
+
+**Inference** means using a trained model to compute an answer. A **model** supplies the learned numbers, or weights. An **engine** loads the weights and performs the calculation. Here Ollama provides the engine and a local HTTP interface. Your terminal runs Python. The website takes no part in the request.
+
+Two different kinds of model appear in the workshops.
+
+- A chat model such as `qwen3:4b` generates text. We'll use it to extract a box number and shelf.
+- An embedding model such as `embeddinggemma` returns a vector of numbers. The [routing lesson](../tutorials/routing/index.qmd) compares vectors to decide which task a sentence resembles.
+
+### Choose a model that fits
+
+A 4B model has about four billion parameters. Storing each as a 16-bit number would take about 8 GB for those numbers alone. **Quantization** stores many weights at lower precision. That reduces the download and often memory use, with a possible loss of accuracy. The Q4_K_M files below mix precisions. File size differs from working memory.
+
+| Model and terms | Download | Context |
+|:--|--:|--:|
+| [qwen3:4b](https://ollama.com/library/qwen3) · [Apache 2.0](https://ollama.com/library/qwen3:4b) | 2.5 GB | 256K |
+| [gemma3:4b](https://ollama.com/library/gemma3) · [Gemma terms](https://gemma.ai/resources/terms/) | 3.4 GB | 128K |
+| [llama3.2:3b](https://ollama.com/library/llama3.2) · [Llama 3.2 Community License](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct/blob/main/LICENSE.txt) | 2.0 GB | 128K |
+| [mistral:7b](https://ollama.com/library/mistral) · [Apache 2.0](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) | 4.4 GB | 32K |
+| [embeddinggemma](https://ollama.com/library/embeddinggemma) · [Gemma terms](https://huggingface.co/google/embeddinggemma-300m) | 622 MB | 2K |
+
+: Ollama library listings checked December 12, 2026. K means thousands of tokens. The first four rows describe Q4_K_M chat models. The last is an encoder. Tags and sizes can change.
+
+The **context window** holds the input, previous turns and generated tokens. Long contexts use extra memory. The chat examples request 4,096 tokens of context and cap the answer at 384. A model's advertised maximum can far exceed the [context configured on your machine](https://docs.ollama.com/context-length).
+
+Use these starting points for short prompts. Other running programs, available GPU memory and operating system overhead can change what fits.
+
+- **8 GB of RAM** — try `qwen3:1.7b` (about 1.4 GB) with other large apps closed. Run only one model at a time.
+- **16 GB** — try `qwen3:4b`. Leave several GB free for the engine, context and operating system.
+- **32 GB** — compare a small model with a 7B one on the same tasks. Check the answers before spending more on hardware.
+- **More than 32 GB** — start small anyway. Available memory says little about how many tokens a processor can generate per second.
+
+An open-weight release lets you obtain the weights under its own terms. Check the license and acceptable-use conditions before adapting or redistributing a model. None of the lesson downloads include weights.
+
+## Install and start Ollama {#setup}
+
+Use the installer for your computer. Keep the Python program and the model service on the same operating system.
+
+::: {.panel-tabset}
+### macOS
+
+[Ollama for Mac](https://docs.ollama.com/macos) requires macOS 14 or newer. Intel Macs use the CPU. Apple silicon supports GPU acceleration. On a CPU the first reply may take a while.
+
+If the app is already running, quit it before starting a foreground server. Open **Terminal** and run
+
+```bash
+OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 ollama serve
+```
+
+### Linux
+
+Follow the [Linux installation guide](https://docs.ollama.com/linux). A CPU is sufficient. Supported GPUs with matching drivers can speed up generation. If a system service is already running, use the [local-only configuration](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features) for that service. If you manage the server yourself, run
+
+```bash
+OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 ollama serve
+```
+
+### Windows
+
+[Ollama for Windows](https://docs.ollama.com/windows) supports Windows 10 22H2 or newer. Quit an existing Ollama tray app before starting a foreground instance. In PowerShell run
+
+```powershell
+$env:OLLAMA_NO_CLOUD = "1"
+$env:OLLAMA_HOST = "127.0.0.1:11434"
+ollama serve
+```
+
+For the sampling request below you can use native Python 3.12 and replace `pixi run --locked python` with `py -3.12`. For the Linux lesson environment in WSL, run the service and Python together inside WSL.
+:::
+
+Leave the server terminal open. The address `127.0.0.1` belongs to your own computer. Avoid network-wide bindings, tunnels and changes to browser permissions. [Ollama can also forward requests to cloud models](https://docs.ollama.com/cloud). The local-only setting applies to the **server process**. Setting it only in the terminal running Python won't change a server that's already running. Confirm the server reports cloud features disabled and keep practice data public or synthetic.
+
+## Make the first request {#first-request}
+
+Open a second terminal. Check the [list of installed models](https://docs.ollama.com/cli) first.
+
+```bash
+ollama list
+```
+
+If the tag is absent and you accept its terms and download size, fetch one model. This step needs an internet connection. You can skip the pull if you already have the model.
+
+```bash
+ollama pull qwen3:4b
+ollama show qwen3:4b
+```
+
+Download the [LLM APIs lesson ZIP](../downloads/sampling.zip), extract it and [open a terminal in the folder](terminal.qmd) containing `pixi.toml`. With [Pixi](pixi.qmd) installed, run
+
+```bash
+pixi run --locked python examples/provider.py qwen3:4b --local --temperature 0 --trials 2
+```
+
+Use the tag you actually downloaded. Python asks the model to extract three fields from an invented record. Compare each response with **box R7, shelf 4, source note-3**. A result labeled `verified` has all three correct, including the integer type for the shelf. A different grade is a useful observation. Check the spelling and types before changing the prompt.
+
+Record the model ID shown by `ollama list`, its quantization, the settings and both elapsed times. The first trial may include loading weights. A repeat may use an already loaded model. The script measures end-to-end call time. A slower first response alone says little about generation speed. Use `ollama ps` to inspect loaded models and processor allocation.
+
+### Compare a different task
+
+Try the same model with more variation. The script sends five local prompts asking for a two-week library experiment.
+
+```bash
+pixi run --locked python examples/provider.py qwen3:4b --local --task brainstorm --temperature 1.3 --trials 5
+```
+
+Does the suggested test fit a USD 50 budget? Can the staff measure a change in two weeks? A valid number in a JSON field is only part of an answer. Repeat with temperature zero and distinguish different ideas from differences in spelling or word order.
+
+For [semantic routing](../tutorials/routing/index.qmd), download the [routing ZIP](../downloads/routing.zip) and switch to its extracted folder. The following optional download adds a separate encoder.
+
+```bash
+ollama pull embeddinggemma
+pixi run --locked python examples/ollama.py embeddinggemma --evaluate
+```
+
+The four cases print similarity scores, decisions and the intended routes. Count how many match. Evaluation mode keeps external calls off. A chat model cannot substitute for a missing [embedding model](https://docs.ollama.com/capabilities/embeddings).
+
+## If something goes wrong
+
+| Symptom | What to check |
+|:--|:--|
+| Command not found | Reopen the terminal after installation. Check which program the error names. |
+| Address already in use | An app or service may already own the port. Check its configuration before continuing. |
+| Cannot reach the service | Check the first terminal, operating system and loopback address. |
+| HTTP 404 or unknown tag | Compare the exact model name with `ollama list`. |
+| HTTP 400 or empty output | Check [structured output support](https://docs.ollama.com/capabilities/structured-outputs) and the [chat options](https://docs.ollama.com/api/chat). A length limit can cut off a response. |
+| Timeout or heavy swapping | Stop other models, close large applications or step down to a smaller tag. |
+
+To release the chat model from memory, run `ollama stop qwen3:4b`. Use **Ctrl+C** in a server terminal you started. The downloaded model remains on disk. [Ollama's CLI reference](https://docs.ollama.com/cli) explains how to remove a model you no longer need.
+
+### If you already use another engine
+
+[llama.cpp](https://github.com/ggml-org/llama.cpp) can run quantized GGUF models directly and has an [HTTP server](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md). Its API differs from the native Ollama endpoints these exercises use. [Hugging Face model cards](https://huggingface.co/docs/hub/model-cards) describe model origins, intended uses and limitations. Read the card for the exact variant you choose.
+
+Return to [LLM APIs](../tutorials/sampling/index.qmd) or try the [SQLite assistant](../tutorials/access/index.qmd). Hosted services have a separate [account and key guide](keys.qmd).

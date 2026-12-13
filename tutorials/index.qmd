@@ -1,0 +1,33 @@
+---
+status: reviewed
+title: Tutorials & Notebooks
+description: "Experiment with Python, SQLite and language models. Start in a browser, take a lesson home or try a live API."
+toc: false
+listing:
+  id: learning-path
+  contents: "*/index.qmd"
+  sort: "session asc"
+  type: default
+  fields: [title, subtitle, description]
+---
+
+**Learn by changing one thing.** Turn up the temperature in a language model, sign in as someone else in a fictional help desk, or watch an assistant fail when one document goes missing.
+
+[Try the sampling experiment](sampling/index.qmd#try-a-new-shortlist){.btn .btn-primary} [New to Python? Start here](../getting-started/index.qmd)
+
+## From model behavior to evaluation
+
+These four Python lessons follow [ICS 601](../academic/ics601/index.qmd#workshops) at the University of Hawaiʻi at Mānoa. Each pairs an observation from class with an independent experiment. You can start anywhere.
+
+::: {#learning-path}
+:::
+
+## Choose an execution mode
+
+**Read and experiment.** The pages show code and results before you run anything. Choose **Run in browser** to edit the Python in JupyterLite. Use an internet connection for the first load. [Save a copy](../getting-started/notebooks.qmd#browser) before you close a private window or clear browser data.
+
+**Work on your computer.** Each **Lesson ZIP** contains just that notebook, the Python script, Quarto source, example programs and a locked [Pixi environment](../getting-started/pixi.qmd). You can add a [local language model](../getting-started/models.qmd) for real inference. The weights are a separate download.
+
+**Try an external service.** The API and routing lessons offer a single optional OpenAI request. The evaluation lesson can send a small batch of spans to Logfire. Review [accounts, billing and privacy](../getting-started/keys.qmd) first. All three options start from a terminal on your computer. Keep credentials and private data out of browser notebooks.
+
+[Compare the execution requirements](../reproducibility.qmd#browser) · [Browse all beginner guides](../getting-started/index.qmd)

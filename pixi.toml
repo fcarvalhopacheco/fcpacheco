@@ -1,0 +1,74 @@
+[workspace]
+name = "fernando-portfolio"
+version = "0.1.0"
+description = "Native Quarto oceanography portfolio and reproducible Python workshops"
+channels = ["conda-forge"]
+platforms = ["osx-64", "osx-arm64", "linux-64"]
+
+[dependencies]
+python = "3.12.*"
+pyyaml = ">=6,<7"
+quarto = "==1.11.9"
+ipykernel = ">=6,<8"
+nbclient = ">=0.10,<1"
+nbformat = ">=5,<6"
+nbconvert-core = ">=7,<8"
+matplotlib-base = ">=3.9,<4"
+jupyterlite-core = "==0.8.8"
+jupyterlite-pyodide-kernel = "==0.8.8"
+jupyter_server = ">=2.15,<3"
+
+[activation]
+scripts = ["scripts/activate.sh"]
+
+[activation.env]
+QUARTO_PYTHON = "$CONDA_PREFIX/bin/python"
+PYTHONNOUSERSITE = "1"
+MPLCONFIGDIR = "$PIXI_PROJECT_ROOT/.local/matplotlib"
+MPL_IGNORE_SYSTEM_FONTS = "1"
+IPYTHONDIR = "$PIXI_PROJECT_ROOT/.local/ipython"
+JUPYTER_CONFIG_DIR = "$PIXI_PROJECT_ROOT/.local/jupyter"
+JUPYTER_DATA_DIR = "$PIXI_PROJECT_ROOT/.local/jupyter-data"
+JUPYTER_RUNTIME_DIR = "$PIXI_PROJECT_ROOT/.local/jupyter-runtime"
+
+[feature.quality.dependencies]
+pytest = ">=8,<10"
+ruff = ">=0.12,<1"
+beautifulsoup4 = ">=4.12,<5"
+playwright-python = "==1.66.0"
+playwright = "==1.66.0"
+pypdf = ">=5,<8"
+jsonschema = ">=4.20,<5"
+
+[feature.lab.dependencies]
+jupyterlab = "4.6.*"
+opentelemetry-sdk = ">=1.28,<2"
+
+[environments]
+default = { features = [], solve-group = "site" }
+quality = { features = ["quality"], solve-group = "site" }
+lab = { features = ["lab"], solve-group = "site" }
+
+[tasks]
+render = "python scripts/render.py"
+preview = "python scripts/preview.py"
+doctor = "python scripts/doctor.py"
+sync-publications = "python scripts/publication_review.py"
+build-lite = "python scripts/lessons.py"
+notebooks = "python scripts/lessons.py --execute"
+build-cv = "python scripts/records.py"
+
+[feature.quality.tasks]
+lint = "ruff check scripts tests examples && ruff format --check scripts tests examples"
+test = {cmd = "python -m pytest -q --tb=short tests --ignore=tests/browser", env = { MPLBACKEND = "Agg" }}
+test-browser = "python -m pytest -q -s tests/browser"
+make-demo = { depends-on = ["audit"], cmd = "python scripts/presentation.py" }
+test-demo = {cmd = "python -m pytest -q -s tests/browser/test_delivery.py tests/browser/test_proof.py", env = { PORTFOLIO_DEMO = "1" }}
+install-browser = "python -m playwright install chromium --only-shell"
+
+fetch-qa = "python scripts/quality_data.py"
+check-links = "python scripts/check_links.py"
+check-metadata = "python scripts/quality_data.py --validate"
+audit = "python scripts/audit.py"
+validate = { depends-on = ["lint", "test", "check-metadata", "check-links", "audit"] }
+reproduce = { depends-on = ["doctor", "notebooks", "render", "validate"] }

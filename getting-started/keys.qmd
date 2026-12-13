@@ -1,0 +1,125 @@
+---
+status: reviewed
+title: Configuration and API keys
+description: "Understand which services need an account, try a harmless setting and decide whether to send one example to OpenAI or Logfire."
+---
+
+You can finish every browser notebook without signing in. [Local model exercises](models.qmd) can also run without a paid account. This guide covers two optional steps that send data to a service you choose.
+
+| What you want to do | Account | What leaves the computer |
+|:--|:--|:--|
+| Run Python in the browser | None | Requests for the page, Python runtime and packages |
+| Use an installed model in local-only mode | None for these Ollama examples | Model files are downloaded during setup. Inference uses the local service. |
+| [Ask OpenAI to extract fields](#openai) | OpenAI API, potentially billable | One fixed prompt, the model settings and the requested answer format |
+| [Inspect spans in Logfire](#logfire) | Logfire project | Timing, trace identifiers, test labels, hit counts and pass or fail indicators |
+
+: Data sent by the supplied examples. A provider also receives ordinary connection information. Edited code can send other data.
+
+## What the credential does
+
+An **API** is a way for programs to request a service. Imagine a lab catalog with two operations, searching for an instrument and editing its calibration history. **Authentication** establishes who is asking. **Authorization** decides which operations that identity can perform.
+
+An **API key** is a secret associated with an account or project. An **access token** is another kind of credential, sometimes limited in time or scope. A person with either may be able to act on your behalf, use your quota or incur charges. The [data access workshop](../tutorials/access/index.qmd) illustrates why a valid identity alone cannot decide which records to return.
+
+A university gateway can give authorized participants access through an institutional account. Its permissions, quotas and terms apply to those participants. The exercises here use independent public services with your own account.
+
+## Practice without a secret
+
+An environment variable is a named setting inherited by a program from its parent process. Open a [terminal](terminal.qmd) in an extracted lesson folder and try a harmless label. First set the value, then ask Python to read it, then remove it.
+
+::: {.panel-tabset}
+### macOS, Linux and WSL
+
+```bash
+export LESSON_MODE=practice
+pixi run --locked python -c "import os; print(os.getenv('LESSON_MODE'))"
+unset LESSON_MODE
+```
+
+### PowerShell
+
+With Python 3.12 installed natively on Windows, use
+
+```powershell
+$env:LESSON_MODE = "practice"
+py -3.12 -c "import os; print(os.getenv('LESSON_MODE'))"
+Remove-Item Env:LESSON_MODE
+```
+:::
+
+Expect `practice`. Repeat the Python line after removing the variable. It should print `None`. A variable set in another terminal may be missing here. An inherited setting can be visible to child processes, including other programs a notebook starts.
+
+For shared code, put only example settings in version control. A template named `settings.example` might look like this.
+
+```ini
+LESSON_MODE=practice
+OPENAI_API_KEY=
+LOGFIRE_TOKEN=
+```
+
+A file does nothing until a program reads it. The two terminal examples below ignore credential files and environment keys. They ask once using [Python's hidden input prompt](https://docs.python.org/3/library/getpass.html). If your terminal can't hide input, the scripts stop. Never put a key in the command line, a browser form on this site, a notebook, a screenshot or a Git commit. For unattended work use a scoped secret store. An ignore rule cannot repair a secret already committed.
+
+## Make one OpenAI request {#openai}
+
+1. Start with the [OpenAI API quickstart](https://developers.openai.com/api/docs/quickstart) and [create an API account](https://platform.openai.com/signup) or sign in. Choose a project you control.
+2. Review [billing](https://platform.openai.com/settings/organization/billing/overview), available credits and the [current price list](https://developers.openai.com/api/docs/pricing). [ChatGPT and API billing are separate](https://help.openai.com/en/articles/9039756-billing-settings-in-chatgpt-vs-platform). A subscription does not guarantee free API calls.
+3. Create a restricted project credential in [API keys](https://platform.openai.com/api-keys). Allow creating responses for the lesson. Store the key in a password manager. You may only see it once.
+4. Download the [LLM APIs lesson](../downloads/sampling.zip), extract it and open the folder containing `pixi.toml` in your terminal. Read the short record and settings in `examples/provider.py` and `examples/transport.py` first.
+
+The [GPT-6 Luna model page](https://developers.openai.com/api/docs/models/gpt-6-luna) lists no free API tier. On December 12, 2026, standard text pricing was USD 0.10 per million uncached input tokens and USD 0.50 per million output tokens. For example, 200 ordinary input tokens and 100 billed output tokens would cost about USD 0.00007 at those rates. Actual token counts, reasoning, caching, account access and prices can differ. Check your project before sending anything.
+
+**Only run this command if you agree to one potentially billable request.** Enter your key at the hidden prompt on your computer.
+
+```bash
+pixi run --locked python examples/provider.py gpt-6-luna --send
+```
+
+The example uses the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with a [JSON schema](https://developers.openai.com/api/docs/guides/structured-outputs). It sends one synthetic extraction task with an output limit of 1,024 tokens, including any reasoning tokens. Expect a response, elapsed time, input and output token counts and a grade. Check that the shelf is the integer 4. A structurally valid answer can still get a fact wrong.
+
+For a deliberate second comparison you can add `--effort low` instead of using the default `none`. Compare cost and accuracy separately. The workshop keeps repeated temperature and shortlist trials on the local model. Provider controls vary across models and [models can be retired](https://developers.openai.com/api/docs/deprecations).
+
+The program requests `store=false`. [Provider data policies](https://developers.openai.com/api/docs/guides/your-data) still apply, including potential abuse-monitoring retention. Use the fixed examples only. Inspect [API usage](https://platform.openai.com/usage) after the call. Reporting can lag and requires the right project permissions. When finished, delete the lesson key from [key management](https://help.openai.com/en/articles/4936850-where-do-i-find-my-openai-api-key).
+
+## Inspect a Logfire trace {#logfire}
+
+A **trace** connects the operations involved in one request. Each operation is a **span** with a start, end and identifier. A successful HTTP request can still result in a wrong answer. The goal here is to tell whether the lookup found the evidence needed to answer a question.
+
+Start in the extracted [observability lesson](../downloads/evaluations.zip). Keep this first run local.
+
+```bash
+pixi run --locked python examples/tracing.py
+```
+
+You should see a failed recovery-date question in the first run and no failures after the missing note is added. Match the search span's parent ID to the answer span ID. No account is necessary for this part. See the [tracing workshop](../tutorials/evaluations/index.qmd) for the source and checks.
+
+### Optional hosted view
+
+1. [Create a Logfire account](https://logfire.pydantic.dev/) and a separate practice project. Note whether its region is US or EU. Check [pricing](https://pydantic.dev/pricing). On December 12, 2026 the personal tier included ten million telemetry records per month and paused ingestion at its limit. Paid plans may charge for excess usage.
+2. In that project, open **Settings → Write tokens → New write token**. Copy the credential to a password manager. A [project write token](https://pydantic.dev/docs/logfire/manage/create-write-tokens/) is sufficient for sending this example. Keep it separate from any model key.
+3. In a fresh copy of the extracted lesson, install the optional [OpenTelemetry encoder](https://pypi.org/project/opentelemetry-exporter-otlp-proto-common/1.46.1/). This changes that copy's Pixi manifest and lock. Leave your original lesson untouched.
+
+```bash
+pixi add --pypi "opentelemetry-exporter-otlp-proto-common==1.46.1"
+```
+
+The next command creates six traces, each with an answer and a search span. It submits one batch of twelve spans using [Logfire's OpenTelemetry endpoint](https://pydantic.dev/docs/logfire/guides/alternative-clients/). It includes timing, random IDs, a service name, fixed case and phase labels, search counts and the check outcome. The questions, answers and document text stay out of the exported spans. No model calls run in this mode.
+
+**Only send if you want those records stored in your project.** Replace `us` with `eu` for a European project.
+
+```bash
+pixi run --locked python examples/tracing.py --send --region us
+```
+
+Open **Live View** in your project and find service `whots-reading-exercise`. Compare the two `recovered` cases. Look for zero hits before the repair and one afterward. If the console reports acceptance, still confirm the traces arrived in the right project. For a lasting view, [create a dashboard](https://pydantic.dev/docs/logfire/observe/dashboards/) showing search hits and answer failures over time.
+
+Omit both `--send` and `--region` on the next run to keep it local. Remove the lesson write token from the project when finished. Revoking a token stops further use of that token. It doesn't remove data already sent.
+
+## Troubleshooting and cleanup
+
+- **HTTP 400 or 404** — check the model name, endpoint and supported settings.
+- **HTTP 401 or 403** — verify the provider, project, permissions and Logfire region. Avoid printing the credential while diagnosing the error.
+- **HTTP 429** — inspect usage, spending limits and rate limits. A new key won't fix an exhausted budget.
+- **Timeout** — check usage before repeating a paid request. A server may have completed work after your client stopped waiting.
+- **Possible exposure** — revoke the credential promptly, review recent activity and follow your organization's incident procedure. For [routine rotation](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html), provision the replacement, update authorized clients, verify them, then retire the previous key.
+
+See [OpenAI's key safety guidance](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety) and [Logfire's getting-started guide](https://pydantic.dev/docs/logfire/get-started/) for provider-specific help.

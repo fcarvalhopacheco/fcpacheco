@@ -1,0 +1,63 @@
+---
+status: reviewed
+title: Python, dependencies and Pixi
+description: Find the Python interpreter that will actually run your work.
+---
+
+Python reads instructions from a script or a notebook cell. Some instructions use libraries such as Matplotlib. Those libraries and the versions they require are **dependencies**. An **environment** keeps one project's interpreter and libraries together.
+
+Here, `pixi.toml` names the tools and commands. `pixi.lock` records selected package builds for each target platform. Pixi creates project environments so that changing a tutorial does not require replacing your system Python.
+
+## Install Pixi once
+
+Try `pixi --version`. If it is missing, choose an option from the [official installation guide](https://pixi.prefix.dev/latest/installation/).
+
+- On macOS with Homebrew, use `brew install pixi`.
+- On Linux, WSL or macOS without Homebrew, download the [official installer](https://pixi.sh/install.sh) to a file and inspect it. Running it installs a binary under your home directory and normally updates the shell startup file. Use the manual binary option in the guide if you prefer to manage your own path.
+- The Windows MSI installs a Windows executable. For this project follow the Linux steps inside [WSL](terminal.qmd).
+
+For the installer option, use a fresh working folder and read the script before the last command.
+
+```bash
+curl -fsSL https://pixi.sh/install.sh -o install-pixi.sh
+less install-pixi.sh
+sh install-pixi.sh
+```
+
+Press **q** to exit `less`. Reopen the terminal.
+
+## Find the right Python {#first-run}
+
+Start in the folder you extracted from [sampling.zip](../downloads/sampling.zip). [Find the folder in the terminal](terminal.qmd) if necessary. The first run needs the internet to download the locked packages. The default environment occupied about 400 MB on an Intel Mac in one test. Budget extra space for downloads, caches and the optional JupyterLab environment.
+
+```bash
+pixi --version
+pixi run --locked python -c "import sys; print(sys.version); print(sys.executable)"
+```
+
+The first line shows the Pixi version. On the next line, `pixi run` selects the environment, `--locked` requires that the lock agree with the manifest, and `python -c` asks the interpreter to run a short piece of code. Look for Python **3.12** and a program path inside the lesson’s `.pixi` folder. The exact last version number and path can differ.
+
+## Run a script
+
+```bash
+pixi run --locked python downloads/sampling.py
+```
+
+At the original settings, look for `A probability: 0.636409` and 1,273 draws of A. If a chart window opens, close it to let the program continue. A machine without a desktop may print the values without opening a window. The [notebook](notebooks.qmd#local) displays the figure inside the document.
+
+Copy `sampling.py` to `my-sampling.py` in the same folder using your file browser. Use a plain text editor to set the temperature in your copy to 2. Save and run `pixi run --locked python downloads/my-sampling.py`. The first probability should now be 0.428656. Compare the first number before you inspect the individual random draws.
+
+## Why keep an environment?
+
+A package is a reusable collection of code. Matplotlib draws the graph. A second project might need a different version. An isolated environment lets the same computer keep both sets of dependencies. Python’s [venv](https://docs.python.org/3.12/tutorial/venv.html) also isolates packages. The lesson uses Pixi to choose Python itself, the compiled libraries and the Python packages together.
+
+The **manifest** (`pixi.toml`) describes requirements. The **lock** (`pixi.lock`) identifies the versions and builds that satisfy them for each listed operating system and processor. Keep the two files together. The **environment** (`.pixi`) is the working installation on your machine. You can recreate it from the first two files when packages are available.
+
+## If you get stuck
+
+- **No manifest found** · Run `pwd` and `ls`. Look for `pixi.toml` alongside `downloads` and `examples`. You may be one directory too high or too low.
+- **Lock out of date** · Extract a fresh copy of both files into a different folder. Preserve your edited script. Avoid changing package versions until you have reproduced the original example.
+- **ModuleNotFoundError** · Running `python` by itself may select a different interpreter. Compare its path with the one above. Use the project command for every experiment.
+- **Platform unsupported** · The lock covers Intel and Apple silicon Macs and x86-64 Linux. On an x86-64 Windows PC use [WSL 2](terminal.qmd). The [browser experiment](../tutorials/sampling/index.qmd#try-a-new-shortlist) is another way to try the calculation.
+
+A **task** is a named command in the manifest. [Run a notebook](notebooks.qmd#local) to try the optional `notebook` task, or read the [Pixi run reference](https://pixi.prefix.dev/latest/reference/cli/pixi/run/).
