@@ -132,7 +132,7 @@ jobs:
                                   ref['id'] for ref in report['categories']['accessibility']['auditRefs']
                                   if audits[ref['id']].get('score') is not None and audits[ref['id']]['score']<1])
               srv.shutdown()
-          assert len(results)==6
+          assert set(results)=={(mode,'home') for mode in variants}
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
               print('Three navigations per loading strategy (temporary HTML variants, gzip). Default Lighthouse mobile simulation. No public network measurements.\n',file=out)
               print('| Strategy | Page | Performance | Accessibility | LCP ms | FCP ms | CLS | TBT ms | Speed index ms | Bytes |',file=out)
