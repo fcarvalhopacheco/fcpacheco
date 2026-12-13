@@ -40,21 +40,22 @@ jobs:
           test "$(git hash-object yarn.lock)" = 49423c5fbc5683e373a26771ffd5115d2c389776
           yarn install --production --frozen-lockfile --ignore-scripts --non-interactive --silent
           node cli/index.js --version
-      - name: Compare default mobile navigation over loopback with and without gzip
+      - name: Compare independent loading changes with the unchanged homepage as a control
         env:
           CI: "true"
         run: |
           set -euo pipefail
           export CHROME_PATH="$(command -v google-chrome)"
           python3 -u - <<'PY'
-          import functools, gzip, io, json, os, statistics, subprocess, threading
+          import functools, gzip, io, json, os, re, statistics, subprocess, threading
           from collections import defaultdict
           from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
           from pathlib import Path
           from urllib.parse import urlsplit
 
           class Site(SimpleHTTPRequestHandler):
-              compress = False
+              compress = True
+              variant = "unchanged"
 
               def log_message(self, *args):
                   pass
@@ -67,7 +68,20 @@ jobs:
                           'gzip' not in self.headers.get('Accept-Encoding', '') or
                           path.suffix not in {'.html','.js','.mjs','.json','.css','.svg','.xml'}):
                       return super().send_head()
-                  data = gzip.compress(path.read_bytes(), compresslevel=6)
+                  body = path.read_bytes()
+                  if path == Path('site/fcpacheco/index.html'):
+                      head, end, main = body.partition(b'</head>')
+                      if self.variant in ('search', 'library', 'both'):
+                          targets=b'quarto-search' if self.variant=='search' else b'quarto-search|bootstrap|clipboard|quarto-html'
+                          head,n = re.subn(rb'<script src="site_libs/('+targets+rb')/([^"]+)"(></script>)',
+                                           rb'<script defer src="site_libs/\1/\2"\3',head)
+                          assert n==(3 if self.variant=='search' else 8),n
+                      if self.variant in ('alternate', 'both'):
+                          head,n = head.replace(b'rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate"',
+                                                b'rel="disabled-stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate"'),head.count(b'quarto-color-alternate')
+                          assert n==2
+                      body=head+end+main
+                  data = gzip.compress(body, compresslevel=6)
                   self.send_response(200)
                   self.send_header('Content-Type', self.guess_type(str(path)))
                   self.send_header('Vary', 'Accept-Encoding')
@@ -83,9 +97,10 @@ jobs:
               threading.Thread(target=srv.serve_forever,daemon=True).start()
               base = f'http://127.0.0.1:{srv.server_port}/fcpacheco/'
               for i in range(3):
-                  for path in ('','blog/my-first-post/','tutorials/sampling/'):
-                      for compressed in ((True,False) if i%2==0 else (False,True)):
-                          Site.compress = compressed
+                  for path in ('',):
+                      variants = ['unchanged','search','library','alternate','both']
+                      for variant in (variants if i%2==0 else reversed(variants)):
+                          Site.variant = variant
                           target = base + path
                           subprocess.run(['node','package/cli/index.js',target,'--quiet',
                               '--only-categories=performance,accessibility','--output=json',
@@ -105,10 +120,10 @@ jobs:
                           web = [urlsplit(r['url']) for r in requests if r['url'].startswith('http')]
                           assert all(u.netloc==urlsplit(base).netloc for u in web)
                           assert not any('/labs/' in u.path or u.path.endswith(('.wasm','.whl')) for u in web)
-                          key = ('gzip' if compressed else 'raw',path or 'home')
+                          key = (variant,'home')
                           results[key].append(reading)
                           print('Trial',i+1,*key,json.dumps(reading))
-                          if i==0 and compressed:
+                          if i==0:
                               for name in ('render-blocking-insight','unused-css-rules','unused-javascript',
                                            'lcp-breakdown-insight','font-display-insight'):
                                   if name in audits:
@@ -119,8 +134,8 @@ jobs:
               srv.shutdown()
           assert len(results)==6
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
-              print('Three navigations per page and delivery condition. Default Lighthouse mobile simulation. No public network measurements.\n',file=out)
-              print('| Transfer | Page | Performance | Accessibility | LCP ms | FCP ms | CLS | TBT ms | Speed index ms | Bytes |',file=out)
+              print('Three navigations per loading strategy (temporary HTML variants, gzip). Default Lighthouse mobile simulation. No public network measurements.\n',file=out)
+              print('| Strategy | Page | Performance | Accessibility | LCP ms | FCP ms | CLS | TBT ms | Speed index ms | Bytes |',file=out)
               print('|---|---|---|---|---|---|---|---|---|---|',file=out)
               for key, rows in results.items():
                   assert len(rows)==3
