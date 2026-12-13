@@ -61,6 +61,47 @@ def save_and_export(page):
     return [c for c in notebook["cells"] if c["cell_type"] == "code"]
 
 
+@pytest.mark.parametrize("page", ["no-script"], indirect=True)
+def test_static_lesson_and_unfiltered_records(page, origin):
+    root = origin + "/fcpacheco/"
+    assert page.goto(root + "tutorials/sampling/").ok
+    expect(page.locator("#sampler")).to_be_hidden()
+    expect(page.locator("#sampling-static")).to_be_visible()
+    expect(page.locator('#sampling-static a[href="#fig-distribution"]')).to_be_visible()
+    expect(page.locator("#fig-distribution img").first).to_be_visible()
+    expect(page.locator("main")).to_contain_text("A probability: 0.636409")
+    assert page.goto(root + "publications/").ok
+    expect(page.locator("#publication-filter")).to_be_hidden()
+    publications = page.locator(".publication")
+    assert publications.count() > 0
+    expect(page.locator(".publication:visible")).to_have_count(publications.count())
+    assert page.goto(root + "projects/hot/").ok
+    expect(page.locator("#cruise-filter")).to_be_hidden()
+    expect(page.locator(".sailing:visible")).to_have_count(50)
+
+
+def test_sampling_startup_error_and_retry(page, origin):
+    # A blocked worker is a recoverable failure. Simulate it once, then let
+    # the same browser perform a real calculation without reloading the page.
+    page.add_init_script("""
+        const start = window.Worker;
+        window.Worker = function (...args) {
+          if (!String(args[0]).endsWith("/sampling-worker.js")) return new start(...args);
+          window.Worker = start;
+          throw new Error("Blocked in this test");
+        };
+    """)
+    page.goto(f"{origin}/fcpacheco/tutorials/sampling/")
+    form = page.get_by_role("form", name="Python sampling experiment")
+    button = form.get_by_role("button", name="Run Python")
+    button.click()
+    expect(form).to_contain_text("Python could not start")
+    expect(button).to_be_enabled()
+    expect(page.locator("#fig-distribution img").first).to_be_visible()
+    button.click()
+    expect(form).to_contain_text("63.64%", timeout=120000)
+
+
 def test_sampling(page, origin):
     address = f"{origin}/fcpacheco/tutorials/sampling/"
     page.goto(address)
@@ -69,6 +110,7 @@ def test_sampling(page, origin):
     expect(page.locator("#eq-softmax")).to_be_attached()
     expect(page.locator("#ref-holtzman2020")).to_be_attached()
     form = page.get_by_role("form", name="Python sampling experiment")
+    expect(page.locator("#sampling-static")).to_be_hidden()
     run = form.get_by_role("button", name="Run Python")
     first = time.monotonic()
     run.click()

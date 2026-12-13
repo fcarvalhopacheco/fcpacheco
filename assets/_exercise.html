@@ -1,4 +1,5 @@
-<form id="sampler" class="sampler" aria-label="Python sampling experiment">
+<p id="sampling-static">The calculator needs JavaScript and WebAssembly. You can still compare the <a href="#fig-distribution">worked chart</a> with the results below, or run the downloaded notebook on your computer.</p>
+<form id="sampler" class="sampler" aria-label="Python sampling experiment" hidden>
   <label>Temperature <input name="temperature" type="number" required min="0" max="5" step="0.05" value="1"></label>
   <label>Top-k <input name="k" type="number" required min="1" max="5" step="1" value="5"></label>
   <label>Top-p <input name="p" type="number" required min="0.01" max="1" step="0.01" value="1"></label>
@@ -8,6 +9,5 @@
   <output role="status" aria-live="polite">Press Run Python to load the calculator. Then drag the slider to change the distribution.</output>
   <div class="chart-key" hidden><strong>Probability</strong> and <span>draws out of 2,000</span> (seed 601)</div>
   <ol aria-label="Token probabilities and observed counts"></ol>
-  <noscript>Use the worked chart above or run the downloaded notebook on your computer.</noscript>
 </form>
 <script src="../../assets/sampling.js" defer></script>

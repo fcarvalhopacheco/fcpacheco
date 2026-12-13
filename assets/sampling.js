@@ -88,4 +88,10 @@
     controls.temperature.value = event.target.value;
     if (worker) submit();
   });
+  // Reveal the controls only after their handlers are ready. Keep the article
+  // usable if scripts are unavailable or the feature cannot start here.
+  if (typeof Worker === "function" && typeof WebAssembly === "object") {
+    document.getElementById("sampling-static").hidden = true;
+    form.hidden = false;
+  }
 })();
