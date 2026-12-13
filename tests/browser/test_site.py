@@ -11,8 +11,9 @@ from playwright.sync_api import expect
 
 from quality_data import verified
 
-SHOTS = Path(".review/screens")
-SITE = Path("_site")
+DEMO = os.getenv("PORTFOLIO_DEMO") == "1"
+SHOTS = Path(".review/demo-screens" if DEMO else ".review/screens")
+SITE = Path(".review/demo" if DEMO else "_site")
 WIDTHS = (320, 375, 768, 1024, 1440)
 CAPTURES = {
     "index.html": "home",
@@ -207,6 +208,24 @@ def test_navigation_with_larger_type(page, origin):
                 menu.click()
                 expect(menu).to_have_attribute("aria-expanded", "false")
     print("Checked header controls and keyboard access to CV in 12 type and width states.")
+
+
+def test_header_with_scrollbar_at_bootstrap_breakpoint(page, origin):
+    # The viewport still matches 992px while the available header width
+    # can be 15px smaller on a browser with non-overlay scrollbars.
+    page.set_viewport_size({"width": 992, "height": 915})
+    visit(page, origin, "tutorials/sampling/")
+    page.add_style_tag(
+        content="""
+        html { font-size:34px!important }
+        #quarto-header { width:977px!important }
+    """
+    )
+    header = page.locator("#quarto-header")
+    expect(header.get_by_role("button", name="Toggle navigation")).to_be_visible()
+    for item in (header.get_by_role("switch"), header.locator("#quarto-search button")):
+        expect(item).to_be_in_viewport()
+        assert item.evaluate("e=>e.getBoundingClientRect().right <= 978")
 
 
 def test_keyboard_theme_and_navigation(page, origin):

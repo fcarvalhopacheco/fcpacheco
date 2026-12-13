@@ -316,12 +316,16 @@ nav.page-navigation .nav-page-next { margin-inline-start: auto; }
   .quarto-page-breadcrumbs .breadcrumb-item:last-child::before { display: none; }
   .quarto-page-breadcrumbs .breadcrumb-item:last-child { padding-inline: 0; }
 }
-@container masthead (min-width: 992px) and (max-width: 58rem) {
-  .navbar.navbar-expand-lg, .navbar .navbar-container { flex-wrap: wrap; }
-  .navbar.navbar-expand-lg .navbar-toggler { display: block; }
-  .navbar.navbar-expand-lg .navbar-collapse { flex-basis: 100%; order: 1100; }
-  .navbar.navbar-expand-lg .navbar-collapse.collapse:not(.show) { display: none !important; }
-  .navbar.navbar-expand-lg .navbar-nav { flex-direction: column; }
+// Bootstrap expands at a viewport width of 992px. With a scrollbar, the
+// actual header can be narrower. Use its text capacity for the second test.
+@media (min-width: 992px) {
+  @container masthead (max-width: 56rem) {
+    .navbar.navbar-expand-lg, .navbar .navbar-container { flex-wrap: wrap; }
+    .navbar.navbar-expand-lg .navbar-toggler { display: block; }
+    .navbar.navbar-expand-lg .navbar-collapse { flex-basis: 100%; order: 1100; }
+    .navbar.navbar-expand-lg .navbar-collapse.collapse:not(.show) { display: none !important; }
+    .navbar.navbar-expand-lg .navbar-nav { flex-direction: column; }
+  }
 }
 @container masthead (max-width: 58rem) {
   .navbar .navbar-collapse.show { max-height: 60vh; overflow: auto; }

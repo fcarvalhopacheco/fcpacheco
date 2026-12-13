@@ -108,7 +108,8 @@ def test_notebook_responses(page, origin):
             payload = link.evaluate(
                 "async el=>Array.from(new Uint8Array(await (await fetch(el.href)).arrayBuffer()))"
             )
-            assert bytes(payload) == Path(f"_site/downloads/{slug}.zip").read_bytes()
+            site = Path(".review/demo" if os.getenv("PORTFOLIO_DEMO") == "1" else "_site")
+            assert bytes(payload) == (site / f"downloads/{slug}.zip").read_bytes()
         else:
             assert event.value.failure() is None
             assert event.value.path().read_bytes()[:4] == b"PK\x03\x04"

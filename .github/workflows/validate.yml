@@ -45,18 +45,17 @@ jobs:
         run: pixi run --locked reproduce
       - name: Exercise optional local tracing without an exporter account
         run: pixi run --locked -e lab python examples/tracing.py
-      - name: Run browser, accessibility and Python interactions
+      - name: Prepare the self-contained site and verify the pinned browser runtime
+        run: pixi run --locked make-demo --fetch
+      - name: Run all browser, accessibility and Python checks on the release
+        env:
+          PORTFOLIO_DEMO: "1"
         run: pixi run --locked test-browser
       - name: Record identities of the validated files
         id: digests
         run: |
-          echo "home=$(sha256sum _site/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
-          echo "downloads=$(sha256sum _site/downloads/SHA256SUMS | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
-      - name: Verify the self-contained release with external requests blocked
-        if: inputs.make-pages-artifact == true || github.ref == 'refs/heads/phase2/portfolio'
-        run: |
-          pixi run --locked make-demo --fetch
-          pixi run --locked test-demo
+          echo "home=$(sha256sum .review/demo/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "downloads=$(sha256sum .review/demo/downloads/SHA256SUMS | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Save the same site with its offline Python runtime
         if: inputs.make-pages-artifact == true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

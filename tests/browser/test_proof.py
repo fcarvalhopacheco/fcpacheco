@@ -158,6 +158,24 @@ def test_notebook_edit_and_figure(page, origin):
     assert "A probability: 0.428656" in str(cells[2]["outputs"])
     assert any("image/png" in o.get("data", {}) for o in cells[3]["outputs"])
     print("Edited, executed and exported the notebook at T=2. P(A)=0.428656 with the chart.")
+    page.reload()
+    wait_for_kernel(page)
+    expect(
+        page.locator(".jp-Notebook .jp-CodeCell").first.locator(".cm-content")
+    ).to_contain_text("temperature = 2.0")
+    page.locator(
+        '.jp-NotebookPanel-toolbar [title^="Restart the kernel and run all cells"]'
+    ).first.click()
+    page.locator(".jp-Dialog .jp-mod-accept").click()
+    outputs = page.locator(".jp-Notebook .jp-CodeCell")
+    expect(outputs.nth(2).locator(".jp-OutputArea")).to_contain_text(
+        "A probability: 0.428656", timeout=180000
+    )
+    expect(outputs.nth(5).locator(".jp-OutputArea")).to_contain_text(
+        "disagrees with record", timeout=120000
+    )
+    expect(page.locator(".jp-OutputArea-error")).to_have_count(0)
+    print("The saved edit survived reload and a complete kernel restart.")
 
 
 @pytest.mark.parametrize(
