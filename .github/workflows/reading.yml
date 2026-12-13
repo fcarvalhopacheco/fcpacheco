@@ -21,6 +21,7 @@ jobs:
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16658378786/zip" > site.zip
           echo 'a3c077da9d5a1c6e303d60b9724909302b57f50816f5765e3a2a3f14f2478584  site.zip' | sha256sum --check
+          mkdir -p site/fcpacheco
           unzip -q site.zip -d site/fcpacheco
           test "$(find site -type f | wc -l)" = 847
           test -f site/fcpacheco/index.html
