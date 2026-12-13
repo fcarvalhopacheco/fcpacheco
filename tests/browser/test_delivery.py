@@ -59,6 +59,10 @@ def test_search_destinations(page, origin):
     first.click()
     expect(page.locator("main h1")).to_contain_text("ICS 601")
     expect(page.locator("#workshops")).to_be_attached()
+    # The HTML is readable before deferred Quarto search cleans the URL.
+    # Check the fully initialized destination and the actual highlighted match.
+    page.wait_for_load_state("domcontentloaded")
+    expect(page.locator("main mark").first).to_have_text("ICS 601")
     assert "?" not in page.url
     assert all(
         "?q=" not in href
