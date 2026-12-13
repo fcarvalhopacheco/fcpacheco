@@ -27,6 +27,8 @@ aliases:
   - "/tags/yaml/page/1/index.html"
 title: Tags
 description: Subjects in the blog, course writing and executable tutorials.
+# Exact tag headings otherwise outrank the course and the lessons they index.
+search: false
 toc: false
 ---
 

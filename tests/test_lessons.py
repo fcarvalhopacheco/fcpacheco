@@ -33,6 +33,10 @@ def test_one_source(slug):
     assert local.cells == lite.cells
     assert local.cells[0].source.startswith("# ")
     assert all("<!-- web-only -->" not in c.source for c in local.cells)
+    if slug == "access":
+        text = "\n".join(c.source for c in local.cells if c.cell_type == "markdown")
+        assert "## Describe the SQLite tables" in text
+        assert "{#describe-the-tables}" not in text
     sources = []
     nbformat.validate(local)
     nbformat.validate(lite)

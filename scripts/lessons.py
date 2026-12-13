@@ -103,6 +103,8 @@ def reading_links():
 
 def markdown(text, title):
     text = re.sub(r"\A---\n.*?\n---\n", f"# {title}\n", text, flags=re.DOTALL)
+    # Stable Quarto section links stay on the site. Jupyter displays IDs literally.
+    text = re.sub(r"(?m)^(#{1,6} .+?) +\{#[\w-]+\}$", r"\1", text)
     text = re.sub(r"\s*\{#(?:eq|tbl|fig)-[^}]+\}", "", text)
     text = re.sub(r"@eq-(?:softmax|cosine)", "the following equation", text)
     text = text.replace("@fig-distribution", "the bar chart")

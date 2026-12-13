@@ -18,9 +18,9 @@ How do people decide whether an AI system is useful, whether it works and who ca
 
 [Read my revised scribe and reflection](ics601/david-lim/index.qmd) · [Try the four workshops](ics601/index.qmd#workshops)
 
-## Universidade Federal de Santa Catarina {#ufsc}
+## Universidade Federal de Santa Catarina (UFSC) {#ufsc}
 
-**Bachelor’s degree in Oceanography** · UFSC, Brazil · 2009–2015
+**Bachelor’s degree in Oceanography** · Brazil · 2009–2015
 
 For my final project I compared satellite images taken at different times along the coast of southern Santa Catarina. I used the shapes and features visible in those images to classify ocean beaches by their morphodynamic state, the way beach form and coastal processes interact.
 
@@ -28,9 +28,9 @@ Earlier, I worked on the grain size and composition of marine sediments at the C
 
 I also supported students in **Oceanographic Data Analysis** as a teaching assistant, from plotting observations to testing hypotheses and fitting regressions. At the Maritime Hydraulics Laboratory I used MATLAB to examine changes in sea surface temperature across the southwest Atlantic from 2002 to 2012.
 
-## University of Western Australia {#uwa}
+## University of Western Australia (UWA) {#uwa}
 
-**Undergraduate exchange in Marine Sciences** · UWA, Australia · 2013–2014
+**Undergraduate exchange in Marine Sciences** · Australia · 2013–2014
 
 My CNPq-funded exchange included physical oceanography, environmental change, geographic information systems and scientific visualization.
 

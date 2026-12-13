@@ -38,6 +38,34 @@ def test_homepage_first_and_return_visit(page, origin):
         assert not stats["python"]
 
 
+def test_search_destinations(page, origin):
+    """The first result should be useful during the tour, even on a phone."""
+    root = origin + "/fcpacheco/"
+    page.set_viewport_size({"width": 375, "height": 812})
+    assert page.goto(root).ok
+    page.locator("#quarto-search button").first.click()
+    query = page.locator(".aa-Input:visible")
+    first = page.locator("a.search-result-link:visible").first
+    # These terms used to lead to a duplicate tag list or an unrelated mention.
+    for term, path in (
+        ("Station ALOHA", "research/index.html"),
+        ("UFSC", "academic/index.html"),
+        ("Python", "getting-started/pixi.html"),
+        ("SQLite", "tutorials/access/index.html"),
+        ("ICS 601", "academic/ics601/index.html"),
+    ):
+        query.fill(term)
+        expect(first).to_have_attribute("href", re.compile(re.escape(path) + r"[?#]"))
+    first.click()
+    expect(page.locator("main h1")).to_contain_text("ICS 601")
+    expect(page.locator("#workshops")).to_be_attached()
+    assert "?" not in page.url
+    assert all(
+        "?q=" not in href
+        for href in page.locator("nav a").evaluate_all("links => links.map(link => link.href)")
+    )
+
+
 def test_wave_figures_and_source_data(page, origin):
     assert page.goto(origin + "/fcpacheco/projects/hot-forecast/").ok
     for stem in ("aloha-waves", "aloha-grid"):

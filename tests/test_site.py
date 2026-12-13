@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 from catalog import ROOT, primary, read_records
 from lessons import CDN, KERNEL, LESSONS, index_url, wheel_index
 from metadata import BASE, documents, frontmatter, load_content
+from render import DEFERRED
 
 SITE = Path("_site")
 
@@ -66,6 +67,11 @@ def test_site_identity_and_discovery():
         )
         assert len(doc.select("main h1")) == 1
         assert doc.select_one('meta[name="description"]')
+        deferred = [
+            node["src"].split("site_libs/")[-1]
+            for node in doc.select('head script[defer][src*="site_libs/"]')
+        ]
+        assert deferred == list(DEFERRED), path
         # One early request per primary font. Quarto must preserve the project
         # prefix even in a deeply nested article and when served at local root.
         fonts = doc.select('link[rel="preload"][as="font"]')
@@ -248,6 +254,8 @@ def test_projects_and_search_index():
     ):
         assert term.casefold() in text
     assert not any(row["href"].startswith(("labs/", "downloads/")) for row in entries)
+    assert not any(row["href"].startswith("tags/") for row in entries)
+    assert html("tutorials/access/index.html").select_one("#describe-the-tables h2")
     for slug in ("hot-forecast", "hot", "whots", "spots", "cf", "mets"):
         doc = html(f"projects/{slug}/index.html")
         assert doc.select_one("#explore-further a")

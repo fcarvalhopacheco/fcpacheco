@@ -1,6 +1,6 @@
 ---
-title: Applied Computing Industry Seminar
-subtitle: "ICS 601 · Fall 2026"
+title: ICS 601 · Applied Computing Industry Seminar
+subtitle: Fall 2026
 description: "Fernando C. Pacheco’s revised seminar notes, reflections and four Python workshops for the Graduate Certificate in Applied Computing at the University of Hawaiʻi at Mānoa."
 content-id: ics601
 kind: course

@@ -12,6 +12,41 @@ WORK = ROOT / "_build"
 # Only generated products that Quarto and the pre-render hook use again.
 PRODUCTS = ("downloads", "labs", "_build/includes", "_build/notebooks", "_site")
 
+# Quarto's document-ready handlers need these libraries in order, before
+# DOMContentLoaded. They do not need to stop the HTML parser. Keep listings,
+# the early theme switch, navigation, modules and authored scripts untouched.
+DEFERRED = (
+    "clipboard/clipboard.min.js",
+    "quarto-search/autocomplete.umd.js",
+    "quarto-search/fuse.min.js",
+    "quarto-search/quarto-search.js",
+    "quarto-html/popper.min.js",
+    "quarto-html/tippy.umd.min.js",
+    "quarto-html/anchor.min.js",
+    "bootstrap/bootstrap.min.js",
+)
+
+
+def defer_libraries(site, inputs):
+    """Add a loading hint to exact pinned Quarto tags in document heads only."""
+    for name in inputs:
+        if not name.endswith(".qmd"):
+            continue
+        path = Path(name).with_suffix(".html")
+        page = site / path
+        if not page.is_file():  # Drafts have no output.
+            continue
+        if page.resolve() != page:
+            raise ValueError(f"Unexpected link in rendered pages: {path}")
+        head, end, body = page.read_bytes().partition(b"</head>")
+        original = head
+        prefix = "../" * (len(path.parts) - 1) + "site_libs/"
+        for library in DEFERRED:
+            tag = f'<script src="{prefix}{library}"></script>'.encode()
+            head = head.replace(tag, tag.replace(b"<script ", b"<script defer "))
+        if end and original != head:
+            page.write_bytes(head + end + body)
+
 
 def cache_files(project):
     for pattern in ("prepared-*.json", "lite*.sha256"):
@@ -98,6 +133,7 @@ def build(state, pages=None):
         )
         if state != snapshot():
             raise ValueError("Inputs changed during the render. Retrying the latest edit.")
+        defer_libraries(project / "_site", state)
         install(project)
 
 

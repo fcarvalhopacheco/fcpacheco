@@ -26,6 +26,10 @@ Before a cruise I look at forecasts to see what we might encounter at sea. Back 
 
 [My HOT cruise history](../projects/hot/index.qmd#cruises) · [Station map](#stations) · [Publications and data](../publications/index.qmd)
 :::
+:::::
+
+<!-- Quarto indexes the first block as the introduction. Keep the named sections separate. -->
+::::: {.research-collection}
 
 ## Fieldwork, software and data {#projects}
 
@@ -34,7 +38,7 @@ Before a cruise I look at forecasts to see what we might encounter at sea. Back 
 
 :::: {.station-story}
 
-## Three stations off Oʻahu {#stations}
+## Station ALOHA, Kaena and Kahe {#stations}
 
 ![Nominal HOT station positions. Map prepared for this site from the HOT station list and Natural Earth land polygons.](../downloads/stations.svg){#fig-stations fig-alt="Kahe is near the west coast of Oʻahu, Kaena is farther northwest, and Station ALOHA lies in deep water north of Oʻahu."}
 

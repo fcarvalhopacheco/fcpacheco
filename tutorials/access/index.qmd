@@ -60,7 +60,7 @@ assert Path(sys.prefix).resolve() == Path(os.environ["CONDA_PREFIX"]).resolve()
 assert sys.version_info[:2] == (3, 12)
 ```
 
-## Describe the tables
+## Describe the SQLite tables {#describe-the-tables}
 
 A **relational database** stores records in tables. Each row is one record and each column describes an attribute. Think of a member list and a list of tickets. If every row had to repeat a member’s permissions, changing a role would mean tracking down every copy. Here a **join** connects the tables at the time of the request.
 

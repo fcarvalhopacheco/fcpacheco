@@ -18,6 +18,21 @@ import bundles
 import lessons
 import prepare
 import preview
+import render
+
+
+def test_loading_hints_only_affect_expected_head_scripts(tmp_path):
+    path = tmp_path / "topic/index.html"
+    path.parent.mkdir()
+    library = b'<script src="../site_libs/quarto-search/fuse.min.js"></script>'
+    authored = b'<script src="my-script.js"></script>'
+    body = b"</head><body>" + library + b"</body>"
+    path.write_bytes(b"<head>" + library + authored + body)
+    for _ in range(2):
+        render.defer_libraries(tmp_path, ["topic/index.qmd", "draft.qmd", "records/tags.yml"])
+        assert path.read_bytes() == (
+            b"<head>" + library.replace(b"<script ", b"<script defer ") + authored + body
+        )
 
 
 def test_cache_rebuilds_for_changed_source_and_missing_or_edited_output(tmp_path, monkeypatch):
