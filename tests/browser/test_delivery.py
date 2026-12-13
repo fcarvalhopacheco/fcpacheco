@@ -10,6 +10,48 @@ from playwright.sync_api import expect
 from catalog import read_records
 
 
+def test_homepage_first_and_return_visit(page, origin):
+    """Record real response and paint data without requiring a particular network."""
+    page.add_init_script("""
+      window.vitals = {lcp: null, shifts: 0};
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries()) vitals.lcp = Math.round(e.startTime);
+      }).observe({type: "largest-contentful-paint", buffered: true});
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries()) if (!e.hadRecentInput) vitals.shifts += e.value;
+      }).observe({type: "layout-shift", buffered: true});
+    """)
+    for visit in ("first", "return"):
+        assert page.goto(origin + "/fcpacheco/").ok
+        page.evaluate("document.fonts.ready")
+        page.wait_for_timeout(800)
+        stats = page.evaluate("""() => {
+          const [doc] = performance.getEntriesByType("navigation");
+          const assets = performance.getEntriesByType("resource");
+          const sum = key => assets.reduce((n, entry) => n + entry[key], doc[key]);
+          return {...vitals, response: Math.round(doc.responseStart),
+                  loaded: Math.round(doc.loadEventEnd), bytes: sum("transferSize"),
+                  decoded: sum("decodedBodySize"), requests: assets.length + 1,
+                  python: assets.some(e => /\\/labs\\/|\\.(wasm|whl|ipynb)$/.test(e.name))};
+        }""")
+        print(f"Home {visit} (ms, bytes)", stats)
+        assert not stats["python"]
+
+
+def test_wave_figures_and_source_data(page, origin):
+    assert page.goto(origin + "/fcpacheco/projects/hot-forecast/").ok
+    for stem in ("aloha-waves", "aloha-grid"):
+        figure = page.locator(f"#fig-{stem} img").first
+        figure.scroll_into_view_if_needed()
+        expect(figure).to_be_visible()
+        figure.evaluate("img => img.decode()")
+        assert figure.evaluate("img => img.naturalWidth > 250 && img.alt.length > 50")
+        link = page.locator(f'a[download="{stem}.csv"]')
+        expect(link).to_be_visible()
+        data = link.evaluate("async el => (await fetch(el.href)).text()")
+        assert data == Path(f"data/phase2/{stem}.csv").read_bytes().decode("utf-8")
+
+
 def test_presentation_links_and_payloads(page, origin):
     root = origin + "/fcpacheco/"
     requests = []

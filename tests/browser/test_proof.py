@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -69,8 +70,10 @@ def test_sampling(page, origin):
     expect(page.locator("#ref-holtzman2020")).to_be_attached()
     form = page.get_by_role("form", name="Python sampling experiment")
     run = form.get_by_role("button", name="Run Python")
+    first = time.monotonic()
     run.click()
     expect(form).to_contain_text("63.64%", timeout=120000)
+    cold = time.monotonic() - first
     expect(form).to_contain_text("1,273 draws")
     slider = form.get_by_role("slider")
     slider.focus()
@@ -78,8 +81,10 @@ def test_sampling(page, origin):
     expect(form).to_contain_text("100.00%")
     expect(form.get_by_label("Temperature")).to_have_value("0")
     form.get_by_label("Temperature").fill("2")
+    second = time.monotonic()
     run.click()
     expect(form).to_contain_text("42.87%")
+    print(f"Sampling UI first {cold:.3f}s, repeat {time.monotonic() - second:.3f}s")
     form.get_by_label("Top-k").fill("1")
     run.click()
     expect(form).to_contain_text("100.00%")
@@ -115,21 +120,31 @@ def test_sampling(page, origin):
 def test_notebook_edit_and_figure(page, origin):
     page.set_viewport_size({"width": 375, "height": 812})
     page.goto(f"{origin}/fcpacheco/tutorials/sampling/")
+    opening = time.monotonic()
     page.get_by_role("link", name="Run in browser", exact=True).click()
     assert "/fcpacheco/labs/notebooks/" in page.url and "sampling.ipynb" in page.url
     wait_for_kernel(page)
+    print(f"Notebook click to idle kernel {time.monotonic() - opening:.3f}s")
     notebook = page.locator(".jp-Notebook").first
     assert notebook.bounding_box()["width"] >= 330
     expect(notebook.get_by_role("link", name="Return to the tutorial").first).to_be_visible()
-    for width in (320, 375):
+    for width in (320, 375, 768, 375):
         page.set_viewport_size({"width": width, "height": 812})
         trust = page.locator(".jp-NotebookTrustedStatus")
         expect(trust).to_be_visible()
-        assert trust.evaluate("""e => {
+        # Wait for Lumino to reposition its panels after a resize. Check the
+        # label really receives pointer input, including when a toolbar moves.
+        trust.hover()
+        bounds = trust.evaluate("""e => {
           const box=e.getBoundingClientRect();
           const parent=document.querySelector('#menu-panel-wrapper').getBoundingClientRect();
-          return box.right <= innerWidth && box.bottom <= parent.bottom+1;
+          const target=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);
+          return {width:innerWidth, right:box.right, bottom:box.bottom,
+                  panel:parent.bottom, reachable:e.contains(target)};
         }""")
+        assert bounds["right"] <= bounds["width"], bounds
+        assert bounds["bottom"] <= bounds["panel"] + 1, bounds
+        assert bounds["reachable"], bounds
     original = run_cell(page, 0)
     expect(original).to_contain_text("Temperature = 1")
     changed = run_cell(

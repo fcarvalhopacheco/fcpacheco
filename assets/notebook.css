@@ -1,14 +1,26 @@
-/* Retain the trust status alongside all seven native notebook menus on phones. */
-@media (max-width: 600px) {
-  #menu-panel .jp-NotebookTrustedStatus {
-    white-space: nowrap;
-    font-size: 12px;
-    padding-inline: 4px;
+/* Leave a full row for the seven notebook menus and keep both statuses visible. */
+@media (max-width: 760px) {
+  #menu-panel-wrapper.lm-Panel {
+    min-height: calc(2 * var(--jp-private-topbar-height) + 1px);
+  }
+  #menu-panel-wrapper #menu-panel {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-inline: 2px;
+  }
+  #menu-panel .lm-MenuBar {
+    flex: 1 0 100%;
+    min-width: 0;
+    overflow-x: auto;
   }
   #menu-panel .lm-MenuBar-item { padding-inline: 4px; }
-  #menu-panel .lm-MenuBar { overflow-x: auto; }
+  #menu-panel .jp-NotebookTrustedStatus {
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 16px;
+    padding-inline: 4px;
+  }
 }
-@media (max-width: 373px) {
-  #menu-panel { padding-inline: 1px; }
-  #menu-panel .lm-MenuBar-item { padding-inline: 2px; font-size: 12px; }
+@media (max-width: 374px) {
+  #menu-panel .lm-MenuBar-item { padding-inline: 3px; font-size: 12px; }
 }
