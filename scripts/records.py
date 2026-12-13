@@ -1,7 +1,11 @@
 """Prepare reviewed data views, then typeset both CV documents with Typst."""
 
 import os
+import shutil
 import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import catalog
 from catalog import INC, OUT, ROOT, byline, dump, human, primary, read_records, venue
@@ -185,6 +189,16 @@ def build():
     ]
     dump(OUT / "resume.json", public)
     pdf_input(career, pubs)
+    # Ubuntu-C and Ubuntu-R both register as regular Ubuntu. Expose only the
+    # reviewed faces to Typst so directory order cannot change the page layout.
+    with TemporaryDirectory(dir=INC.parent) as fonts:
+        for name in ("Ubuntu-R.ttf", "Ubuntu-B.ttf"):
+            shutil.copyfile(Path(sys.prefix) / "fonts" / name, Path(fonts) / name)
+        typeset(fonts)
+    print(f"Typeset both documents with {len(pubs)} verified outputs in the catalog.")
+
+
+def typeset(fonts):
     # The release epoch is fixed so that identical inputs give stable PDF metadata.
     epoch = os.getenv("SOURCE_DATE_EPOCH", "1797033600")
     for kind, name in (("cv", ACADEMIC), ("resume", RESUME)):
@@ -204,9 +218,9 @@ def build():
                 ROOT / "templates" / "career.typ",
                 OUT / (name + ".pdf"),
             ],
+            env={**os.environ, "TYPST_FONT_PATHS": fonts},
             check=True,
         )
-    print(f"Typeset both documents with {len(pubs)} verified outputs in the catalog.")
 
 
 if __name__ == "__main__":

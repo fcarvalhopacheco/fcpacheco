@@ -141,6 +141,19 @@ def test_conflicting_field_and_conference_evidence():
 
 
 @pytest.mark.parametrize("kind", ["cv", "resume"])
+def test_pdf_uses_regular_ubuntu(kind):
+    """A condensed face also identifies itself as normal Ubuntu in the font package."""
+    reader = PdfReader(f"downloads/fernando-pacheco-{kind}.pdf")
+    fonts = {
+        str(font.get_object()["/BaseFont"]).lstrip("/").split("+")[-1]
+        for page in reader.pages
+        for font in page["/Resources"]["/Font"].values()
+    }
+    assert {"Ubuntu", "Ubuntu-Bold"} <= fonts
+    assert not any("Condensed" in name for name in fonts)
+
+
+@pytest.mark.parametrize("kind", ["cv", "resume"])
 def test_pdf_text_links_and_tags(kind):
     person, pubs = catalog.read_records()
     reader = PdfReader(f"downloads/fernando-pacheco-{kind}.pdf")
