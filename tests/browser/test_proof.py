@@ -273,7 +273,12 @@ def test_notebook_edit_and_figure(page, origin):
 def test_workshop_notebooks(page, origin, slug, expected):
     page.goto(f"{origin}/fcpacheco/tutorials/{slug}/")
     page.get_by_role("link", name="Run in browser", exact=True).click()
-    assert f"/fcpacheco/labs/notebooks/index.html?path={slug}.ipynb" in page.url
+    # GitHub Pages redirects index.html to its directory URL.
+    base = f"{origin}/fcpacheco/labs/notebooks/"
+    assert page.url.split("#", 1)[0] in (
+        f"{base}?path={slug}.ipynb",
+        f"{base}index.html?path={slug}.ipynb",
+    )
     wait_for_kernel(page)
     expect(page.locator(".jp-Notebook .jp-CodeCell")).to_have_count(len(expected))
     for number, text in enumerate(expected):
