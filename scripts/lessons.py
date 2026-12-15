@@ -306,7 +306,9 @@ def build_lite():
     digest = hashlib.sha256(config_text.encode())
     digest.update(Path(__file__).read_bytes())
     toolbar = ROOT / "assets/notebook.css"
+    status = ROOT / "assets/notebook.js"
     digest.update(toolbar.read_bytes())
+    digest.update(status.read_bytes())
     for package in ("jupyterlite-core", "jupyterlite-pyodide-kernel"):
         digest.update(version(package).encode())
     for file in sorted(LAB.glob("*.ipynb")):
@@ -356,10 +358,15 @@ def build_lite():
         if html.count("</head>") != 1:
             raise ValueError("Inspect the updated JupyterLite editor layout")
         editor.write_text(
-            html.replace("</head>", '<link rel="stylesheet" href="notebook.css">\n</head>'),
+            html.replace(
+                "</head>",
+                '<link rel="stylesheet" href="notebook.css">\n'
+                '<script src="notebook.js" defer></script>\n</head>',
+            ),
             encoding="utf-8",
         )
         shutil.copyfile(toolbar, editor.with_name("notebook.css"))
+        shutil.copyfile(status, editor.with_name("notebook.js"))
         check_lite(target)
         if LITE.exists():
             shutil.rmtree(LITE)

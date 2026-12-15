@@ -24,3 +24,21 @@
 @media (max-width: 374px) {
   #menu-panel .lm-MenuBar-item { padding-inline: 3px; font-size: 12px; }
 }
+
+#lesson-status {
+  position: fixed;
+  bottom: .65rem;
+  inset-inline-end: .65rem;
+  max-width: min(30rem, 86vw);
+  padding: .6rem .9rem;
+  z-index: 10000;
+  background: #103447;
+  color: white;
+  font: 15px/1.4 system-ui, sans-serif;
+  border-radius: .2rem;
+  pointer-events: none;
+}
+#lesson-status progress { width: 3rem; margin-inline-end: .5rem; }
+@media (prefers-reduced-motion: reduce) {
+  #lesson-status progress, .jupyterlite-moon { display: none; }
+}

@@ -9,7 +9,7 @@ semester: 2026-fall
 session: '2026-11-18'
 date: '2026-11-18'
 published-title: Session date
-date-modified: '2026-12-12'
+date-modified: '2026-12-14'
 rights: All rights reserved
 status: reviewed
 topics:
@@ -46,6 +46,10 @@ Nathwani’s discussion raised a question about how future professionals will de
 
 ## My reflection
 
-Sanjiv’s talk on AI & the Transformation of Work:
+His talk was about how AI is changing not only the way people work but also how organizations are structured and make decisions. The real value of AI is moving beyond individual productivity toward improving entire workflows, reducing unnecessary processes, and helping organizations operate more efficiently. One of the main points was that AI should work alongside people rather than simply replace them, since human judgment, experience, and critical thinking remain essential, especially when AI makes mistakes or encounters unexpected situations.
 
-His talk was about how AI is changing not only the way people work but also how organizations are structured and make decisions. The real value of AI is moving beyond individual productivity toward improving entire workflows, reducing unnecessary processes, and helping organizations operate more efficiently. One of the main point was that AI should work alongside people rather than simply replace them, since human judgment, experience, and critical thinking remain essential, especially when AI makes mistakes or encounters unexpected situations. The discussion also covered how AI is changing the job market, creating demand for new skills in problem-solving, communication, knowledge management, and risk assessment, while reducing the need for some traditional entry-level tasks. Another important question was how future professionals will develop expertise if AI takes over the basic work through which people traditionally learn. Overall, the talk emphasized that successfully adopting AI is not just about having better technology, but about understanding existing processes, knowing when automation makes sense, managing risks, and finding ways to combine human knowledge with AI to produce meaningful results.
+The discussion also covered how AI is changing the job market, creating demand for new skills in problem-solving, communication, knowledge management, and risk assessment, while reducing the need for some traditional entry-level tasks.
+
+Another important question was how future professionals will develop expertise if AI takes over the basic work through which people traditionally learn. Overall, the talk emphasized that successfully adopting AI is not just about having better technology, but about understanding existing processes, knowing when automation makes sense, managing risks, and finding ways to combine human knowledge with AI to produce meaningful results.
+
+[How can junior developers learn to supervise agents?](../david-lim/index.qmd#team-roles-junior-developers-and-development-practices)

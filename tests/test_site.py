@@ -1,5 +1,6 @@
 """Integration assertions for Quarto's actual website output."""
 
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -192,6 +193,38 @@ def test_ics601_schedule():
     assert all(
         "Run in browser" in html(f"tutorials/{s}/index.html").get_text() for s in LESSONS
     )
+
+
+def test_course_sources_and_reflections():
+    # The supplied prose, revised scribe and approved excerpt are sensitive to
+    # wording changes. Preserve words and punctuation while allowing reflow.
+    # The Mahdi fingerprint excludes only the old chat title, thanks and edit tag.
+    approved = {
+        "david-lim": "e0ba81d6153d482ad0d783440684386620edd3e7706bb56ecdf9ce85ff4484df",
+        "anthony-maisonet": "f3339a31bef9b530eac0fd9837e6f86bf913eff4758f1fa150a0c3bc6e5a4d6e",
+        "francisco-gonzalez": "12e963b88ad7eaf625a2aac27a630f95444f2687d83382c3639ee319ebe7f8e8",
+        "mahdi-belcaid": "88c1ede19b4aa6956555cd2a7919eb769790723905d45529eb65d315e683bd75",
+    }
+    for name, digest in approved.items():
+        path = ROOT / "academic/ics601" / name / "index.qmd"
+        title = "Excerpt from my reflection" if name == "anthony-maisonet" else "My reflection"
+        section = path.read_text(encoding="utf-8").split(f"## {title}\n", 1)[1]
+        prose = section.split("\n## ", 1)[0].split("\n\n[", 1)[0]
+        normalized = " ".join(prose.split()).encode()
+        assert hashlib.sha256(normalized).hexdigest() == digest, name
+
+    for path in (ROOT / "academic/ics601").glob("*/index.qmd"):
+        meta = frontmatter(path)
+        if meta.get("kind") not in {"reflection", "scribe"}:
+            continue
+        ref = next(r for r in meta["references"] if r["id"] == "seminar")
+        assert ref["title"] == meta["title"]
+        person = ref["author"][0]
+        assert f"{person['given']} {person['family']}" == meta["speaker"]
+        assert ref["issued"]["date-parts"] == [list(map(int, meta["session"].split("-")))]
+        assert meta["session"] == meta["date"]
+        text = path.read_text(encoding="utf-8")
+        assert "[@seminar]" in text and "(edited)" not in text and ":joy:" not in text
 
 
 def test_publications_and_tags():

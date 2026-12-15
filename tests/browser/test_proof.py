@@ -75,6 +75,9 @@ def test_static_lesson_and_unfiltered_records(page, origin):
     publications = page.locator(".publication")
     assert publications.count() > 0
     expect(page.locator(".publication:visible")).to_have_count(publications.count())
+    assert page.goto(root + "tutorials/evaluations/").ok
+    expect(page.locator("#answer-lab select")).to_be_hidden()
+    expect(page.locator("#answer-lab tbody tr:visible")).to_have_count(5)
     assert page.goto(root + "projects/hot/").ok
     expect(page.locator("#cruise-filter")).to_be_hidden()
     expect(page.locator(".sailing:visible")).to_have_count(50)
@@ -130,7 +133,9 @@ def test_sampling(page, origin):
     form.get_by_label("Top-k").fill("1")
     run.click()
     expect(form).to_contain_text("100.00%")
+    expect(form.locator("progress")).to_be_hidden()
     form.get_by_role("button", name="Reset").click()
+    expect(form).to_contain_text("Python ready")
     expect(form.get_by_label("Temperature")).to_have_value("1")
     expect(form.locator("meter")).to_have_count(0)
     form.get_by_label("Top-p").fill("0.8")
@@ -166,6 +171,7 @@ def test_notebook_edit_and_figure(page, origin):
     page.get_by_role("link", name="Run in browser", exact=True).click()
     assert "/fcpacheco/labs/notebooks/" in page.url and "sampling.ipynb" in page.url
     wait_for_kernel(page)
+    expect(page.locator("#lesson-status")).to_contain_text("Python ready")
     print(f"Notebook click to idle kernel {time.monotonic() - opening:.3f}s")
     notebook = page.locator(".jp-Notebook").first
     assert notebook.bounding_box()["width"] >= 330
@@ -294,3 +300,26 @@ def test_workshop_notebooks(page, origin, slug, expected):
     output.first.evaluate("el => el.scrollIntoView({block:'center'})")
     page.screenshot(path=SHOTS / f"notebook-{slug}.png")
     print(f"Executed all {len(expected)} {slug} cells in Pyodide.")
+
+
+def test_evidence_lab(page, origin):
+    page.goto(f"{origin}/fcpacheco/tutorials/evaluations/#check-an-answer")
+    lab = page.locator("#answer-lab")
+    picker = lab.get_by_label("Choose a simulated reply")
+    expect(picker).to_be_visible()
+    expect(lab.locator('[data-result="answer"]')).to_have_text("A catalog is never like a map.")
+    checks = lab.locator("dd")
+    for case, outcomes, reading in (
+        ("Correct answer", ["Pass", "Pass", "Pass"], "agree"),
+        ("Correct paraphrase", ["Fail", "Fail", "Pass"], "analogy"),
+        ("Wrong claim with a matching keyword", ["Pass", "Fail", "Pass"], "floor plan"),
+        ("Missing evidence", ["Pass", "Pass", "Fail"], "trace"),
+        ("Reversed meaning", ["Pass", "Fail", "Pass"], "reverses"),
+    ):
+        picker.select_option(label=case)
+        expect(checks).to_have_text(outcomes)
+        expect(lab.locator('[data-result="reading"]')).to_contain_text(reading)
+    picker.focus()
+    page.keyboard.press("Home")
+    expect(checks).to_have_text(["Pass"] * 3)
+    lab.screenshot(path=SHOTS / "evaluation.png")

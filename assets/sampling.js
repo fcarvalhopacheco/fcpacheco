@@ -5,24 +5,32 @@
   const results = form.querySelector("ol");
   const key = form.querySelector(".chart-key");
   const button = form.querySelector("button");
+  const progress = form.querySelector("progress");
   const controls = form.elements;
   const workerUrl = new URL("sampling-worker.js", document.currentScript.src);
   let worker, pending, timer, sent;
 
   function reset() {
     clearTimeout(timer);
-    worker?.terminate();
-    worker = undefined;
+    // Reuse the warm interpreter. Cancel unfinished work on an explicit reset.
+    if (pending) {
+      worker?.terminate();
+      worker = undefined;
+    }
+    progress.hidden = true;
     button.disabled = false;
     pending = false;
+    sent = undefined;
     key.hidden = true;
     results.replaceChildren();
-    message.textContent = startMessage;
+    message.textContent = worker ? "Python ready. Run again or move the slider." : startMessage;
   }
 
-  function failure() {
+  function failure(stage) {
     reset();
-    message.textContent = "Python could not start. Check your connection and retry. The chart and notebook download above are still available.";
+    message.textContent = stage === "execution"
+      ? "Calculation failed. Reset the inputs and try again, or use the downloaded notebook."
+      : "Python could not start. Check your connection and retry. The chart and notebook download above are still available.";
   }
 
   function draw(data) {
@@ -40,7 +48,7 @@
     });
     results.replaceChildren(...rows);
     key.hidden = false;
-    message.textContent = data.filter(([v]) => v > 0).length +
+    message.textContent = "Completed. " + data.filter(([v]) => v > 0).length +
       " of 5 tokens can be drawn. T = " + sent[0] + ", k = " + sent[1] + ", p = " + sent[2] + ".";
   }
 
@@ -49,6 +57,9 @@
     if (pending || !form.checkValidity()) return;
     pending = true;
     button.disabled = true;
+    progress.hidden = false;
+    results.replaceChildren();
+    key.hidden = true;
     message.textContent = worker ? "Calculating…" : "Loading Python for this session…";
     if (!worker) {
       try {
@@ -56,10 +67,17 @@
       } catch {
         return failure();
       }
-      worker.onerror = failure;
+      const active = worker;
+      worker.onerror = () => { if (active === worker) failure(); };
       worker.onmessage = ({data}) => {
+        if (active !== worker) return;
+        if (data.status) {
+          message.textContent = data.status;
+          return;
+        }
         clearTimeout(timer);
-        if (data.error) return failure();
+        progress.hidden = true;
+        if (data.error) return failure(data.error);
         pending = false;
         button.disabled = false;
         if (!form.checkValidity()) {
@@ -71,7 +89,7 @@
         draw(data);
       };
     }
-    timer = setTimeout(failure, 120000);
+    timer = setTimeout(failure, 120000, sent ? "execution" : "startup");
     sent = values();
     worker.postMessage(sent);
   }
@@ -80,6 +98,13 @@
   form.addEventListener("submit", event => {
     event.preventDefault();
     submit();
+  });
+  form.addEventListener("input", event => {
+    if (event.target !== controls.adjust && !pending && results.childElementCount) {
+      key.hidden = true;
+      results.replaceChildren();
+      message.textContent = "Inputs changed. Press Run Python to recalculate.";
+    }
   });
   controls.temperature.addEventListener("input", event => {
     if (event.target.validity.valid) controls.adjust.value = event.target.value;

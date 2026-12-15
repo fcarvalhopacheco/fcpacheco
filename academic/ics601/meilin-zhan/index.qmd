@@ -9,7 +9,7 @@ semester: 2026-fall
 session: '2026-10-07'
 date: '2026-10-07'
 published-title: Session date
-date-modified: '2026-12-12'
+date-modified: '2026-12-14'
 rights: All rights reserved
 status: reviewed
 topics:
@@ -47,4 +47,10 @@ I understood loop engineering as a way to use feedback to improve what an agent 
 
 ## My reflection
 
-Nice ideia regarding loop engineering and how AI agents can improve through feedback instead of just completing a task and moving on. This connects a lot with my own experience using AI to build tools and automate workflows for our oceanographic research program. I've noticed that even when AI generates code that runs without errors, it doesn't necessarily mean the results are correct. Sometimes I only catch mistakes after questioning the output or comparing it with real data. One thing I found interesting was the idea of turning repeated mistakes into reusable skills and instructions, so we don't have to keep correcting the same problems.
+Nice ideia regarding loop engineering and how AI agents can improve through feedback instead of just completing a task and moving on. This connects a lot with my own experience using AI to build tools and automate workflows for our oceanographic research program.
+
+I've noticed that even when AI generates code that runs without errors, it doesn't necessarily mean the results are correct. Sometimes I only catch mistakes after questioning the output or comparing it with real data.
+
+One thing I found interesting was the idea of turning repeated mistakes into reusable skills and instructions, so we don't have to keep correcting the same problems.
+
+[How Lim’s team handles repeated mistakes](../david-lim/index.qmd#my-reflection) · [What should an evaluation measure?](../charles-dickens/index.qmd)

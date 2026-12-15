@@ -9,7 +9,7 @@ semester: 2026-fall
 session: '2026-10-21'
 date: '2026-10-21'
 published-title: Session date
-date-modified: '2026-12-12'
+date-modified: '2026-12-14'
 rights: All rights reserved
 status: reviewed
 topics:
@@ -47,4 +47,10 @@ Gonzalez asked whether we really need AI for everything. I connected that questi
 
 ## My reflection
 
-Francisco brought up a good question during the seminar: do we really need AI for everything? With so many new tools coming out, it feels like everyone is rushing to use them without thinking much about whether they're actually the best solution. Another point is regarding data ownership, that made me think about how easily we give companies access to our information without fully knowing what happens to it. And with AI now writing so much code, I wonder what happens a few years from now when something breaks and nobody really understands how the system was built. Technology is moving super fast, which is exciting, but I think we're sometimes forgetting that someone still needs to understand, maintain, and take responsibility for what we're creating.
+Francisco brought up a good question during the seminar: do we really need AI for everything? With so many new tools coming out, it feels like everyone is rushing to use them without thinking much about whether they're actually the best solution.
+
+Another point is regarding data ownership, that made me think about how easily we give companies access to our information without fully knowing what happens to it.
+
+And with AI now writing so much code, I wonder what happens a few years from now when something breaks and nobody really understands how the system was built. Technology is moving super fast, which is exciting, but I think we're sometimes forgetting that someone still needs to understand, maintain, and take responsibility for what we're creating.
+
+[Decide which records an assistant can read](../../../tutorials/access/index.qmd) · [Follow a request through a model router](../../../tutorials/routing/index.qmd)

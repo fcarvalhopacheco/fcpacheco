@@ -4,7 +4,7 @@ description: "Change a probability distribution, make real model requests and co
 author: Fernando C. Pacheco
 subtitle: "September 2 · How a language model samples its next token"
 title-block-categories: false
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 content-id: sampling
 lesson: sampling
 kind: tutorial
@@ -149,7 +149,11 @@ At the initial settings A is most likely, yet about one draw in three will choos
 <!-- web-only -->
 ## Try a new shortlist
 
-Start with the default values. Next try k = 1, then reset and try p = 0.8. Compare how many candidates survive. The form runs the same Python function as the notebook inside a browser worker.
+::: {#sampling-lab}
+Finish “The ship approached the …” with **A** pier (4), **B** buoy (3), **C** island (2), **D** station (1) or **E** reef (0). Each word stands for one candidate. The scores are invented. No language model is connected.
+:::
+
+Run Python, then change only temperature from **1 to 2**. A falls from **63.64% to 42.87%** as the score differences shrink. Try k = 1 to keep only A. Reset and try p = 0.8 to keep just enough probability to reach 80%.
 
 {{< include ../../assets/_exercise.html >}}
 <!-- /web-only -->

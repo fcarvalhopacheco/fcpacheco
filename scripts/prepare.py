@@ -47,6 +47,8 @@ PUBLIC = (
     "assets/notebook.css",
     "assets/_exercise.html",
     "assets/sampling.js",
+    "assets/evaluation.js",
+    "assets/notebook.js",
     "assets/sampling-worker.js",
     "assets/publications.js",
     "assets/cruises.js",

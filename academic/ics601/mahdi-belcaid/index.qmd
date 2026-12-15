@@ -9,7 +9,7 @@ semester: 2026-fall
 session: '2026-12-02'
 date: '2026-12-02'
 published-title: Session date
-date-modified: '2026-12-12'
+date-modified: '2026-12-14'
 rights: All rights reserved
 status: reviewed
 topics:
@@ -47,6 +47,16 @@ Belcaid’s discussion of ontologies and silent decisions made me think about wh
 
 ## My reflection
 
-Mahdi’s Talk Reflection: Lots of ideas for things I’ve been trying to build at work (not implemented), especially how to move from just using AI tools to actually building an AI infrastructure that can work with our research data and servers. The discussion about knowledge engineering, ontologies, and avoiding silent decisions connects somehow with the work we’ve been doing through the METS-RCN group, where we’re trying to standardize vocabularies and metadata across oceanographic time-series programs. If we already struggle to make different datasets and programs use the same terminology, how can we expect AI agents to understand our data correctly without giving them that background knowledge? I’d like to experiment with PydanticAI to build local agents that can safely interact with our DB and datasets, help with data processing, check for errors, generate and talk to the reports, yearly-reports … and more. But that also brings up all the things discussed in the talk: access permissions, guardrails, logging, error handling, and controlling costs.  I’m also curious about running local LLMs on our servers instead of depending entirely on Claude, GPT, or Gemini. Maybe the model-routing ideas from one of our previous classes could help us choose different models depending on the task. I’m also trying to understand agent orchestration, but the number of available tools is already overwhelming! Has anyone here started working with agent orchestration or tried tools like Herdr? I’d be interested in hearing what people are using, where they started, or whether there are any good hands-on courses. I have plenty of ideas for what these agents could do, but figuring out how to connect everything reliably, securely, and without making the system unnecessarily complicated is probably the biggest challenge. Thanks for the talk! (edited)
+Lots of ideas for things I’ve been trying to build at work (not implemented), especially how to move from just using AI tools to actually building an AI infrastructure that can work with our research data and servers.
 
-[Try a local routing decision](../../../tutorials/routing/index.qmd) · [Explore the SPOTS collaboration](../../../projects/spots/index.qmd)
+The discussion about knowledge engineering, ontologies, and avoiding silent decisions connects somehow with the work we’ve been doing through the METS-RCN group, where we’re trying to standardize vocabularies and metadata across oceanographic time-series programs. If we already struggle to make different datasets and programs use the same terminology, how can we expect AI agents to understand our data correctly without giving them that background knowledge?
+
+I’d like to experiment with PydanticAI to build local agents that can safely interact with our DB and datasets, help with data processing, check for errors, generate and talk to the reports, yearly-reports … and more. But that also brings up all the things discussed in the talk: access permissions, guardrails, logging, error handling, and controlling costs.
+
+I’m also curious about running local LLMs on our servers instead of depending entirely on Claude, GPT, or Gemini. Maybe the model-routing ideas from one of our previous classes could help us choose different models depending on the task.
+
+I’m also trying to understand agent orchestration, but the number of available tools is already overwhelming! Has anyone here started working with agent orchestration or tried tools like Herdr? I’d be interested in hearing what people are using, where they started, or whether there are any good hands-on courses.
+
+I have plenty of ideas for what these agents could do, but figuring out how to connect everything reliably, securely, and without making the system unnecessarily complicated is probably the biggest challenge.
+
+[How METS-RCN connects vocabulary and metadata](../../../projects/mets/index.qmd) · [Try a local routing decision](../../../tutorials/routing/index.qmd) · [Explore the SPOTS collaboration](../../../projects/spots/index.qmd)

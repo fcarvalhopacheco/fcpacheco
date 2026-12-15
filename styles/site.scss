@@ -531,3 +531,28 @@ main.content > p, main.content > section > p, .research-intro { max-width: 74ch;
   .sampler li .observed { grid-column: 1 / -1; }
   .sampler .thermostat { font-size: .76rem; }
 }
+
+.semester-path, #answer-lab {
+  border-inline-start: .2rem solid $primary;
+  padding-inline-start: clamp(.75rem, 3vw, 1.5rem);
+  margin-block: 1.4rem;
+}
+#answer-lab {
+  select { margin-block: .35rem 1rem; max-width: 100%; }
+  .answer-example { padding-block: .5rem; font-size: 1.07rem; }
+  .answer-checks {
+    display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem;
+    padding-block: .6rem; border-block: 1px solid $quiet;
+    dt { font-weight: 400; }
+    dd { font-weight: 700; margin: 0; color: $link-color; }
+  }
+  summary { cursor: pointer; color: $link-color; }
+  th, td { overflow-wrap: anywhere; }
+}
+.sampler progress { grid-column: 1 / -1; width: 100%; accent-color: $primary; }
+@media (prefers-reduced-motion: reduce) {
+  .sampler progress { display: none; }
+}
+#listing-seminar-list .listing-date { color: $link-color; font-variant-numeric: tabular-nums; }
+.semester-path li { margin-block: 1rem; }
+.semester-path li::marker { color: $link-color; font-weight: 650; }

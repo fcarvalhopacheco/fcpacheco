@@ -6,9 +6,11 @@ let compute;
 self.onmessage = async ({data}) => {
   try {
     if (!compute) {
+      self.postMessage({status: "Loading the exercise and Python runtime from the network or browser cache…"});
       const response = await fetch("../downloads/distribution.py");
       if (!response.ok) throw Error("Missing sampling source");
       const python = await loadPyodide();
+      self.postMessage({status: "Preparing the Python functions…"});
       python.runPython(await response.text());
       compute = python.runPython(`
 def experiment(t, k, p):
@@ -19,6 +21,7 @@ def experiment(t, k, p):
 experiment
 `);
     }
+    self.postMessage({status: "Python ready. Drawing 2,000 samples…"});
     const result = compute(...data);
     try {
       self.postMessage(result.toJs());
@@ -26,6 +29,6 @@ experiment
       result.destroy();
     }
   } catch {
-    self.postMessage({error: true});
+    self.postMessage({error: compute ? "execution" : "startup"});
   }
 };

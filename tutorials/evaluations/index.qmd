@@ -4,7 +4,7 @@ description: "Trace a failed lookup, repair the search index and test the same q
 author: Fernando C. Pacheco
 subtitle: "November 4 · Trace a missing answer and test the fix"
 title-block-categories: false
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 content-id: evaluations
 lesson: evaluations
 kind: tutorial
@@ -41,7 +41,7 @@ An assistant can tell you *when* a seminar took place but can’t explain the sp
 [Quarto source](../../downloads/evaluations.qmd){download="evaluations.qmd" data-noresolveinput="true"}
 :::
 
-**Read a trace and check the effect of repairing one missing input.** The browser uses a fictional library. The ZIP adds real OpenTelemetry spans, a local model option and an optional Logfire export.
+[Try five replies](#check-an-answer) · **Read a trace and check the effect of repairing one missing input.** The browser uses a fictional library. The ZIP adds real OpenTelemetry spans, a local model option and an optional Logfire export.
 
 No account or installation is needed for the notebook. Let it load Python, then run cells from the top with **Shift+Enter**. Use a current browser with an internet connection and keep private data and keys out of the notebook. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
 <!-- /web-only -->
@@ -59,6 +59,51 @@ assert Path(sys.executable).samefile(os.environ["QUARTO_PYTHON"])
 assert Path(sys.prefix).resolve() == Path(os.environ["CONDA_PREFIX"]).resolve()
 assert sys.version_info[:2] == (3, 12)
 ```
+
+<!-- web-only -->
+## Can a wrong answer pass? {#check-an-answer}
+
+[During David Lim’s seminar](../../academic/ics601/david-lim/index.qmd), I asked how to recognize mistakes when you’re still learning the subject. Here you can read the entire source before judging the answer.
+
+```{=html}
+<div id="answer-lab">
+  <p><strong>Expected answer from <span data-source>library-note</span></strong><br><span data-expected>A catalog is like a map.</span></p>
+  <div data-interactive hidden>
+    <label for="answer-choice">Choose a simulated reply</label>
+    <select id="answer-choice" class="form-select"></select>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <p class="answer-example"><strong data-result="answer"></strong><br>Source supplied — <span data-result="citation"></span></p>
+      <dl class="answer-checks">
+        <dt>Contains the word “map”</dt><dd data-result="keyword"></dd>
+        <dt>Matches the text exactly</dt><dd data-result="exact"></dd>
+        <dt>Cites the expected source ID</dt><dd data-result="source"></dd>
+      </dl>
+      <p><strong>Human reading</strong> · <span data-result="reading"></span></p>
+    </div>
+  </div>
+  <details open>
+    <summary>Compare all five replies</summary>
+    <div class="table-responsive">
+    <table class="table">
+      <caption>Teaching cases with a human interpretation for each reply</caption>
+      <thead><tr><th scope="col">Case</th><th scope="col">Reply</th><th scope="col">Source ID</th><th scope="col">Interpretation</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Correct answer</th><td>A catalog is like a map.</td><td>library-note</td><td>The wording and citation agree with the note.</td></tr>
+        <tr><th scope="row">Correct paraphrase</th><td>A catalog resembles a guide to finding your way.</td><td>library-note</td><td>The analogy survives even though the wording changed. Both text checks miss it.</td></tr>
+        <tr><th scope="row">Wrong claim with a matching keyword</th><td>A catalog contains a map of every shelf.</td><td>library-note</td><td>The note makes a comparison. It never promises a literal floor plan.</td></tr>
+        <tr><th scope="row">Missing evidence</th><td>A catalog is like a map.</td><td>None</td><td>The words match, but the reply gives you no way to trace the claim.</td></tr>
+        <tr><th scope="row">Reversed meaning</th><td>A catalog is never like a map.</td><td>library-note</td><td>“Never” reverses the meaning. The keyword and source ID still pass.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </details>
+</div>
+<script src="../../assets/evaluation.js" defer></script>
+```
+
+The three checks run in your browser. The source check verifies only the citation ID. To decide whether the evidence supports the claim, compare the sentences yourself. Each human reading was written in advance. No model is running here.
+
+<!-- /web-only -->
 
 ## Give the work a trail
 

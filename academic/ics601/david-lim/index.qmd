@@ -9,7 +9,7 @@ semester: 2026-fall
 session: '2026-09-09'
 date: '2026-09-09'
 published-title: Session date
-date-modified: '2026-12-12'
+date-modified: '2026-12-14'
 rights: All rights reserved
 status: reviewed
 topics:
@@ -186,4 +186,10 @@ Scott Nicolas reviewed my scribe for ICS 601. He highlighted the organization, t
 
 I revised *Working in the Agentic Era* after peer review. The reflection is my own. The diagram above is my interpretation of the review process.
 
-[Return to the semester timeline](../index.qmd#seminars) · [Try an evaluation](../../../tutorials/evaluations/index.qmd)
+## Can a wrong answer pass a test? {#check-an-answer}
+
+In [my reflection on Meilin Zhan’s talk](../meilin-zhan/index.qmd), I wrote about catching mistakes by comparing code output with real observations. [Charles Dickens’s seminar](../charles-dickens/index.qmd) raised the question of what a test actually measures.
+
+Try my [answer-checking experiment](../../../tutorials/evaluations/index.qmd#check-an-answer) from the November 4 workshop extension. Two answers contain the same keyword. One says the opposite of the other. What would you check if you didn’t already know the answer?
+
+[Return to the semester timeline](../index.qmd#seminars)

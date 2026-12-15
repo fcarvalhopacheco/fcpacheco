@@ -81,7 +81,7 @@ University of Hawaiʻi at Mānoa · Fall 2026
 ::: {.feature-copy}
 How do you check an AI agent’s work when you’re still learning the subject? I asked David Lim that question during his seminar, *Working in the Agentic Era*.
 
-[Read my scribe notes and reflection](academic/ics601/david-lim/index.qmd)
+[Read my scribe notes and reflection](academic/ics601/david-lim/index.qmd) · [Test a wrong answer](tutorials/evaluations/index.qmd#check-an-answer)
 :::
 
 ::::::

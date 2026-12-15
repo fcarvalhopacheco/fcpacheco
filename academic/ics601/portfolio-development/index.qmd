@@ -9,7 +9,7 @@ semester: 2026-fall
 session: '2026-12-09'
 date: '2026-12-09'
 published-title: Session date
-date-modified: '2026-12-12'
+date-modified: '2026-12-14'
 rights: All rights reserved
 status: reviewed
 topics:
@@ -54,4 +54,4 @@ Open the public site in a private window where you’re signed out. From the [co
 
 Can you tell when the talk took place, who spoke and which ideas belong to the writer? Follow one citation, inspect a figure caption and try one download. If a link needs someone else’s login or opens a private document, find a shareable way to demonstrate the point instead.
 
-For a second example, open [the sampling experiment](../../../tutorials/sampling/index.qmd#try-a-new-shortlist). Before changing the controls, predict what will happen to the most likely token when you double the temperature.
+For a second example, open [the sampling experiment](../../../tutorials/sampling/index.qmd#sampling-lab). Before changing the controls, predict what will happen to the most likely token when you double the temperature.
