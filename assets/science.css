@@ -120,7 +120,13 @@
 .wh-film img, .wh-film video {
   display: block; width: 100%; height: auto; margin: auto; background-color: #0b283b;
 }
-.wh-film video { max-height: 78vh; }
+.wh-film video {
+  /* A wide illustration gives way to the upright film when the visitor plays it. */
+  aspect-ratio: auto 20 / 9;
+  object-fit: contain;
+  max-height: 78vh;
+  max-height: 78svh;
+}
 .wh-film .film-still { position: relative; display: block; background-color: #21566b; }
 .wh-film .film-still span {
   position: absolute; left: 4%; bottom: 8%; color: white; background-color: #092d45;

@@ -70,7 +70,7 @@ def test_whots_without_script(page, origin):
     expect(page.locator("#fig-whots")).to_be_visible()
     expect(page.locator('a[download="whots-depths.csv"]')).to_be_visible()
     expect(
-        page.locator('#whots-film a[href="https://www.soest.hawaii.edu/whots/"]').first
+        page.locator('#whots-film figcaption a[href="https://www.soest.hawaii.edu/whots/"]')
     ).to_be_visible()
 
 

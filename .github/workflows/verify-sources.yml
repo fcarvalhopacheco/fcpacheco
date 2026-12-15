@@ -1,7 +1,7 @@
 name: Verify scientific sources
 on:
   workflow_dispatch:
-  # Single read-only check on the authorized transition from the previous release.
+  # One read-only recheck of the parser corrections after the initial verification.
   push:
     branches: [main]
     paths: ['.github/workflows/verify-sources.yml']
@@ -18,7 +18,7 @@ jobs:
     if: >-
       github.repository == 'fcarvalhopacheco/fcpacheco' &&
       github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' || github.event.before == '2cdd47b6f6983e366d5dfc87c1520c43b69787a3')
+      (github.event_name == 'workflow_dispatch' || github.event.before == 'a5a448c2e361a9880f27f2418a363130881b4427')
     runs-on: ubuntu-24.04
     timeout-minutes: 24
     steps:

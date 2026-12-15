@@ -984,3 +984,44 @@ def test_all_collectors_require_attributed_evidence_in_a_read_only_run(state):
     assert report["summary"]["new_cruise_links"] == 1
     assert not report["applied"] and not (state.cache / "ledger.json").exists()
     assert all((state.root / f).read_bytes() == state.original[f] for f in sync.FILES)
+
+
+def test_annual_series_bounds_draft_status_and_normalizes_only_the_official_pdf():
+    page = """<table><tr><td>
+        <a href="rep_y30.pdf">Data Report 30</a>: 2018<br>
+        <a href="http://hahana.soest.hawaii.edu/hot/reports/rep_y35.pdf#page=1">Data&nbsp;Report 35</a>: 2023<br>
+        <a href="rep_y36.pdf">Data Report 36</a>: 2024<br><strong>(DRAFT)</strong>
+    </td><td>Preliminary <a href="rep_y37.pdf">Data Report 37</a></td>
+    <td><a href="http://example.org/rep_y38.pdf">Data Report 38</a></td>
+    <td><a href="rep_y39.pdf">Data Report 40</a></td></tr></table>"""
+    assert reports.links(reports.ANNUAL, page) == {
+        net.HOT + "reports/rep_y30.pdf": ("HOT", 30, "annual"),
+        net.HOT + "reports/rep_y35.pdf": ("HOT", 35, "annual"),
+    }
+
+
+def test_numbered_report_heading_terminates_credit_but_unknown_names_do_not():
+    for line in ("1. SUMMARY", "1 Introduction", "1.2 Methods", "I. Data processing"):
+        text = (
+            f"April 27, 2099\nHOT-9996 Salinity Measurements\n{OWNER}\n{line}\nAnother Person"
+        )
+        assert reports.cover(text, "HOT", 9996, "salt", TODAY)["authors"] == [OWNER]
+        with pytest.raises(ValueError, match="unexpected line after author names"):
+            reports.cover(text.replace(line, "Second Person"), "HOT", 9996, "salt", TODAY)
+
+
+def test_deposit_conflicts_report_only_the_field_and_preserve_local_metadata(state):
+    url = works.filters(ID)["crossref"]
+    state.client.responses[url] = {"message": {"items": [crossref()["message"]]}}
+    address = endpoint({"doi": DOI})
+    state.client.responses[address] = crossref()
+    state.run(["works"])
+    state.save(True)
+    changed = again(state)
+    changed.client.responses[address]["message"]["volume"] = "19"
+    response_evidence(changed)
+    changed.run(["works"])
+    info = changed.evidence()["crossref"]
+    assert info["different_volume"] == info["conflicts"] == 1
+    assert info["status"] == "unverified"
+    assert not changed.changes() and changed.works[-1]["volume"] == "17"

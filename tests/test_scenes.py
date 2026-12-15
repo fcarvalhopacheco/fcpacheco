@@ -64,6 +64,11 @@ def test_media_metadata_and_fail_closed_player():
     assert doc.find(id=doc.video["aria-describedby"])
     assert len(doc.video.find_all("source")) == 2
     assert doc.video.a["href"] == media.HOME
+    live = BeautifulSoup(media.player(), "html.parser")
+    assert live.video.source["src"] == media.HOME + "media/whotsvideo.mp4"
+    assert live.video.source["type"] == "video/mp4"
+    assert live.figcaption.a["href"] == media.HOME
+    assert not live.video.has_attr("autoplay") and live.video["preload"] == "none"
     for body in (
         FILM,
         FILM + FILM + CREDIT,

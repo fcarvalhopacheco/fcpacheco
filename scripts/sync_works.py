@@ -307,6 +307,8 @@ def collect(state):
                     continue
                 counts["matched"] += 1
                 counts[outcome or "conflicts"] += 1
+                for field in state.registry_conflicts.get(doi, ()):
+                    counts["different_" + field] += 1
         except (
             Unavailable,
             AttributeError,

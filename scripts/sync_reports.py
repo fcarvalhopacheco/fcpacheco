@@ -53,6 +53,20 @@ def report_key(program, number, kind):
     )
 
 
+def entry_text(anchor):
+    """Scope status labels to one entry, even in a shared table cell."""
+    container = anchor.find_parent(["td", "li", "p"]) or anchor.parent
+    if len(container.select("a[href],option[value]")) == 1:
+        return container.get_text(" ", strip=True)
+    parts = []
+    for node in anchor.next_elements:
+        if getattr(node, "name", None) in ("a", "option") or container not in node.parents:
+            break
+        if isinstance(node, str):
+            parts.append(node.strip())
+    return " ".join(parts)
+
+
 def links(index, html):
     """Allow only matching report URLs from the named official collection."""
     program = "HOT" if index.startswith(HOT) else "WHOTS"
@@ -60,13 +74,20 @@ def links(index, html):
     annual = index in (ANNUAL, MOORINGS)
     results = {}
     for a in soup.select("a[href],option[value]"):
-        label = " ".join(a.stripped_strings)
+        label = " ".join(a.get_text(" ", strip=True).split())
         href = a.get("href", a.get("value", ""))
-        if re.search(
-            "draft|prelim|cancel|plan", label + " " + str(a.next_sibling or "")[:30], re.I
-        ):
+        if re.search(r"draft|prelim|cancel|plan", entry_text(a), re.I):
             continue
         url = urljoin(index, href.strip().replace(" ", "%20"))
+        if index == ANNUAL:
+            # A legacy link may name HTTP or include a PDF page fragment. Only
+            # the exact published HOT series is upgraded. Never fetch over HTTP.
+            match = re.fullmatch(
+                r"https?://hahana\.soest\.hawaii\.edu/hot/reports/(rep_y\d{1,3}\.pdf)(?:#page=[1-9]\d*)?",
+                url,
+            )
+            if match:
+                url = HOT + "reports/" + match[1]
         path = urlsplit(url).path
         if not permitted(url) or not (path.lower().endswith(".pdf") or url.endswith("/pdf/")):
             continue
@@ -95,13 +116,6 @@ def links(index, html):
             continue
         n = numbers.pop()
         if n < (14 if program == "WHOTS" else 30 if annual else 309):
-            continue
-        if (
-            annual
-            and program == "HOT"
-            and re.search(r"\bdraft\b", a.parent.get_text(" ", strip=True), re.I)
-            and a.parent.name in ("td", "li", "p")
-        ):
             continue
         results[url] = (program, n, kind)
     return results
@@ -144,9 +158,19 @@ def issue(line):
     return None
 
 
+def section_heading(line):
+    # Numbered headings sometimes appear directly after the author line.
+    # Keep unknown continuation lines ambiguous rather than shortening the byline.
+    return STOP.match(line) or re.match(
+        r"^(?:\d+(?:\.\d+)*|I{1,3})[.)]?\s+(?:summary|introduction|abstract|overview|methods|data processing|acknowledg\w*|references)\b",
+        line,
+        re.I,
+    )
+
+
 def byline(rows, implicit):
     """Read only the byline directly following the title, never an arbitrary hit."""
-    if not rows or STOP.match(rows[0]):
+    if not rows or section_heading(rows[0]):
         raise ValueError("no author byline")
     if not implicit and not AUTHOR.match(rows[0]):
         raise ValueError("unlabelled author role")
@@ -157,7 +181,7 @@ def byline(rows, implicit):
         if not line:
             continue
         if (
-            STOP.match(line)
+            section_heading(line)
             or issue(line)
             or (
                 body
@@ -254,7 +278,7 @@ def cover(text, program, number, kind, today):
                 raise ValueError("initials need program affiliation")
             dates = set()
             for row in rows[:14]:
-                if STOP.match(row):
+                if section_heading(row):
                     break
                 if value := issue(row):
                     dates.add(value)
@@ -380,6 +404,13 @@ def collect(state):
                     state.flag("CONFLICT", report_key(*info), "multiple sources for one report")
                     for link in urls:
                         del found[link]
+            if index == ANNUAL:
+                # Report how far detection progressed without logging source HTML.
+                doc = BeautifulSoup(html, "html.parser")
+                metrics["series_labels"] = sum(
+                    bool(re.search(r"data\s+report\s*#?\s*\d+", a.get_text(" "), re.I))
+                    for a in doc.select("a[href]")
+                )
             if not found or len(found) > 600:
                 raise ValueError("missing or unexpected report index")
             # A removal is a review event, never a reason to remove a citation.

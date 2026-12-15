@@ -160,6 +160,7 @@ class State:
         self.findings = []
         self.metrics = defaultdict(Counter)
         self.failed_scopes = set()
+        self.registry_conflicts = {}
         self.require_live = False
         self.ledger = load_json(cache / "ledger.json")
         self.scope = "all"
@@ -330,6 +331,8 @@ class State:
                 and str(record[k]).casefold() != str(old[k]).casefold()
             ]
             if conflict:
+                if doi and self.scope == "works":
+                    self.registry_conflicts[doi] = conflict
                 self.flag("CONFLICT", old["id"], "review " + ", ".join(conflict), url)
                 return
             for field in SAFE_FIELDS:
@@ -815,6 +818,26 @@ def main():
                     "no published ship rows",
                     "missing or unexpected report index",
                     "author identity requires corroboration",
+                    "ambiguous registry byline",
+                    "author identifier conflict",
+                    "group byline requires review",
+                    "unsupported publication type",
+                    "unreleased deposit",
+                    "ORCID and registry titles disagree",
+                    "search and deposit titles disagree",
+                    "check date precision or availability",
+                    "collection rejected by validation",
+                    "unsupported document",
+                    "unconfirmed chief report",
+                    "expected PDF",
+                    "document revised at existing URL",
+                    "mixed cruise identifiers",
+                    "empty or oversized response",
+                    "unexpected response",
+                    "deferred after source limit",
+                    "unsupported DOI form",
+                    "unsupported issue date",
+                    "unrecognized vessel",
                     "registry identifier mismatch",
                     "no author byline",
                     "ambiguous personal names",

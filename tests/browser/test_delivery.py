@@ -10,6 +10,7 @@ from playwright.sync_api import expect
 
 from catalog import public_records, read_records, visible
 from expeditions import roster
+from whots_media import HOME, REVIEWED
 
 
 def test_homepage_first_and_return_visit(page, origin):
@@ -199,6 +200,32 @@ def test_project_routes_and_controls(page, origin):
     expect(results).to_have_count(0)
     form.get_by_role("button", name="Clear search").click()
     expect(results).to_have_count(len(public_records()[1]))
+
+
+def test_cruise_escape_works_from_children_and_respects_other_controls(page, origin):
+    root = origin + "/fcpacheco/projects/hot/"
+    assert page.goto(root + "#cruise-HOT-366").ok
+    details = page.locator(".log-detail:visible")
+    expect(details).to_have_count(1)
+    outside = page.locator("#quarto-search button").first
+    outside.focus()
+    page.keyboard.press("Escape")
+    expect(details).to_have_count(1)
+    # A descendant or page shortcut may consume the bubbling event.
+    report = details.locator('a[href$="cs366.pdf"]')
+    report.evaluate("a=>a.addEventListener('keydown', e=>e.stopPropagation())")
+    report.press("Escape")
+    expect(details).to_have_count(0)
+    expect(page).to_have_url(root + "#cruises")
+    tile = page.locator('.sailing[href$="#cruise-HOT-366"]')
+    expect(tile).to_be_focused()
+    expect(tile).to_have_attribute("aria-expanded", "false")
+    tile.press("Enter")
+    expect(details).to_be_focused()
+    details.evaluate("el=>el.blur()")
+    page.keyboard.press("Escape")
+    expect(details).to_have_count(0)
+    expect(tile).to_be_focused()
 
 
 def test_notebook_responses(page, origin):
@@ -406,6 +433,16 @@ def test_public_bibliography_route(page, origin, width):
     page.go_back()
     expect(page).to_have_url(root)
     assert page.goto(root + "projects/whots/").ok
+    video = page.locator("#whots-film video")
+    video.scroll_into_view_if_needed()
+    expect(video).to_be_visible()
+    expect(video.locator("source")).to_have_attribute("src", REVIEWED[0])
+    assert video.evaluate("""v => v.controls && v.playsInline && v.paused && !v.autoplay
+        && v.preload === 'none' && v.readyState === 0 && v.poster.endsWith('/assets/whots-film.svg')
+        && v.clientWidth <= window.innerWidth && getComputedStyle(v).objectFit === 'contain'""")
+    fallback = page.locator("#whots-film figcaption a")
+    expect(fallback).to_be_visible()
+    expect(fallback).to_have_attribute("href", HOME)
     page.get_by_label("Explore the mooring").select_option("z125")
     expect(page.locator(".wh-readout")).to_contain_text("300 kHz")
     expect(page.locator(".depth-pin")).to_have_attribute("transform", "translate(0 250)")

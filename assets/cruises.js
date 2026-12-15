@@ -22,9 +22,9 @@
   }
   function close() {
     const last = active;
-    history.pushState(null, "", "#cruises");
     select("");
-    last?.focus();
+    history.pushState(null, "", "#cruises");
+    last?.focus({preventScroll: true});
     last?.scrollIntoView({block: "nearest"});
   }
   log.addEventListener("click", event => {
@@ -39,11 +39,19 @@
       select(a.hash, event.detail === 0);
     }
   });
+  // Handle Escape before page-level keyboard shortcuts. Never take it from an
+  // open search box, navigation control or other widget outside the tracker.
+  window.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !active || event.isComposing || event.defaultPrevented) return;
+    const inside = log.contains(event.target);
+    const lostFocus = event.target === document.body && location.hash === active.hash;
+    if (!inside && !lostFocus) return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  }, true);
   log.addEventListener("keydown", event => {
-    if (event.key === "Escape" && active) {
-      event.preventDefault();
-      close();
-    } else if (event.key === " " && event.target.matches(".sailing")) {
+    if (event.key === " " && event.target.matches(".sailing")) {
       event.preventDefault();
       event.target.click();
     }
