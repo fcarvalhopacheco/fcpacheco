@@ -20,7 +20,14 @@ INPUTS = (
     "aloha-waves.csv",
     "aloha-grid.csv",
 )
-EXPORTS = (*INPUTS, "spots.svg", "whots-depths.svg", "aloha-waves.svg", "aloha-grid.svg")
+EXPORTS = (
+    *INPUTS,
+    "spots.svg",
+    "whots-depths.svg",
+    "aloha-waves.svg",
+    "aloha-grid.svg",
+    "current-errors.svg",
+)
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 INK, SEA, RUST = "#143449", "#05716c", "#a74321"
 
@@ -421,17 +428,135 @@ def whots_chart(entries):
     return root
 
 
+def verification():
+    """Render the same evidence and calculations that ship in the download."""
+    import runpy
+
+    folder = ROOT / "examples/verification"
+    experiment = runpy.run_path(str(folder / "verify.py"))
+    currents = experiment["load_case"](folder / "currents.json")
+    region = experiment["screen_region"](DATA / "aloha-grid.csv")
+    if currents["case"] != "synthetic" or region["result"] != "withheld":
+        raise ValueError("Review the identification and scope of the two forecast cases")
+    sites = {
+        "098p1 d25": "Mōkapu Point",
+        "233p1 d10": "Pearl Harbor Entrance",
+        "238p1 d07": "Barbers Point",
+    }
+    waves = ["| Buoy | Distance | Secondary flag |", "|:--|--:|--:|"]
+    for site in region["nearby_deployments"]:
+        rows = [
+            r for r in region["samples"] if r["nearby_with_good_primary"] and r["label"] == site
+        ]
+        if len({(r["flags"][1], r["separation_km"]) for r in rows}) != 1 or [
+            r["center_offset_seconds"] for r in rows
+        ] != [-1000, 800]:
+            raise ValueError("Recheck the sampling intervals and flags in the wave example")
+        waves.append(
+            f"| {sites[site]} | {rows[0]['separation_km']:.1f} km | {rows[0]['flags'][1]} |"
+        )
+    waves += [
+        "",
+        ": Distance from each nominal buoy location to the nearest grid point. A good primary flag leaves other checks to make. {#tbl-buoys}",
+    ]
+    (INC / "_buoys.md").write_text("\n".join(waves) + "\n", encoding="utf-8")
+
+    pairs = [p for p in currents["windows"] if p["status"] == "paired"]
+    table = [
+        "| Lead | East | North |",
+        "|:--|--:|--:|",
+    ]
+    for pair in pairs:
+        comps = [
+            f"{f:+.2f} / {o:+.2f}"
+            for f, o in zip(pair["forecast_uv"], pair["observed_uv"], strict=True)
+        ]
+        table.append(f"| +{pair['lead_h']} h | {comps[0]} | {comps[1]} |")
+    table += [
+        "",
+        ": Fictional currents in m/s, forecast first and observation second. A minus sign means westward or southward. {#tbl-pairs}",
+        "",
+        f"**{currents['paired']} of {currents['scheduled']} windows** met the pairing rules. "
+        f"Vector RMSE was **{currents['metrics']['vector_rmse_m_s']:.4f} m/s**. "
+        f"Only {currents['metrics']['direction_count']} pairs supported a direction comparison.",
+    ]
+    (INC / "_pairs.md").write_text("\n".join(table) + "\n", encoding="utf-8")
+    return component_chart(pairs)
+
+
+def component_chart(pairs):
+    """Keep the same signed velocity scale in both panels, including zero."""
+    bottom = 138 + len(pairs) * 56
+    figure = chart(
+        750,
+        bottom + 69,
+        "Synthetic currents at 10–20 m",
+        "Forecast squares and observation circles show two components for each paired lead time.",
+    )
+    mark(figure, "rect", x=24, y=58, width=13, height=13, fill=RUST)
+    text(figure, 48, 71, "Forecast", font_weight=600, fill=RUST)
+    mark(figure, "circle", cx=180, cy=64, r=7, fill=SEA)
+    text(figure, 196, 71, "Observation", font_weight=600, fill=SEA)
+    text(figure, 721, 71, "Both axes in m/s", text_anchor="end")
+    text(figure, 22, 111, "Lead", font_weight=700)
+    for i, row in enumerate(pairs):
+        text(figure, 22, 170 + 56 * i, f"+{row['lead_h']} h", font_weight=600)
+    for j, title in enumerate(("Eastward", "Northward")):
+        left = 99 + 331 * j
+        text(figure, left + 140, 111, title, font_weight=700, text_anchor="middle")
+
+        def x(value, origin=left):
+            if not -0.25 <= value <= 0.45:
+                raise ValueError("Velocity outside the figure scale")
+            return round(origin + (value + 0.25) * 400, 3)
+
+        for tick in (-0.2, 0, 0.2, 0.4):
+            mark(
+                figure,
+                "line",
+                x1=x(tick),
+                x2=x(tick),
+                y1=128,
+                y2=bottom,
+                stroke=INK if tick == 0 else "#bccfcc",
+                stroke_width=1.5,
+            )
+            text(
+                figure,
+                x(tick),
+                bottom + 28,
+                f"{tick:g}".replace("-", "−"),
+                text_anchor="middle",
+            )
+        for i, row in enumerate(pairs):
+            y = 164 + i * 56
+            f = x(row["forecast_uv"][j])
+            o = x(row["observed_uv"][j])
+            mark(figure, "line", x1=f, x2=o, y1=y - 7, y2=y + 7, stroke=INK, stroke_width=2)
+            mark(figure, "rect", x=f - 6, y=y - 13, width=12, height=12, fill=RUST)
+            mark(figure, "circle", cx=o, cy=y + 7, r=6, fill=SEA)
+    text(
+        figure,
+        22,
+        bottom + 56,
+        "Fictional forecast and profiler data · paired windows only",
+        font_size=16,
+    )
+    return figure
+
+
 def build():
     cruises = cruise_log(rows("hot-cruises.csv"))
     waves = rows("aloha-waves.csv")
+    INC.mkdir(exist_ok=True, parents=True)
     figures = {
+        "current-errors.svg": verification(),
         "spots.svg": spots_chart(rows("spots.csv")),
         "whots-depths.svg": whots_chart(rows("whots-depths.csv")),
         "aloha-waves.svg": waves_chart(waves),
         "aloha-grid.svg": wave_maps(rows("aloha-grid.csv"), waves),
     }
     OUT.mkdir(exist_ok=True, parents=True)
-    INC.mkdir(exist_ok=True, parents=True)
     (INC / "_cruises.md").write_text(cruises, encoding="utf-8")
     for name in INPUTS:
         shutil.copyfile(DATA / name, OUT / name)

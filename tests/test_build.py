@@ -198,3 +198,29 @@ def test_staged_notebooks_have_no_executed_output():
             )
             cells = json.loads(artifact.read_bytes())["cells"]
             assert not any(c.get("outputs") or c.get("execution_count") for c in cells)
+
+
+def test_forecast_package_is_self_contained(tmp_path):
+    slug = bundles.FORECAST
+    with ZipFile(Path("_site/downloads") / (slug + ".zip")) as package:
+        names = {f"{slug}/{Path(p).name}" for p in bundles.FORECAST_FILES}
+        assert set(package.namelist()) == names
+        assert len(package.namelist()) == len(names)
+        assert package.testzip() is None
+        package.extractall(tmp_path)
+
+    def run(*commands):
+        return subprocess.run(
+            [sys.executable, "-B", "-E", "-S", *commands],
+            cwd=tmp_path / slug,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=25,
+        )
+
+    result = json.loads(run("verify.py", "--json").stdout)
+    assert result["waves"]["result"] == "withheld"
+    assert result["currents"]["case"] == "synthetic"
+    assert result["currents"]["metrics"]["vector_rmse_m_s"] == pytest.approx(0.013**0.5)
+    assert "OK" in run("test_verification.py").stderr

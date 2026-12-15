@@ -216,3 +216,19 @@ def test_notebook_responses(page, origin):
         else:
             assert event.value.failure() is None
             assert event.value.path().read_bytes()[:4] == b"PK\x03\x04"
+
+
+def test_forecast_experiment(page, origin):
+    page.set_viewport_size({"width": 375, "height": 820})
+    assert page.goto(origin + "/fcpacheco/projects/hot-forecast/#forecast-lab").ok
+    lesson = page.locator("#forecast-lab")
+    expect(lesson).to_contain_text("0.1140 m/s")
+    expect(lesson).to_contain_text("left the wave score out")
+    expect(lesson.locator("#tbl-buoys")).to_contain_text("Mōkapu Point")
+    chart = lesson.locator('img[src$="current-errors.svg"]')
+    chart.scroll_into_view_if_needed()
+    expect(chart).to_be_visible()
+    page.wait_for_function("()=>document.querySelector('#forecast-lab img').naturalWidth>0")
+    link = lesson.get_by_role("link", name="Download the forecast verification exercise (ZIP)")
+    expect(link).to_have_attribute("href", re.compile("forecast-verification[.]zip$"))
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")

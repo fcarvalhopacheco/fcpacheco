@@ -74,6 +74,7 @@ PUBLIC = (
     "examples/routes.py",
     "examples/recorded.py",
     "examples/recorded.json",
+    *bundles.LAB_FILES,
 )
 MODULES = (
     "bundles",
@@ -106,6 +107,7 @@ TESTS = (
     "test_practical",
     "test_workshops",
     "test_ocean",
+    "test_verification",
     "test_metadata_lesson",
     "browser/test_metadata_lesson",
     "test_build",
@@ -204,6 +206,7 @@ def download_names():
             "SHA256SUMS",
             "stations.svg",
             "portfolio-source.zip",
+            bundles.FORECAST + ".zip",
             "publications.json",
             "publications.bib",
             "publications.csl.json",
@@ -375,6 +378,7 @@ def main():
         "ocean",
         [
             "scripts/ocean.py",
+            *bundles.LAB_FILES,
             "scripts/catalog.py",
             "scripts/expeditions.py",
             "data/stations.csv",
@@ -383,7 +387,12 @@ def main():
             "data/islands.geojson",
             *(f"data/phase2/{name}" for name in ocean.INPUTS),
         ],
-        [INC / "_cruises.md", *(OUT / name for name in ocean.EXPORTS)],
+        [
+            INC / "_cruises.md",
+            INC / "_pairs.md",
+            INC / "_buoys.md",
+            *(OUT / name for name in ocean.EXPORTS),
+        ],
         ocean.build,
     )
     lessons.LAB.mkdir(exist_ok=True)
@@ -426,6 +435,12 @@ def main():
             [OUT / f"{slug}.zip"],
             lambda slug=slug: bundles.build(slug),
         )
+    stage(
+        bundles.FORECAST,
+        ["scripts/bundles.py", *bundles.FORECAST_FILES],
+        [OUT / (bundles.FORECAST + ".zip")],
+        lambda: bundles.build(bundles.FORECAST),
+    )
     lessons.build_lite()
     stage("source", source_files(), [OUT / "portfolio-source.zip"], package)
     write_manifest()

@@ -15,15 +15,17 @@ related-tutorials: [evaluations]
 image: ../../downloads/aloha-waves.svg
 image-alt: A wave forecast at Station ALOHA over six and a half days.
 status: reviewed
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 categories: [Oceanography, Scientific computing, Python]
 topics: [observations, methods]
-rights: All rights reserved except the public domain NOAA forecast data.
+rights: All rights reserved except public domain NOAA fields and credited CDIP buoy observations under their source terms.
 ---
 
 A research cruise can spend several days at [Station ALOHA](../../research/index.qmd#stations), about 100 km north of Oʻahu. An instrument array set adrift there can travel quite a distance while the ship works on a different experiment. When might the current turn? What sea conditions might we have when we return to recover the array?
 
 I built **HOT Forecast** to look at these questions before we sail. A regional map shows where a front lies relative to the station. A time series shows when the model expects conditions there to change. The ship and science teams decide how to organize the work.
+
+[Try the forecast verification exercise](#forecast-lab) · [Download the Python example](../../downloads/forecast-verification.zip){download="forecast-verification.zip"}
 
 ## Reading a forecast at ALOHA
 
@@ -61,7 +63,7 @@ Check the model cycle, time zone and observation timestamps on each panel. The d
 
 Modeling centers run the forecasts. My Python workflow reads the fields, checks units and coordinates, selects a region and time window, then prepares station series and maps. I use xarray with NetCDF, read GRIB2 for the NOAA wave comparison and draw regional maps with PyGMT and GMT.
 
-- **Currents and water properties.** The [Copernicus Marine physics product](https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description) includes currents, temperature, salinity and sea level. The current example below uses daily averages at multiple depths.
+- **Currents and water properties.** The [Copernicus Marine physics product](https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description) includes currents, temperature, salinity and sea level. The HOT-367 planning file below uses daily averages at multiple depths. The later exercise uses fictional 30-minute averages.
 - **Waves.** The [Copernicus Marine wave product](https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_WAV_001_027/description) includes wave height, period and direction. To compare it with NOAA output, first match the time each forecast describes. Watch for different grid cells and different initialization times.
 - **Wind and observations.** [NOAA’s Global Forecast System](https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast) provides atmospheric context. Ship and buoy measurements, including observations from [WHOTS](../whots/index.qmd), have their own sampling times.
 
@@ -88,6 +90,53 @@ Two files from my HOT-367 work illustrate the problem. Both covered October 7–
 : Coverage of two HOT-367 planning files. {#tbl-run}
 
 Without initialization times I cannot recover the lead times for @tbl-run. For a future comparison with shipboard acoustic Doppler current profiler (ADCP) measurements, I would save each cycle, match observations to the same place, depth interval and averaging period, then calculate differences in the two velocity components at each lead time. That would let me ask how error changes as we look further ahead.
+
+## Which buoy can test this forecast? {#forecast-lab}
+
+The dip on the station plot falls 114 hours after initialization. That puts us at **06:00 UTC on December 14, 2026**. If I find a buoy record marked 06:00, can I subtract its wave height from the forecast?
+
+[Download the forecast verification exercise (ZIP)](../../downloads/forecast-verification.zip){.btn .btn-primary download="forecast-verification.zip"}
+
+The ZIP contains two separate cases and the Python that checks them. The first uses archived NOAA model output and provisional public buoy measurements. The second uses invented currents so you can work through the arithmetic yourself. Both run locally with Python 3.12, without an account or extra packages.
+
+### Start with the sampling window
+
+The wave chart shows **Station ALOHA**. The buoy file covers several Hawaiian islands. The three deployments that meet the initial checks are all off Oʻahu. For each deployment I looked up its nearest point in the **regional** forecast grid, keeping land and missing cells in the search. If the nearest point had no value, I left it out of the comparison. I then checked for a reported height, time offset and good primary quality flag within 20 km. That radius only identifies candidates.
+
+::: {data-records="buoys"}
+:::
+
+The observations come from the [Coastal Data Information Program (CDIP)](https://cdip.ucsd.edu/) at Scripps Institution of Oceanography, UC San Diego, and [PacIOOS](https://www.pacioos.hawaii.edu/). The [Mōkapu](https://www.pacioos.hawaii.edu/metadata/cdip_098.html), [Pearl Harbor Entrance](https://www.pacioos.hawaii.edu/metadata/cdip_233.html) and [Barbers Point](https://www.pacioos.hawaii.edu/metadata/cdip_238.html) records include deployment and instrument details. Secondary flag 14 indicates a change to the layout of the spectrum. The ZIP preserves the source values, flags, station credits and retrieval information.
+
+At all three sites the two nearby samples span **1,600 seconds** each. The first is centered 16 minutes 40 seconds before the target time and the next 13 minutes 20 seconds after it. The 06:00 label marks the beginning of a sample. A quarter-degree grid may also miss sheltering by the island or changes in water depth close to shore.
+
+**I’ve left the wave score out.** The measurements are provisional. We still need comparable averaging intervals and coastal exposure, along with the exact model version and issue time. There is no basis here for judging forecast skill during a research cruise.
+
+### Compute an error with fictional currents
+
+For this example the forecast is a 30-minute mean velocity over a layer from 10 to 20 m. The fictional profiler measures separate bins. Weight each bin by the part of its thickness inside the layer and average the two velocity components independently.
+
+After one hour the eastward readings are 0.24 m/s over the first 3 m and 0.04 m/s over the remaining 7 m. That gives $(3 × 0.24 + 7 × 0.04) / 10 = 0.10$ m/s. The forecast was 0.30 m/s eastward, so the signed eastward error is +0.20 m/s.
+
+![Each row compares the forecast square with the observation circle on the same velocity scale. At six hours the eastward component changes sign, even though the speeds agree.](../../downloads/current-errors.svg){#fig-components fig-alt="Four fictional pairs. The largest eastward error occurs at one hour. At six hours the eastward forecast is negative and the observation positive." loading="lazy"}
+
+::: {data-records="pairs"}
+:::
+
+For **vector root mean square error (RMSE)**, square the eastward and northward errors and add them for each pair. Take the mean of those sums, then its square root. The [MET verification guide](https://metplus.readthedocs.io/projects/met/en/v12.2.2/Users_Guide/appendixG.html) describes this measure. Direction becomes unstable near zero speed, so the exercise skips it below 0.05 m/s for either vector. That cutoff is a teaching choice.
+
+### Reproduce the two cases
+
+Unzip the exercise. [Open a terminal](../../getting-started/terminal.qmd) in the folder containing `verify.py` and run the following commands.
+
+```sh
+python verify.py
+python test_verification.py
+```
+
+Expect the wave score to be withheld and the current calculation to show which windows passed. For the component errors, quality decisions and source digests, run `python verify.py --json`. In a copy of `currents.json`, change the first bin’s flag from `good` to `suspect` and run it again. The first pair should drop out. Restore the original file before repeating the tests.
+
+The paired windows come from one fictional cycle. They cannot establish performance against persistence or a different model. The exercise is for learning how to compare measurements and forecasts. Use official forecasts for work at sea.
 
 ::: {data-records="related-hot-forecast"}
 :::

@@ -28,7 +28,8 @@ OCEAN = {
     "whots-depths.csv": "866333589333ba4708a7a1bb30199b1bd976157c6ddcecd604ffdece319f7b89",
     "aloha-waves.csv": "136f52df2fe1ee3a47acf05a661c1ed970ef8fe4dfd7398d2b5e0657e9677363",
 }
-LESSON_ZIPS = {f"downloads/{slug}.zip" for slug in lessons.LESSONS}
+ARCHIVE_SLUGS = (*lessons.LESSONS, bundles.FORECAST)
+LESSON_ZIPS = {f"downloads/{slug}.zip" for slug in ARCHIVE_SLUGS}
 
 CREDENTIAL = re.compile(
     rb"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|"
@@ -114,7 +115,7 @@ def audit(site=SITE):
             if payload != source.read_bytes():
                 raise ValueError(f"Source artifact is stale: {name}")
             inspect(name, payload, vendor="/fonts/" in name)
-    for slug in lessons.LESSONS:
+    for slug in ARCHIVE_SLUGS:
         with ZipFile(site / f"downloads/{slug}.zip") as archive:
             entries = {f"{slug}/{key}": data for key, data in bundles.members(slug)}
             if sorted(archive.namelist()) != sorted(entries):

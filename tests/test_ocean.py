@@ -97,6 +97,9 @@ def test_deterministic_exports(monkeypatch, tmp_path):
     monkeypatch.setattr(ocean, "INC", tmp_path / "include")
     ocean.build()
     first = {p.name: p.read_bytes() for p in ocean.OUT.iterdir()}
+    fragments = {p.name: p.read_bytes() for p in ocean.INC.iterdir()}
+    assert "11.9 km" in fragments["_buoys.md"].decode("utf-8")
+    assert "0.1140 m/s" in fragments["_pairs.md"].decode("utf-8")
     assert set(first) == set(ocean.EXPORTS)
     assert (ocean.INC / "_cruises.md").read_text(encoding="utf-8").count(
         'class="sailing"'
@@ -110,6 +113,7 @@ def test_deterministic_exports(monkeypatch, tmp_path):
             assert data == (ocean.DATA / name).read_bytes()
     ocean.build()
     assert first == {p.name: p.read_bytes() for p in ocean.OUT.iterdir()}
+    assert fragments == {p.name: p.read_bytes() for p in ocean.INC.iterdir()}
 
 
 def test_wave_maps():
@@ -155,3 +159,19 @@ def test_added_expedition_updates_summary_timeline_and_homepage(tmp_path, monkey
     assert any(f"{len(newer)} HOT cruises" in row["summary"] for row in career["cruises"])
     with pytest.raises(ValueError, match="Cruise details"):
         expeditions.records([r for r in rows if r["cruise"] != "338"])
+
+
+def test_fictional_chart_locks_scale_and_names_each_velocity():
+    pairs = [{"lead_h": 3, "forecast_uv": [-0.2, 0.1], "observed_uv": [0.2, 0.1]}]
+    doc = ocean.component_chart(pairs)
+    # The two panels use the same 400 px per m/s. Ignore legend symbols.
+    squares = doc.findall("rect")[-2:]
+    circles = doc.findall("circle")[-2:]
+    gaps = [
+        float(o.get("cx")) - float(f.get("x")) - 6
+        for f, o in zip(squares, circles, strict=True)
+    ]
+    assert gaps == [160, 0]
+    assert "Synthetic" in doc.findtext("title")
+    with pytest.raises(ValueError, match="outside"):
+        ocean.component_chart([{**pairs[0], "observed_uv": [0, 0.46]}])

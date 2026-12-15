@@ -6,6 +6,20 @@ from catalog import OUT, ROOT
 from lessons import EXAMPLES, MODULES
 from metadata import BASE, frontmatter
 
+FORECAST = "forecast-verification"
+LAB_FILES = (
+    "examples/verification/verify.py",
+    "examples/verification/README.md",
+    "examples/verification/currents.json",
+    "examples/verification/region.csv",
+)
+FORECAST_FILES = (
+    *LAB_FILES,
+    "tests/test_verification.py",
+    "data/phase2/aloha-grid.csv",
+    "LICENSE",
+)
+
 RESULT = {
     "sampling": "A probability: 0.636409",
     "access": "8 policy checks passed",
@@ -22,6 +36,13 @@ def add(archive, name, data):
 
 
 def members(slug):
+    if slug == FORECAST:
+        for relative in FORECAST_FILES:
+            source = ROOT / relative
+            if source.is_symlink() or source.resolve() != source:
+                raise ValueError(f"Unexpected link in {slug}")
+            yield source.name, source.read_bytes()
+        return
     folder = ROOT / "templates/lesson"
     lesson = ROOT / f"tutorials/{slug}/index.qmd"
     instructions = (folder / "README.md").read_text(encoding="utf-8")

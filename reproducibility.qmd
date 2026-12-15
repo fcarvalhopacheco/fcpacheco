@@ -18,6 +18,10 @@ Look for `A probability: 0.636409`. Make a copy of the script, change `temperatu
 
 The lesson includes the notebook, script and Quarto source. The code in all three comes from the same cells. The [complete source archive](downloads/portfolio-source.zip) also includes the website templates, figure inputs, software lock and tests. See [the SHA-256 checksums](downloads/SHA256SUMS) to compare your copies. A matching hash tells you that the files contain the same bytes. You still need to evaluate the method.
 
+## Compare a forecast with an observation
+
+[Open the wave and current exercise](projects/hot-forecast/index.qmd#forecast-lab) or [download the small ZIP](downloads/forecast-verification.zip){download="forecast-verification.zip"}. After extraction, `python verify.py` compares a saved NOAA forecast grid with public CDIP sampling windows, then computes errors using fictional currents. Run `python test_verification.py` to check the arithmetic and the conditions for declining a comparison. This example uses only the Python standard library.
+
 ## What runs in a browser {#browser}
 
 You can read the results without starting Python. **Run Python** starts a WebAssembly version of Python in a background worker for the sampling experiment. **Run in browser** opens an editable [JupyterLite](https://jupyterlite.readthedocs.io/) notebook. Its [Pyodide](https://pyodide.org/) kernel runs on your device.
