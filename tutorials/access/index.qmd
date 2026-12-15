@@ -4,7 +4,7 @@ description: "Connect a local assistant to a fictional SQLite help desk. Test wh
 author: Fernando C. Pacheco
 subtitle: "September 23 · Which records can an AI assistant read?"
 title-block-categories: false
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 content-id: access
 lesson: access
 kind: tutorial
@@ -43,7 +43,15 @@ aliases:
 
 **Change the signed-in member and test the same request again.** The notebook uses SQLite and simulated tool requests. The ZIP adds a local language model to the conversation.
 
-No account or installation is needed for the notebook. Let it load Python, then run cells from the top with **Shift+Enter**. Use a current browser with an internet connection and keep private data and keys out of the notebook. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+**In your browser** · the notebook runs SQLite with fictional identities and simulated requests. [See a recorded run](#recorded-run) or [try the full local workflow](#local-workflow).
+
+::: {.callout-note collapse="true" title="Choose where to run the exercise"}
+**Run in browser** opens the complete editable notebook. Wait for Python to be ready, then press **Shift+Enter** from the first cell. Resources load on demand. Keep keys and private work out of browser storage. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+
+**Download notebook** saves the cells only. **Lesson ZIP** includes Python files, examples and a locked Pixi environment. Initial setup downloads packages. The extension adds a local chat model proposing a cast number to the SQLite application. Run it from your own terminal. No account or model is needed to read the saved results.
+
+This cast activity has no hosted option. Its records stay on your computer.
+:::
 <!-- /web-only -->
 
 We’ll build a small **SQLite** database, bind a tool to a known user and test both allowed and refused lookups. A tool is a function an agent can ask the application to run. You’ll first call the tool directly, then inspect a simulated assistant turn, then connect it to a local model. Every row in this exercise is fictional. A little familiarity with Python functions and dictionaries helps.
@@ -322,6 +330,27 @@ In Ethan Chung’s September 23 workshop, a chat assistant used SQLite to look u
 I wrote down how to set up the classroom environment with Conda and captured a run. One screenshot shows a repeated answer. I can’t tell from it which role was active and what the tool returned. An attachment is also missing, so the authorization of that particular answer remains uncertain.
 
 On December 10, a separate check against a copy of the classroom database passed all six data-access tests. A same-department lookup succeeded and a front-desk lookup returned no finance row. Those tests checked the database functions. The appointment and ticket checks above use a new database.
+
+<!-- web-only -->
+## Inspect a recorded experiment {#recorded-run}
+
+::: {data-records="recorded-access"}
+:::
+<!-- /web-only -->
+
+## Who can read a provisional cast? {#local-workflow}
+
+The original September exercise was an application. This independent terminal application lets you follow a request without a web server. The measurements and people are fictional. Run the first command in the lesson folder with Pixi. The second and third also require a local Ollama model with cloud features disabled.
+
+```bash
+pixi run --locked python examples/ctd.py --demo
+pixi run --locked python examples/ctd.py --chat llama3.2:latest --user ari --cast 2
+pixi run --locked python examples/ctd.py --chat llama3.2:latest --user bea --cast 2
+```
+
+**User and cast → proposed lookup → argument check → SQLite role check → answer.** The model receives a question and the tool contract. It cannot choose the identity, submit SQL or see the result. A malformed proposal stops before the query. A valid request for cast 2 returns “Cast unavailable” for visitor Ari and a provisional temperature for assistant Bea. A missing cast gives the same public message as a denial.
+
+Omit the user and cast flags to try several requests in one session. Compare analyst Cam and manager Dee on casts 3 and 4. Inspect the permission table before predicting the outcome. A role selector helps teach authorization. A real service would first authenticate the person and obtain their role independently. In research, a valid number may still be awaiting calibration, quality review or permission to release.
 
 ## Connect a real local assistant
 

@@ -43,7 +43,15 @@ An assistant can tell you *when* a seminar took place but can’t explain the sp
 
 [Try five replies](#check-an-answer) · **Read a trace and check the effect of repairing one missing input.** The browser uses a fictional library. The ZIP adds real OpenTelemetry spans, a local model option and an optional Logfire export.
 
-No account or installation is needed for the notebook. Let it load Python, then run cells from the top with **Shift+Enter**. Use a current browser with an internet connection and keep private data and keys out of the notebook. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+**In your browser** · the five replies are fixed and the notebook constructs example traces. [See a recorded run](#recorded-run) or [try the full local workflow](#local-workflow).
+
+::: {.callout-note collapse="true" title="Choose where to run the exercise"}
+**Run in browser** opens the complete editable notebook. Wait for Python to be ready, then press **Shift+Enter** from the first cell. Resources load on demand. Keep keys and private work out of browser storage. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+
+**Download notebook** saves the cells only. **Lesson ZIP** includes Python files, examples and a locked Pixi environment. Initial setup downloads packages. The extension adds real OpenTelemetry spans in memory, with an optional local model. Run it from your own terminal. No account or model is needed to read the saved results.
+
+Optional Logfire export transmits selected trace fields to a separate project. Usage limits and charges may apply.
+:::
 <!-- /web-only -->
 
 We’ll reconstruct that failure in a small, unrelated library example. You’ll read a trace, keep a test fixed as the data change and discover a case where a keyword alone gives false confidence. Familiarity with Python dictionaries will help.
@@ -237,6 +245,25 @@ The November 4 workshop used a model-backed assistant with a schedule tool and a
 In Ethan Chung’s workshop, the course assistant could find the schedule entry for Thomas Decloedt but missed the explanation of his restaurant analogy. I followed its searches in Logfire. Paul Wozniak’s scribe was missing from the searchable collection. I added that scribe unchanged and kept the original assertion.
 
 The saved comparison shows the restaurant case failing before and passing afterward, with the source cited. Another case named the right speaker but failed the tool-choice check. The comparison shows an improvement for the restaurant question. It leaves the tool-choice failure open.
+
+<!-- web-only -->
+## Inspect a recorded experiment {#recorded-run}
+
+::: {data-records="recorded-evaluations"}
+:::
+<!-- /web-only -->
+
+## When a citation survives a bad repair {#local-workflow}
+
+Use the lesson ZIP to trace a second failure. This independent extension adds a fourth question about the source. It then deliberately points the recovery lookup at the deployment note. Run the following in the extracted folder.
+
+```bash
+pixi run --locked python examples/tracing.py --regression
+```
+
+Expect **3/4 → 4/4 → 3/4**. In the first run, the recovery note is missing. The repair works. In the final run the deterministic extractor returns a date with the right shape and the right report citation. It is the wrong event. Read the validation span to separate format, value, citation and evidence. The two failing runs have the same total and different causes.
+
+Repeat with `--regression --chat llama3.2:latest` when a local model is available. An extractor can decline to answer when the supplied note is unrelated. Check what it actually returned. Keep the questions and expected dates fixed. The regression run never exports traces. Use the separate optional exercise below to learn how remote ingestion works.
 
 ## Optional local instrumentation
 

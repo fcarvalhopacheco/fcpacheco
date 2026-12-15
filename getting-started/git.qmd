@@ -11,11 +11,11 @@ Git keeps a history of changes in a **repository**. A **commit** identifies a sa
 Check `git --version` first. If it prints a version, continue to the exercise.
 
 ::: {.panel-tabset}
-## macOS
+### macOS
 
 Run `xcode-select --install` and accept the developer tools installer, or use `brew install git` if you already use Homebrew. See [Git for macOS](https://git-scm.com/install/mac).
 
-## Linux and WSL
+### Linux and WSL
 
 On Ubuntu or Debian, follow [Git’s Linux guide](https://git-scm.com/install/linux). Installing system packages requires permission on the machine.
 
@@ -24,7 +24,7 @@ sudo apt update
 sudo apt install git
 ```
 
-## Windows
+### Windows
 
 For native PowerShell, use the [Git for Windows installer](https://git-scm.com/install/windows) or `winget install --id Git.Git -e --source winget`. Reopen the terminal. Install Git inside WSL if you plan to clone there.
 :::
@@ -44,8 +44,7 @@ cd ..
 
 Look for a clean working tree, a short revision identifier and the remote address. If `hello-example` already exists, pick a different destination or enter the existing folder and inspect it. A clone does not give you permission to write to the original.
 
-For a research project, copy its verified clone URL into the same command in place of the example. Record the revision with `git rev-parse HEAD`. Keep downloaded archives and private data separate.
-
+For a research project, copy its verified clone URL into the same command in place of the example. Record the revision with `git rev-parse HEAD`. Keep downloaded archives and private data separate. If the clone fails, check the repository address and network. Never put a password or access token inside the URL.
 
 ## Keep your own changes
 
@@ -63,11 +62,16 @@ git diff --cached
 
 A **branch** is a name for a line of work. The list from `status` shows which files Git knows about. `add` selects a file for the next commit. Check the proposed change in the last command. Press **q** if it opens a scrolling view.
 
+Run `git status --short` again. Look for an `A` next to `downloads/sampling.py`. A `??` beside another file means it’s untracked. Check the exact staged names with `git diff --cached --name-only`. In this exercise the list should have one file. See [Git’s short status format](https://git-scm.com/docs/git-status#_short_format).
+
 If you have configured your Git author name and email and are comfortable recording them in local history, save this starting point.
 
 ```bash
 git commit -m "Keep the original sampling calculation"
+git log -1 --oneline
 ```
+
+Look for the commit message beside a short identifier. If Git asks for an identity, pause and read [GitHub’s commit email guide](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address). You can continue using a copy of the script without a commit.
 
 Edit the temperature in `downloads/sampling.py`, save it and run `git diff -- downloads/sampling.py`. Look for one removed line and one added line. Run the [Python test](pixi.qmd#first-run) with the edited value, review the difference and commit your change if you want to keep it. Commits stay local until you publish them. Keep credentials, model files and environments out of Git. Make a separate backup of work you can’t afford to lose.
 

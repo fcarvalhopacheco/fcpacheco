@@ -6,6 +6,8 @@ description: "Understand which services need an account, try a harmless setting 
 
 You can finish every browser notebook without signing in. [Local model exercises](models.qmd) can also run without a paid account. This guide covers two optional steps that send data to a service you choose.
 
+**Keep credentials out of the public notebooks.** To inspect a real model response without opening an account, [use the recorded comparison](pixi.qmd#saved-runs). The commands below with `--send` are optional. Read the payload and pricing first.
+
 | What you want to do | Account | What leaves the computer |
 |:--|:--|:--|
 | Run Python in the browser | None | Requests for the page, Python runtime and packages |
@@ -47,7 +49,7 @@ Remove-Item Env:LESSON_MODE
 ```
 :::
 
-Expect `practice`. Repeat the Python line after removing the variable. It should print `None`. A variable set in another terminal may be missing here. An inherited setting can be visible to child processes, including other programs a notebook starts.
+Expect `practice`. Repeat the Python line after removing the variable. It should print `None`. A variable set in another terminal may be missing here. An inherited setting can be visible to child processes, including other programs a notebook starts. See [Python’s environment lookup](https://docs.python.org/3.12/library/os.html#os.getenv) and [PowerShell’s environment settings](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables).
 
 For shared code, put only example settings in version control. A template named `settings.example` might look like this.
 
@@ -74,6 +76,8 @@ The [GPT-6 Luna model page](https://developers.openai.com/api/docs/models/gpt-6-
 pixi run --locked python examples/provider.py gpt-6-luna --send
 ```
 
+No characters should appear while you type the key. A blank prompt can be normal. Press **Control+C** before submitting to cancel. If the terminal cannot hide input, use a private interactive terminal and avoid putting the key into a file as a workaround.
+
 The example uses the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with a [JSON schema](https://developers.openai.com/api/docs/guides/structured-outputs). It sends one synthetic extraction task with an output limit of 1,024 tokens, including any reasoning tokens. Expect a response, elapsed time, input and output token counts and a grade. Check that the shelf is the integer 4. A structurally valid answer can still get a fact wrong.
 
 For a deliberate second comparison you can add `--effort low` instead of using the default `none`. Compare cost and accuracy separately. The workshop keeps repeated temperature and shortlist trials on the local model. Provider controls vary across models and [models can be retired](https://developers.openai.com/api/docs/deprecations).
@@ -91,6 +95,8 @@ pixi run --locked python examples/tracing.py
 ```
 
 You should see a failed recovery-date question in the first run and no failures after the missing note is added. Match the search span's parent ID to the answer span ID. No account is necessary for this part. See the [tracing workshop](../tutorials/evaluations/index.qmd) for the source and checks.
+
+For a more detailed local view, run `pixi run --locked python examples/tracing.py --regression`. It follows a fourth question about the citation and includes a deliberately misfiled note. Look for 3/4, 4/4 and 3/4 checks passing. Inspect the final recovery check. The citation is correct but the note concerns deployment. This extended mode cannot export traces.
 
 ### Optional hosted view
 

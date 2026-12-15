@@ -44,7 +44,9 @@ jobs:
       - name: Check kernel, notebooks, rendering, citations, links, PDFs and privacy
         run: pixi run --locked reproduce
       - name: Exercise optional local tracing without an exporter account
-        run: pixi run --locked -e lab python examples/tracing.py
+        run: |
+          pixi run --locked -e lab python examples/tracing.py
+          pixi run --locked -e lab python examples/tracing.py --regression
       - name: Prepare the self-contained site and verify the pinned browser runtime
         run: pixi run --locked make-demo --fetch
       - name: Run all browser, accessibility and Python checks on the release

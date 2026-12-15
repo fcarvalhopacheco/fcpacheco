@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import runpy
 import shutil
 from importlib.metadata import version
 from zipfile import ZipFile
@@ -66,6 +67,11 @@ PUBLIC = (
     "examples/provider.py",
     "examples/ollama.py",
     "examples/tracing.py",
+    "examples/ctd.py",
+    "examples/experiments.py",
+    "examples/routes.py",
+    "examples/recorded.py",
+    "examples/recorded.json",
 )
 MODULES = (
     "bundles",
@@ -95,6 +101,7 @@ TESTS = (
     "test_records",
     "test_site",
     "test_practical",
+    "test_workshops",
     "test_ocean",
     "test_build",
     "browser/conftest",
@@ -253,6 +260,10 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir(exist_ok=True)
     INC.mkdir(exist_ok=True, parents=True)
+    # One reviewed offline record builds both the lesson tables and CLI comparisons.
+    render_run = runpy.run_path(str(ROOT / "examples/recorded.py"))["markdown"]
+    for slug in lessons.LESSONS:
+        (INC / f"_recorded-{slug}.md").write_text(render_run(slug), encoding="utf-8")
     docs = metadata.documents()
     headers = {
         f.relative_to(ROOT).as_posix(): f.read_bytes()
@@ -392,6 +403,7 @@ def main():
                 "templates/lesson/pixi.toml",
                 "templates/lesson/pixi.lock",
                 "templates/lesson/README.md",
+                "examples/recorded.json",
                 *(f"examples/{name}.py" for name in lessons.EXAMPLES[slug]),
                 *downloads,
             ],

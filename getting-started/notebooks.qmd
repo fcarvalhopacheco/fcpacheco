@@ -6,6 +6,8 @@ description: Run cells in order, save an experiment and check it in a fresh kern
 
 A notebook is a file ending in `.ipynb`. It combines text cells, code cells and saved output. A running Python session is called a **kernel**. It remembers names between cells. Opening a notebook with visible results does not mean the kernel has run the code.
 
+**Run in browser** opens JupyterLite, an editor and Python kernel in your browser. **Download notebook** saves an untouched starting file. **Lesson ZIP** adds scripts and the environment for JupyterLab on your own computer. The small **Run Python** calculator on the sampling page uses a separate session. Values you change there stay on that page.
+
 ## Recognize the two kinds of cells
 
 A **Markdown cell** holds an explanation, heading, link or equation. Double-click it to see the source. **Shift+Enter** formats it again. A **code cell** has an empty pair of square brackets or a number on its left. Running it sends the text to the kernel. A printed result, a graph or an error appears below.
@@ -16,7 +18,7 @@ Try two code cells in a copy of the notebook. In the first enter `depth = 12`. I
 
 [Open the sampling notebook](../labs/notebooks/index.html?path=sampling.ipynb){.btn .btn-primary data-noresolveinput="true"}
 
-1. Wait for the hollow circle beside **Python (Pyodide)** in the toolbar. On a small screen, check the **…** menu. The editor can appear before the kernel is ready. The first run fetches Python and packages. A blocked network or a device with little memory can interrupt loading.
+1. Wait for **Python ready** or check for **Idle** beside **Python (Pyodide)**. On a small screen, check the **…** menu. The editor can appear before the kernel is ready. The first run fetches Python and packages. A blocked network or a device with little memory can interrupt loading.
 2. Select the first Python cell. Press **Shift+Enter** to run and advance, or use the triangular Run control. A number appears to the left of a completed cell. An asterisk means the kernel is busy.
 3. Work down the document. Check that the first probability rounds to 0.636409. Change `temperature = 1.0` to `temperature = 2.0`, then rerun that cell and the ones below it. Look for 0.428656 and a shorter first bar.
 4. Select **Save and create checkpoint** in the notebook toolbar, then **File → Download**. The exported notebook includes your edited code and saved results. Storage belongs to this browser and site. A private window or cleared site data can remove it.
@@ -28,6 +30,8 @@ Try two code cells in a copy of the notebook. In the first enter `depth = 12`. I
 Check the **kernel status** control by hovering over the ring beside the kernel name. Wait for **Idle**. A nearby control opens the kernel log. A color alone doesn’t tell you whether the cell ran. Use the execution number and the printed result. If the kernel stays busy, try **Kernel → Interrupt Kernel**. If it never connects, check that your browser allows WebAssembly and site storage, reopen a fresh copy or use the local instructions below.
 
 JupyterLite runs Python on your device. The notebook may read data in this browser’s storage for the site and make network requests. Use fictional or public inputs only. Keep credentials, private datasets and unreviewed notebooks out of this workspace. An external model or database server does not start when you open a lesson.
+
+If startup stalls, save any edits you can still access and close other heavy tabs. Reopen the lesson once on a reliable connection. If your browser restricts storage or execution, use a downloaded copy on your own machine instead of changing security settings.
 
 The four workshops keep their inputs in the cells. If you see a warning that Pyodide contents won’t sync with Jupyter Contents, you can still run them and download your edits. A file in the browser’s file list may be unavailable to Python’s `open()`. Use local JupyterLab for work that depends on reading files from disk.
 
@@ -46,6 +50,18 @@ pixi run --locked -e lab notebook
 ```
 
 Open the local URL printed in the terminal. Treat its access token as private. In JupyterLab, copy `downloads/sampling.ipynb` to a personal work folder before editing. Choose Python 3 and follow the same steps. Restart the kernel and run every cell in order. Confirm you get the same numbers from a fresh session. Shut the server down using **File → Shut Down** or its terminal prompt.
+
+To check the local kernel, add a new code cell in your copy and run the following.
+
+```python
+import sys
+import matplotlib
+
+print(sys.version_info[:2])
+print(matplotlib.__version__)
+```
+
+Look for `(3, 12)` and a Matplotlib version. If the version is different, use **Kernel → Change Kernel** and select the lesson’s Python environment. The browser has its own Python build and can show a different version. Never add credentials to either copy.
 
 ## If a result looks wrong
 

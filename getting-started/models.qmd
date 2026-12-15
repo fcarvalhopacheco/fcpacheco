@@ -6,7 +6,7 @@ description: "Run a language model on your own computer, inspect what it returns
 
 A language model can run on the same computer as your Python program. You can ask it to read a short record, return a few fields and compare its answer with the source. The exercise takes one small ZIP from this site and a much larger model download from [Ollama](https://ollama.com/).
 
-If you want to experiment without installing anything, start with the [sampling notebook](../tutorials/sampling/index.qmd). Its five scores are invented. The steps below run a trained model.
+If you want to experiment without installing anything, start with the [sampling notebook](../tutorials/sampling/index.qmd). Its five scores are invented. To inspect real outputs without downloading weights, [read the recorded trials](pixi.qmd#saved-runs). Those measurements used Llama 3.2 and Nomic on an Intel Mac through a native library. The steps below use Ollama’s local HTTP service. The two interfaces can produce different results.
 
 ## What will run
 
@@ -28,23 +28,26 @@ A 4B model has about four billion parameters. Storing each as a 16-bit number wo
 | [llama3.2:3b](https://ollama.com/library/llama3.2) · [Llama 3.2 Community License](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct/blob/main/LICENSE.txt) | 2.0 GB | 128K |
 | [mistral:7b](https://ollama.com/library/mistral) · [Apache 2.0](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) | 4.4 GB | 32K |
 | [embeddinggemma](https://ollama.com/library/embeddinggemma) · [Gemma terms](https://huggingface.co/google/embeddinggemma-300m) | 622 MB | 2K |
+| [Nomic Embed Text v1.5 Q4_K_M](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/tree/main) · [Apache 2.0](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF) | 84 MB | See model card |
 
-: Ollama library listings checked December 12, 2026. K means thousands of tokens. The first four rows describe Q4_K_M chat models. The last is an encoder. Tags and sizes can change.
+: Model listings checked December 14, 2026 in Hawaiʻi. K means thousands of tokens. The first four rows describe Q4_K_M chat models. The last two are encoders. Sizes are approximate and exclude the engine, cache and runtime memory.
 
 The **context window** holds the input, previous turns and generated tokens. Long contexts use extra memory. The chat examples request 4,096 tokens of context and cap the answer at 384. A model's advertised maximum can far exceed the [context configured on your machine](https://docs.ollama.com/context-length).
 
 Use these starting points for short prompts. Other running programs, available GPU memory and operating system overhead can change what fits.
 
-- **8 GB of RAM** — try `qwen3:1.7b` (about 1.4 GB) with other large apps closed. Run only one model at a time.
+- **8 GB of RAM** — try [`qwen3:1.7b`](https://ollama.com/library/qwen3) (about 1.4 GB) with other large apps closed. Run only one model at a time.
 - **16 GB** — try `qwen3:4b`. Leave several GB free for the engine, context and operating system.
 - **32 GB** — compare a small model with a 7B one on the same tasks. Check the answers before spending more on hardware.
 - **More than 32 GB** — start small anyway. Available memory says little about how many tokens a processor can generate per second.
 
 An open-weight release lets you obtain the weights under its own terms. Check the license and acceptable-use conditions before adapting or redistributing a model. None of the lesson downloads include weights.
 
+Before downloading, check free disk space on the volume where [Ollama stores models](https://docs.ollama.com/faq#where-are-models-stored). Desktop installations generally use a hidden `.ollama` folder in the user’s home directory. A Linux service often uses a separate service account. Leave room for the lesson environment and temporary files. You can use a tag you already have without copying model files into the lesson.
+
 ## Install and start Ollama {#setup}
 
-Use the installer for your computer. Keep the Python program and the model service on the same operating system.
+First check `ollama --version`. If you need an installer, choose the instructions for your computer. Keep the Python program and the model service on the same operating system. Desktop installers can add a [login item](https://docs.ollama.com/faq). Review that setting if you prefer to start Ollama manually.
 
 ::: {.panel-tabset}
 ### macOS
@@ -80,15 +83,17 @@ For the sampling request below you can use native Python 3.12 and replace `pixi 
 
 Leave the server terminal open. The address `127.0.0.1` belongs to your own computer. Avoid network-wide bindings, tunnels and changes to browser permissions. [Ollama can also forward requests to cloud models](https://docs.ollama.com/cloud). The local-only setting applies to the **server process**. Setting it only in the terminal running Python won't change a server that's already running. Confirm the server reports cloud features disabled and keep practice data public or synthetic.
 
+Look for [`Ollama cloud disabled: true`](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features) in the server log. If you cannot confirm the service settings, stay with the recorded results. Avoid posting full logs when asking for help.
+
 ## Make the first request {#first-request}
 
 Open a second terminal. Check the [list of installed models](https://docs.ollama.com/cli) first.
 
 ```bash
-ollama list
+ollama ls
 ```
 
-If the tag is absent and you accept its terms and download size, fetch one model. This step needs an internet connection. You can skip the pull if you already have the model.
+A **tag** is the name after the colon in a model identifier. Look for an installed chat model and its ID. An empty list means this service has no installed models. If the example model is absent and you accept its terms and download size, fetch one model. This step needs an internet connection. You can skip the pull if you already have the model.
 
 ```bash
 ollama pull qwen3:4b
@@ -103,7 +108,20 @@ pixi run --locked python examples/provider.py qwen3:4b --local --temperature 0 -
 
 Use the tag you actually downloaded. Python asks the model to extract three fields from an invented record. Compare each response with **box R7, shelf 4, source note-3**. A result labeled `verified` has all three correct, including the integer type for the shelf. A different grade is a useful observation. Check the spelling and types before changing the prompt.
 
-Record the model ID shown by `ollama list`, its quantization, the settings and both elapsed times. The first trial may include loading weights. A repeat may use an already loaded model. The script measures end-to-end call time. A slower first response alone says little about generation speed. Use `ollama ps` to inspect loaded models and processor allocation.
+Record the model ID shown by `ollama ls`, the quantization shown by `ollama show`, the settings and both elapsed times. The first trial may include loading weights. A repeat may use an already loaded model. The script measures end-to-end call time. A slower first response alone says little about generation speed. Use `ollama ps` to inspect loaded models and processor allocation.
+
+### Save one experiment
+
+Stay in the sampling lesson. This command makes six local requests, two at each of three temperatures. It uses two public summaries of WHOTS-19, a mooring deployment and recovery.
+
+```bash
+pixi run --locked python examples/experiments.py qwen3:4b --trials 2 --save .local/dates.json
+pixi run --locked python examples/experiments.py --inspect .local/dates.json
+```
+
+The first command records model identity, settings, timings and reported token counts. Only pairs of valid dates are retained from model replies. The second command redraws the comparison from disk. Check the two dates against [the original abstract](https://doi.org/10.5281/zenodo.17957338). A date can have the correct format and still refer to the wrong event.
+
+If the file exists, choose a new name for both commands. A missing usage count appears as `None` in the terminal. Check any local file before sharing it.
 
 ### Compare a different task
 
@@ -124,6 +142,17 @@ pixi run --locked python examples/ollama.py embeddinggemma --evaluate
 
 The four cases print similarity scores, decisions and the intended routes. Count how many match. Evaluation mode keeps external calls off. A chat model cannot substitute for a missing [embedding model](https://docs.ollama.com/capabilities/embeddings).
 
+### Try the larger routing comparison
+
+From the routing folder, run the following pair with your installed encoder. The ten questions stay fixed. The second command adds one reference sentence for each task.
+
+```bash
+pixi run --locked python examples/routes.py embeddinggemma
+pixi run --locked python examples/routes.py embeddinggemma --expand
+```
+
+Read the lines marked **MISS**. A constant total can hide two questions trading places. The [Nomic encoder](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF) used for the recorded comparison is an alternative. If already installed, substitute `hf.co/nomic-ai/nomic-embed-text-v1.5-GGUF:Q4_K_M` for `embeddinggemma`. The program applies each encoder’s classification prefix.
+
 ## If something goes wrong
 
 | Symptom | What to check |
@@ -131,9 +160,11 @@ The four cases print similarity scores, decisions and the intended routes. Count
 | Command not found | Reopen the terminal after installation. Check which program the error names. |
 | Address already in use | An app or service may already own the port. Check its configuration before continuing. |
 | Cannot reach the service | Check the first terminal, operating system and loopback address. |
-| HTTP 404 or unknown tag | Compare the exact model name with `ollama list`. |
+| HTTP 404 or unknown tag | Compare the exact model name with `ollama ls`. |
 | HTTP 400 or empty output | Check [structured output support](https://docs.ollama.com/capabilities/structured-outputs) and the [chat options](https://docs.ollama.com/api/chat). A length limit can cut off a response. |
 | Timeout or heavy swapping | Stop other models, close large applications or step down to a smaller tag. |
+
+: Common problems during the first local request.
 
 To release the chat model from memory, run `ollama stop qwen3:4b`. Use **Ctrl+C** in a server terminal you started. The downloaded model remains on disk. [Ollama's CLI reference](https://docs.ollama.com/cli) explains how to remove a model you no longer need.
 

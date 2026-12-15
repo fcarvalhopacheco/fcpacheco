@@ -30,10 +30,10 @@ MODULES = {
     "routing": {"router": ("cosine", "decision", "outbound")},
 }
 EXAMPLES = {
-    "sampling": ("transport", "provider", "report"),
-    "access": ("transport", "assistant"),
-    "routing": ("transport", "ollama"),
-    "evaluations": ("transport", "tracing", "report"),
+    "sampling": ("transport", "provider", "report", "experiments", "recorded"),
+    "access": ("transport", "assistant", "ctd", "recorded"),
+    "routing": ("transport", "ollama", "routes", "recorded"),
+    "evaluations": ("transport", "tracing", "report", "recorded"),
 }
 CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
 EXTRAS = {

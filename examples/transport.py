@@ -13,6 +13,7 @@ from pathlib import Path
 DOWNLOADS = Path(__file__).resolve().parents[1] / "downloads"
 OLLAMA = ("127.0.0.1", 11434)
 MAX_BYTES = 2_000_000
+CHAT_LIMITS = {"num_ctx": 4096, "num_predict": 384}
 
 
 class ServiceError(Exception):
@@ -58,9 +59,16 @@ def check_secret(value):
 
 
 def local_name(model):
-    # Restrict this lesson to simple local library tags. Also disable Ollama cloud
-    # on the service itself. A loopback URL alone cannot guarantee local processing.
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}", model) or "cloud" in model.lower():
+    # Allow simple library tags and one known local encoder. A model name
+    # never changes the host. Also disable cloud on the Ollama service itself.
+    if model == "hf.co/nomic-ai/nomic-embed-text-v1.5-GGUF:Q4_K_M":
+        return model
+    if (
+        not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9_.-]{0,70}(:[A-Za-z0-9][A-Za-z0-9_.-]{0,27})?", model
+        )
+        or "cloud" in model.lower()
+    ):
         raise ValueError("Select a locally installed Ollama tag, for example qwen3:4b.")
     return model
 
@@ -69,10 +77,10 @@ def local_connection():
     return http.client.HTTPConnection(*OLLAMA, timeout=120)
 
 
-def exchange(connection, path, body, headers):
-    """One bounded POST, no redirects, no automatic retries, no error body in logs."""
+def exchange(connection, path, body, headers, *, method="POST"):
+    """One bounded request, no redirects, no automatic retries, no error body in logs."""
     try:
-        connection.request("POST", path, body, headers)
+        connection.request(method, path, body, headers)
         response = connection.getresponse()
         if response.status != 200:
             hints = {
@@ -103,7 +111,10 @@ def post(connection, path, payload, key=None):
     if key is not None:
         check_secret(key)
         headers["Authorization"] = "Bearer " + key
-    raw = exchange(connection, path, json.dumps(payload, allow_nan=False), headers)
+    return parse(exchange(connection, path, json.dumps(payload, allow_nan=False), headers))
+
+
+def parse(raw):
     try:
         data = json.loads(raw)
     except (ValueError, RecursionError):
@@ -113,12 +124,56 @@ def post(connection, path, payload, key=None):
     return data
 
 
+def object_reply(text):
+    """Accept one unambiguous object. Reject duplicate arguments even if values match."""
+
+    def unique(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("Duplicate key")
+        return obj
+
+    try:
+        obj = json.loads(text, object_pairs_hook=unique)
+    except (ValueError, TypeError, RecursionError):
+        return None
+    return obj if isinstance(obj, dict) else None
+
+
 def check_local(model):
     """Refuse missing models and remote aliases before sending exercise text."""
     payload = {"model": local_name(model)}
     info = post(local_connection(), "/api/show", payload)
     if info.get("remote_model") or info.get("remote_host") or not info.get("details"):
         raise ServiceError("Ollama did not confirm a local model. Check with ollama show.")
+
+
+def identity(model):
+    """Check a model and retain only its immutable digest and the Ollama version."""
+    check_local(model)
+    name = model if ":" in model else model + ":latest"
+    items = parse(exchange(local_connection(), "/api/tags", None, {}, method="GET")).get(
+        "models"
+    )
+    version = parse(exchange(local_connection(), "/api/version", None, {}, method="GET")).get(
+        "version"
+    )
+    if (
+        not isinstance(items, list)
+        or not isinstance(version, str)
+        or not re.fullmatch(r"\d+\.\d+\.\d+[a-zA-Z0-9.+-]{0,30}", version)
+    ):
+        raise ServiceError("Cannot verify the installed model or runtime version.")
+    matches = [
+        row.get("digest") for row in items if isinstance(row, dict) and row.get("name") == name
+    ]
+    if (
+        len(matches) != 1
+        or not isinstance(matches[0], str)
+        or not re.fullmatch(r"(?:sha256:)?[0-9a-f]{64}", matches[0])
+    ):
+        raise ServiceError("Use the exact installed model tag shown in ollama list.")
+    return {"model": name, "digest": matches[0], "runtime": version}
 
 
 def reply(text, inputs, outputs):
@@ -138,8 +193,7 @@ def local_chat(model, prompt, *, schema=None, temperature=0, top_p=1, top_k=40):
         "stream": False,
         "think": False,
         "options": {
-            "num_ctx": 4096,
-            "num_predict": 384,
+            **CHAT_LIMITS,
             "temperature": temperature,
             "top_p": top_p,
             "top_k": top_k,

@@ -43,7 +43,15 @@ Which is more useful to a librarian, five ways to describe a shelf or one reliab
 
 **Predict a token, change the temperature and rerun the experiment.** [Try the sampling controls](#try-a-new-shortlist) or open the notebook to edit the Python. The local and hosted examples both start from your own terminal.
 
-No account or installation is needed for the notebook. Let it load Python, then run cells from the top with **Shift+Enter**. Use a current browser with an internet connection and keep private data and keys out of the notebook. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+**In your browser** · the sampling controls run Python with invented scores. [See a recorded run](#recorded-run) or [try the full local workflow](#local-workflow).
+
+::: {.callout-note collapse="true" title="Choose where to run the exercise"}
+**Run in browser** opens the complete editable notebook. Wait for Python to be ready, then press **Shift+Enter** from the first cell. Resources load on demand. Keep keys and private work out of browser storage. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+
+**Download notebook** saves the cells only. **Lesson ZIP** includes Python files, examples and a locked Pixi environment. Initial setup downloads packages. The extension adds real chat responses and reported token counts. Run it from your own terminal. No account or model is needed to read the saved results.
+
+An optional provider receives a fixed prompt and may charge for tokens.
+:::
 <!-- /web-only -->
 
 The first experiment uses five invented scores, arithmetic and a little Python. You’ll turn them into probabilities, draw 2,000 samples and catch a plausible but incorrect reply. Then you can repeat the two writing tasks with a real model. Expect its answers to vary.
@@ -247,6 +255,26 @@ Some providers offer a **reasoning effort** setting that changes how much comput
 : My saved classroom notebook, cell index 26. The grading summary at index 28 has missing values. Both indices start at zero. {#tbl-effort}
 
 My write-up described a tie. With grades missing from the saved summary I can compare response times and token counts, but I can’t verify equal accuracy. With one prompt and five trials I would also avoid generalizing latency differences to other tasks.
+
+<!-- web-only -->
+## Inspect a recorded experiment {#recorded-run}
+
+::: {data-records="recorded-sampling"}
+:::
+<!-- /web-only -->
+
+## Keep the responses and the failures {#local-workflow}
+
+A model can read both dates correctly and still break a program that expects JSON. How often does the whole request succeed? This independent exercise asks for **both** mooring dates on every call. Try it from the extracted lesson folder with Ollama running locally and cloud features disabled. Replace the example tag with a locally installed chat model that supports structured output.
+
+```bash
+pixi run --locked python examples/experiments.py llama3.2:latest --trials 2 --save .local/dates.json
+pixi run --locked python examples/experiments.py --inspect .local/dates.json
+```
+
+The first command sends the same public notes six times to the local service. Look for three timing bars and the count of valid, verified replies at each temperature. The second command rereads the file without running the model. A null token count means the server didn’t supply it. A withheld response didn’t pass the two-date format check. It stays in the denominator. Only a correct pair passes verification.
+
+Open the JSON file in a text editor. Compare the two rounds in opposite order. A slow first request may reflect model loading. Try `--vary top_p` or `--vary top_k` with a fresh filename. Keep the model digest and prompt version fixed. A file that already exists is protected. Use a new name to preserve the earlier trial. These records contain public inputs but can still reveal details about your machine. Review before sharing.
 
 ## Make a real local request
 

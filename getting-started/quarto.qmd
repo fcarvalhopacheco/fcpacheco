@@ -19,6 +19,8 @@ The downloaded Quarto source includes website navigation and references. To try 
 
 Install the [Quarto CLI](https://quarto.org/docs/get-started/) for your platform. Use the extracted sampling folder and the [Pixi environment](pixi.qmd). Check the executable and the connection to Python.
 
+The ZIP supplies Python and Matplotlib. Install Quarto separately in the same operating system where you run Pixi. For a Windows lesson folder inside WSL, follow the Linux setup there.
+
 ```bash
 quarto --version
 pixi run --locked -e lab quarto check jupyter
@@ -62,6 +64,8 @@ pixi run --locked -e lab quarto render readings.qmd
 
 Open `readings.html`. Check the printed mean of **22.0 °C** and the increasing line. Replace 23 with 26 in the data, update the figure description and render again. The mean should be **23.0 °C**. A render recomputes numbers. You still have to check the written interpretation, units and alternative text.
 
-If the shell cannot find Quarto, reopen the terminal and try `quarto --version`. If a package is missing, recheck the interpreter and the `-e lab` part of the command. Keep the source, lock, input data, units and any random seed with the report. [Quarto’s Jupyter guide](https://quarto.org/docs/get-started/hello/jupyter.html) covers output options, figures and execution.
+The change between the first and last reading grew from 2 °C to 5 °C. A mean and a change answer different questions. Add `print(degrees[-1] - degrees[0])` after the existing print statement to check your interpretation. If the old result persists, save the source, check the render completed successfully, and refresh the correct HTML file. Keep the accompanying `readings_files` folder beside the HTML if one was created.
+
+If the shell cannot find Quarto, reopen the terminal and try `quarto --version`. If a package is missing, recheck the [Python interpreter selected by Quarto](https://quarto.org/docs/computations/python.html) and the `-e lab` part of the command. Keep the source, lock, input data, units and any random seed with the report. [Quarto’s Jupyter guide](https://quarto.org/docs/get-started/hello/jupyter.html) covers output options, figures and execution.
 
 Continue to [configuration and keys](keys.qmd) or [choose a workshop](../tutorials/index.qmd).

@@ -4,7 +4,7 @@ description: "Compare similar requests, test a privacy rule and use a local embe
 author: Fernando C. Pacheco
 subtitle: "October 28 · When should a router ask for clarification?"
 title-block-categories: false
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 content-id: routing
 lesson: routing
 kind: tutorial
@@ -43,7 +43,15 @@ A writing assistant can revise a sentence on a laptop or send a research questio
 
 **Change the score gap and inspect the proposed outbound message.** The browser uses invented vectors. The ZIP adds a real local encoder, a local chat model and an optional hosted request.
 
-No account or installation is needed for the notebook. Let it load Python, then run cells from the top with **Shift+Enter**. Use a current browser with an internet connection and keep private data and keys out of the notebook. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+**In your browser** · the notebook compares invented vectors and makes real policy decisions. [See a recorded run](#recorded-run) or [try the full local workflow](#local-workflow).
+
+::: {.callout-note collapse="true" title="Choose where to run the exercise"}
+**Run in browser** opens the complete editable notebook. Wait for Python to be ready, then press **Shift+Enter** from the first cell. Resources load on demand. Keep keys and private work out of browser storage. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
+
+**Download notebook** saves the cells only. **Lesson ZIP** includes Python files, examples and a locked Pixi environment. Initial setup downloads packages. The extension adds a real local text encoder, with optional chat after the routing decision. Run it from your own terminal. No account or model is needed to read the saved results.
+
+Only the explicit public example can request a hosted answer. It sends that question and may cost money.
+:::
 <!-- /web-only -->
 
 You’ll compare two similarity measures, set a minimum score and a minimum gap, and check a privacy rule separately. The examples use Python lists, sets and functions. The browser needs no model download.
@@ -257,6 +265,30 @@ Ethan Chung’s October 28 workshop split **explanations** to a local chat model
 In the workshop the original router got 11 of 12 cases right. A missing-file edit request had a 0.015 score gap, below 0.020. I added an example about changing a function to raise an exception without changing the evaluation requests or threshold.
 
 My October 31 captures show a gap of 0.022 on that request and 12 of 12 expected routes. A separate ambiguous request still prompted clarification. A dashboard showing two local turns and no gateway turns describes that session. It cannot prove which packets left the machine. More held-out examples are needed before using that threshold elsewhere.
+
+<!-- web-only -->
+## Inspect a recorded experiment {#recorded-run}
+
+::: {data-records="recorded-routing"}
+:::
+<!-- /web-only -->
+
+## Compare ten decisions {#local-workflow}
+
+This independent routing application uses one small test set with fixed labels. Each row compares a keyword rule, overlap between word sets and similarity between real embeddings. The encoder turns text into numbers. The chat model, if selected, writes an answer later. Try this from the extracted lesson folder with the indicated encoder installed in local Ollama. Leave cloud features disabled.
+
+```bash
+encoder=hf.co/nomic-ai/nomic-embed-text-v1.5-GGUF:Q4_K_M
+pixi run --locked python examples/routes.py "$encoder"
+pixi run --locked python examples/routes.py "$encoder" --expand
+pixi run --locked python examples/routes.py "$encoder" --case edit --chat llama3.2:latest
+```
+
+These commands use a macOS, Linux or WSL shell. Substitute a supported installed encoder tag, such as `embeddinggemma`, if needed. The first two commands send the examples and fixed questions to the local encoder. The second changes only the references. Before the last command install a compatible chat model. Only a local decision triggers local generation for that request.
+
+Find the mixed request. Which two intents compete? Read the best score and its margin over the runner-up. An unclear result should invite clarification. A restricted turn or its follow-up must stay on hold even if the winning intent is clear. Compare the decisions one by one before comparing totals. Thresholds that work for one encoder need fresh evaluation with another.
+
+For the separate optional hosted exercise, set an authorized model name in the command in place of `MODEL`. Only after reading the billing discussion below, use `pixi run --locked python examples/routes.py "$encoder" --case public --public-model MODEL --send`. Even this command needs a gateway decision. The credential prompt belongs in your local terminal. Check the proposed outbound payload before enabling any remote call.
 
 ## Optional local embeddings
 

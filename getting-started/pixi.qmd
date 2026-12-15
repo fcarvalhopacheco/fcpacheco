@@ -8,6 +8,8 @@ Python reads instructions from a script or a notebook cell. Some instructions us
 
 Here, `pixi.toml` names the tools and commands. `pixi.lock` records selected package builds for each target platform. Pixi creates project environments so that changing a tutorial does not require replacing your system Python.
 
+The lesson lock targets macOS 13 or newer on Intel and Apple silicon, and x86-64 Linux with glibc 2.28 or newer. Windows readers can use x86-64 [WSL 2](terminal.qmd). These are the platforms listed in the lock. The local examples here were checked on an Intel Mac. A [browser notebook](notebooks.qmd#browser) works independently of that lock.
+
 ## Install Pixi once
 
 Try `pixi --version`. If it is missing, choose an option from the [official installation guide](https://pixi.prefix.dev/latest/installation/).
@@ -37,6 +39,17 @@ pixi run --locked python -c "import sys; print(sys.version); print(sys.executabl
 
 The first line shows the Pixi version. On the next line, `pixi run` selects the environment, `--locked` requires that the lock agree with the manifest, and `python -c` asks the interpreter to run a short piece of code. Look for Python **3.12** and a program path inside the lesson’s `.pixi` folder. The exact last version number and path can differ.
 
+### Run a small scientific calculation
+
+These three temperatures in degrees Celsius are invented. Predict their average, then run
+
+```bash
+pixi run --locked python -c "from statistics import mean; print(mean([21, 22, 23]))"
+pixi run --locked python -c "import matplotlib; print(matplotlib.__version__)"
+```
+
+Expect `22`, then a Matplotlib version. Python includes `statistics`. The environment adds Matplotlib for the figures. If the first command works and the second fails, Python itself is running. Check that you are using the lesson’s interpreter before installing anything else. [Python’s introductory tutorial](https://docs.python.org/3.12/tutorial/introduction.html) explains numbers, expressions and lists.
+
 ## Run a script
 
 ```bash
@@ -46,6 +59,16 @@ pixi run --locked python downloads/sampling.py
 At the original settings, look for `A probability: 0.636409` and 1,273 draws of A. If a chart window opens, close it to let the program continue. A machine without a desktop may print the values without opening a window. The [notebook](notebooks.qmd#local) displays the figure inside the document.
 
 Copy `sampling.py` to `my-sampling.py` in the same folder using your file browser. Use a plain text editor to set the temperature in your copy to 2. Save and run `pixi run --locked python downloads/my-sampling.py`. The first probability should now be 0.428656. Compare the first number before you inspect the individual random draws.
+
+## Inspect saved model results {#saved-runs}
+
+Every complete lesson ZIP includes a small set of reviewed CPU trials. This command reads the saved responses and checks their consistency. It needs no model, account or network request once the environment is installed.
+
+```bash
+pixi run --locked python examples/recorded.py --lesson sampling
+```
+
+Look for **0/6** and **6/6**. The first replies included prose around the requested JSON. The second set used a rule limiting the output format. Add `--inspect` to read the exact prompts, dates, model identifiers and token counts. If the checksum fails, keep your edits and extract a fresh lesson in a separate folder. Compare its results before trusting the altered file.
 
 ## Why keep an environment?
 
@@ -58,6 +81,7 @@ The **manifest** (`pixi.toml`) describes requirements. The **lock** (`pixi.lock`
 - **No manifest found** · Run `pwd` and `ls`. Look for `pixi.toml` alongside `downloads` and `examples`. You may be one directory too high or too low.
 - **Lock out of date** · Extract a fresh copy of both files into a different folder. Preserve your edited script. Avoid changing package versions until you have reproduced the original example.
 - **ModuleNotFoundError** · Running `python` by itself may select a different interpreter. Compare its path with the one above. Use the project command for every experiment.
+- **No plot window** · Matplotlib may be using a [non-interactive backend](https://matplotlib.org/stable/users/explain/figure/backends.html). Open the notebook to see the chart or add `fig.savefig("sampling.png")` before `plt.show()` in your copy. Choose a fresh filename to avoid replacing an earlier figure.
 - **Platform unsupported** · The lock covers Intel and Apple silicon Macs and x86-64 Linux. On an x86-64 Windows PC use [WSL 2](terminal.qmd). The [browser experiment](../tutorials/sampling/index.qmd#try-a-new-shortlist) is another way to try the calculation.
 
 A **task** is a named command in the manifest. [Run a notebook](notebooks.qmd#local) to try the optional `notebook` task, or read the [Pixi run reference](https://pixi.prefix.dev/latest/reference/cli/pixi/run/).

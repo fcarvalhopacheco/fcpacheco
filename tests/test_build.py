@@ -158,6 +158,24 @@ def test_standalone_download(tmp_path, lesson):
         env={**os.environ, "MPLBACKEND": "Agg"},
     )
     assert bundles.RESULT[lesson] in result.stdout
+    replay = subprocess.run(
+        [sys.executable, "-I", "examples/recorded.py", "--inspect", "--lesson", lesson],
+        cwd=folder,
+        check=True,
+        text=True,
+        capture_output=True,
+        timeout=15,
+    )
+    assert "libllama" in replay.stdout
+    for name in lessons.EXAMPLES[lesson]:
+        if name in {"ctd", "routes", "experiments", "tracing"}:
+            subprocess.run(
+                [sys.executable, f"examples/{name}.py", "--help"],
+                cwd=folder,
+                check=True,
+                capture_output=True,
+                timeout=15,
+            )
 
 
 def test_only_reviewed_inputs():

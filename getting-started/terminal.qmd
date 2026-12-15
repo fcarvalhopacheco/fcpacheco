@@ -8,6 +8,10 @@ A file browser shows a folder as a window full of names and icons. A **terminal*
 
 Download [sampling.zip](../downloads/sampling.zip){download="sampling.zip"}. A ZIP file is a package. Extract it first. Open the resulting **sampling** folder in Finder or File Explorer. Look for `README.md`, `pixi.toml`, `pixi.lock`, `downloads` and `examples`. Some extraction tools put the folder inside a second folder with the same name.
 
+## Which file should I open?
+
+Start with `README.md` in a text editor. Keep the two Pixi files together. The [Python guide](pixi.qmd) uses them to install the versions for your computer. The `examples` folder holds the optional local programs. A ZIP contains one lesson, so the other workshops need their own ZIPs.
+
 ## Find the same folder in a terminal
 
 In the examples, type only the text in a code block. Press Return or Enter after each line. Prompts such as `$`, `%` and `PS>` may appear on your screen automatically.
@@ -15,7 +19,7 @@ In the examples, type only the text in a code block. Press Return or Enter after
 ::: {.panel-tabset}
 ### macOS
 
-Use **Command+Space**, search for **Terminal** and press Return. Type `cd` and a space, drag the extracted folder into the window and press Return. Or, if the folder is in Downloads, use
+Use **Command+Space**, search for **Terminal** and press Return. Type `cd` and a space, [drag the extracted folder into the window](https://support.apple.com/guide/terminal/drag-items-into-a-terminal-window-trml106/mac) and press Return. Or, if the folder is in Downloads, use
 
 ```bash
 cd "$HOME/Downloads/sampling"
@@ -25,7 +29,7 @@ ls -a
 
 ### Linux
 
-Open **Terminal** from the applications menu. In many file browsers you can also right-click the extracted folder and choose **Open in Terminal**. If your Downloads folder has a different name, adjust the first command.
+Open **Terminal** from the applications menu. In many file browsers you can also right-click the extracted folder and choose **Open in Terminal**. If your Downloads folder has a different name, adjust the first command. [Ubuntu’s command line tutorial](https://documentation.ubuntu.com/desktop/en/latest/tutorial/the-linux-command-line-for-beginners/) covers common folder commands.
 
 ```bash
 cd "$HOME/Downloads/sampling"
@@ -43,7 +47,7 @@ Get-Location
 Get-ChildItem -Force
 ```
 
-For the locked Python environment use [Windows Subsystem for Linux (WSL 2)](https://learn.microsoft.com/en-us/windows/wsl/install) on an x86-64 PC. An administrator can install it with `wsl --install` on supported Windows versions. Follow the restart and Ubuntu account prompts. Windows and Linux have different home directories. From your Ubuntu terminal, `explorer.exe .` opens the current Linux folder in Explorer. Extract a copy there and follow the Linux instructions.
+For the locked Python environment use [Windows Subsystem for Linux (WSL 2)](https://learn.microsoft.com/en-us/windows/wsl/install) on an x86-64 PC. An administrator can install it with `wsl --install` on supported Windows versions. Follow the restart and Ubuntu account prompts. Windows and Linux have different home directories. From your Ubuntu terminal run `cd`, then [`explorer.exe .`](https://learn.microsoft.com/en-us/windows/wsl/filesystems) to open the Linux home folder in Explorer. Extract a copy there. If it creates a `sampling` folder directly in your Linux home, use `cd "$HOME/sampling"` inside Ubuntu.
 :::
 
 The first line changes the **working directory**, the starting place for commands. The second prints its path. Check that it ends in `sampling`. The last lists files, including hidden entries. Seeing extra entries such as `.` and `..` is normal.

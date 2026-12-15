@@ -9,11 +9,22 @@ toc: false
 
 [Open the sampling experiment](../tutorials/sampling/index.qmd#try-a-new-shortlist){.btn .btn-primary}
 
-1. Choose **Run Python**. Your browser downloads the calculator. Wait for the first bar, labeled A, to read **63.64%**.
+1. Choose **Run Python** once. Your browser loads the calculator. Wait for **Completed** and look for **63.64%** beside A.
 2. Set **Temperature** to 2. Press **Run Python** again. The bar should shrink to **42.87%**.
-3. Now set **Top-k** to 1. This time A gets **100%**. Which setting eliminated the other choices?
+3. Set **Top-k** to 1 and run again. A gets **100%**. Which setting eliminated the other choices?
 
-You just ran Python. The sliders change a small mathematical model of a choice between five letters. To see how the calculation works, [open the notebook](../labs/notebooks/index.html?path=sampling.ipynb){data-noresolveinput="true"}. This first visit needs an internet connection. There’s no sign-up or key.
+The controls change a calculation based on five invented scores. If Python cannot load, compare the [worked chart](../tutorials/sampling/index.qmd#fig-distribution) and its explanation. For a second experiment, [check a simulated answer](../tutorials/evaluations/index.qmd#check-an-answer). Choose **Reversed meaning** and see which checks miss the word “never.”
+
+## Choose how to learn
+
+| I want to… | Choose | What happens |
+|:--|:--|:--|
+| Change a parameter | **Run Python** | The page runs a calculation in this tab. |
+| Edit the code | [Run in browser](../labs/notebooks/index.html?path=sampling.ipynb){data-noresolveinput="true"} | A separate notebook editor loads its own Python session. |
+| Keep a file | **Download notebook** | You get a clean starting notebook. To save your edits, download from inside the editor. |
+| Work on my computer | **Lesson ZIP** | You get the notebook, script, examples, saved trials and environment instructions. |
+
+: No account is needed for these choices. The first browser run and local environment setup need an internet connection.
 
 ## Keep your own experiment
 
@@ -29,4 +40,4 @@ Only interested in browser notebooks? Go straight to [the notebook controls](not
 
 ## Try a real language model
 
-Start with [running a local model](models.qmd) if you have enough disk space and memory. Review [accounts, costs and credentials](keys.qmd) before choosing a remote service. The four [workshops](../tutorials/index.qmd) explain which experiments each option supports.
+Start by [inspecting saved results](pixi.qmd#saved-runs) from a local model. Then [run a model on your computer](models.qmd) if you have enough disk space and memory. Review [accounts, costs and credentials](keys.qmd) before choosing a remote service. The four [workshops](../tutorials/index.qmd) explain which experiments each option supports.

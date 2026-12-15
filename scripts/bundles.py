@@ -35,7 +35,7 @@ def members(slug):
     yield "README.md", instructions.encode()
     for name in ("pixi.toml", "pixi.lock"):
         yield name, (folder / name).read_bytes()
-    files = [ROOT / "LICENSE"]
+    files = [ROOT / "LICENSE", ROOT / "examples/recorded.json"]
     files.extend(ROOT / f"examples/{name}.py" for name in EXAMPLES[slug])
     files.extend(OUT / f"{slug}.{ext}" for ext in ("qmd", "ipynb", "py"))
     files.extend(OUT / f"{name}.py" for name in MODULES.get(slug, {}))
