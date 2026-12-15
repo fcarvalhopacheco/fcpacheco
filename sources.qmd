@@ -21,6 +21,12 @@ For the teaching software, [CITATION.cff](CITATION.cff) supplies a version and a
 - The personal avatar was created with DALL·E for the [original blog](blog/my-first-post/index.qmd). The HOT Forecast logo comes from the [project](https://hahana.soest.hawaii.edu/hot/Dreamweaver/hot-forecast/). Both are used for this portfolio with permission.
 - The [human review diagram](academic/ics601/david-lim/index.qmd#fig-review) is Fernando’s interpretation of David Lim’s discussion. The sampling chart is generated from the invented scores printed in the lesson. The remaining numerical exercises use synthetic fixtures.
 
+## Fieldwork and operational reports
+
+The [participant lists](https://hahana.soest.hawaii.edu/hot/participants.html) identify HOT sailings. The [chief scientist list](https://hahana.soest.hawaii.edu/hot/participants5.html) and individual report covers identify leadership. The cruise log describes team operations from the reports. Its station map uses reference positions.
+
+Processing entries follow the names and issue dates printed on individual reports in the [HOT processing index](https://hahana.soest.hawaii.edu/hot/proc_reports/proc_reports.html) and [WHOTS cruise library](https://www.soest.hawaii.edu/WHOTS/cruise_reports.html). A byline can include someone who worked on samples back in the lab. The [UFSC thesis record](https://repositorio.ufsc.br/handle/123456789/157326?show=full) supplies the repository issue date for the undergraduate work.
+
 ## Class work and software
 
 Ethan Chung’s ICS 601 workshop notebooks, starter materials and course guidance inform the curriculum. The [course portfolio](academic/ics601/index.qmd) credits the speakers and distinguishes Fernando’s scribe from his shorter personal reflections. Scott Nicolas reviewed the David Lim scribe. Paul Wozniak wrote the scribe relevant to the classroom evaluation example. Their documents are not distributed.

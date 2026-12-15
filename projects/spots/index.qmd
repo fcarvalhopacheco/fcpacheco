@@ -15,7 +15,7 @@ related-projects: [hot, cf, mets]
 image: ../../downloads/spots.svg
 image-alt: First and last years and visit counts for 12 ocean time-series programs.
 status: reviewed
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 topics: [observations, data]
 categories: [Oceanography, Data management]
 rights: All rights reserved except SPOTS Table 1 data adapted under CC BY 4.0.
@@ -24,6 +24,8 @@ rights: All rights reserved except SPOTS Table 1 data adapted under CC BY 4.0.
 A column headed “oxygen” looks familiar across research programs. Is it a sensor reading or an analysis of water collected in a bottle? Is the amount given per litre or per kilogram? That difference alone can change a comparison.
 
 The **Synthesis Product for Ocean Time Series (SPOTS)** pilot brought ship-based observations from 12 programs into a common format [@spots-paper]. I was part of the group that compiled or supplied original data and metadata. Nico Lange, Toste Tanhua and Björn Fiedler led the pilot. The [article](https://essd.copernicus.org/articles/16/1901/2024/) includes a map of the sites and describes the team’s contributions.
+
+The twelve records in this version share just **three calendar years**. Even within those years they sampled different seasons and depths. The [calculation below](#shared-years) is a first check before looking for comparable observations.
 
 ## Which years can we compare?
 
@@ -35,7 +37,7 @@ I selected the site names, year ranges and visit counts from [Table 1 of Lange e
 
 The two North Pacific records at ALOHA and K2 overlap from 1999 to 2019 in @fig-spots. ALOHA has roughly monthly sampling in this compilation. K2 typically has one to three cruises a year. Even if the two sites had identical seasonal cycles, sampling one only in summer could give a misleading difference between their annual means.
 
-## Try the comparison in Python
+## Try the comparison in Python {#shared-years}
 
 Download the small CSV above and run this example in the same directory. It uses only the Python standard library. The latest start and earliest end give the range shared by **all 12** records.
 
@@ -56,7 +58,7 @@ You should get `2013 2015 3`. That gives us three calendar years to investigate.
 
 The [BCO-DMO archive, version 2](https://www.bco-dmo.org/dataset/896862) contains the observations and parameter definitions [@spots-data]. To compare dissolved oxygen, I would start by matching sampling seasons and pressure intervals. Then I would check how each program handled the following differences.
 
-- **Names and units.** Local column names can differ. Converting a value per unit volume to one per unit mass requires the appropriate water density.
+- **Names and units.** Local column names can differ. Converting a value per unit volume to one per unit mass requires the appropriate water density. [Try matching a name to its units](../cf/index.qmd#check-metadata) with a phosphorus example.
 - **Instruments and methods.** A sensor profile can resolve a thin layer that falls between bottle depths. Method descriptions help identify differences in resolution, calibration or detection limits.
 - **Flags.** Look up the meaning of each flag before deciding which samples to include. Keep the selection criteria with the dataset version and the code.
 

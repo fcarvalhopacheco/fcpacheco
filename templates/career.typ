@@ -100,7 +100,7 @@
   text(font: sans, size: 11.5pt, fill: accent, info.label + " · Oceanography and scientific computing")
   parbreak()
   small([
-    Honolulu, Hawaiʻi  ·  #link("mailto:" + info.email, info.email)
+    Honolulu, Hawaiʻi  ·  #link(data.site + "about.html#contact", "Contact and profiles")
     #if short [ · #link(info.profiles.first().url, "github.com/" + info.profiles.first().username)] else [
       · #link(info.profiles.at(1).url, "ORCID " + info.profiles.at(1).username)
       · #link(info.profiles.first().url, "GitHub") · #link(info.profiles.last().url, "Scholar")

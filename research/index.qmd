@@ -24,7 +24,7 @@ listing:
 ::: {.research-intro}
 Before a cruise I look at forecasts to see what we might encounter at sea. Back in the lab I might spend a day looking into a difference between two measurements of the same water. Both questions lead me to the software and methods behind the numbers.
 
-[My HOT cruise history](../projects/hot/index.qmd#cruises) · [Station map](#stations) · [Publications and data](../publications/index.qmd)
+[My HOT cruise history](../projects/hot/index.qmd#cruises) · [Station map](#stations) · [Publications and reports](../publications/index.qmd)
 :::
 :::::
 

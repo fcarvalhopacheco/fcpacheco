@@ -19,9 +19,15 @@ listing:
     description: Research notes and technical writing.
 ---
 
+I started this blog by writing down how I built it. The [original Hugo post](my-first-post/index.qmd) keeps that setup and its revision history. This site now uses Quarto. You can [build a small page with a calculation](../getting-started/quarto.qmd) using the tools I use here.
+
 [RSS feed](index.xml) · [Browse all writing by year](../archive/index.qmd) · [Topics](../topics/index.qmd) · [Tags](../tags/index.qmd)
 
 ::: {#posts}
 :::
 
-For the latest coursework and executable examples, see the [academic portfolio](../academic/ics601/index.qmd) and [tutorials](../tutorials/index.qmd).
+## Elsewhere in my notes
+
+- [Back from sea](../projects/hot/index.qmd#salinity) follows one measurement from station planning to quality control.
+- [Looking for mistakes](../academic/ics601/david-lim/index.qmd#my-reflection) starts with a question I asked in a seminar. You can [try grading a wrong answer](../tutorials/evaluations/index.qmd#check-an-answer).
+- [Combining time series](../projects/spots/index.qmd) uses a short Python calculation to find the years shared by twelve sampling programs.

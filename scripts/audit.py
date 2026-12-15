@@ -53,16 +53,16 @@ ARCHIVE = "downloads/portfolio-source.zip"
 LITE_CONFIG_SHA = "745bd7a99f0e3eaefe78e33841665c200df526487b2f0a2b76ac0a2b2c6aeae5"
 
 
-def inspect(name, payload, public_email, vendor=False):
+def inspect(name, payload, *, vendor=False):
     if CREDENTIAL.search(payload):
         raise ValueError(f"Possible credential in {name}. Inspect privately.")
     if vendor or b"\x00" in payload[:512]:
         return
     if PRIVATE.search(payload):
         raise ValueError(f"Private path or address in {name}. Inspect privately.")
-    # JSON strings can include a literal escaped newline before a public address.
+    # No contact-address exception in a public page, PDF or source download.
     addresses = EMAIL.findall(payload.replace(b"\\n", b" ").replace(b"\\t", b" "))
-    if any(address.lower() != public_email for address in addresses):
+    if addresses:
         raise ValueError(f"Unreviewed email address in {name}")
 
 
@@ -89,7 +89,6 @@ def verify_downloads(site):
 def audit(site=SITE):
     if site.is_symlink() or not site.is_dir():
         raise ValueError("Invalid site directory")
-    contact = read_records()[0]["basics"]["email"].lower().encode()
     expected = (lessons.BUILD / "lite-files.sha256").read_text()
     if lessons.lite_digest(site / "labs") != expected:
         raise ValueError("Rendered JupyterLite tree differs from the generated workspace")
@@ -114,7 +113,7 @@ def audit(site=SITE):
             payload = archive.read(name)
             if payload != source.read_bytes():
                 raise ValueError(f"Source artifact is stale: {name}")
-            inspect(name, payload, contact, vendor="/fonts/" in name)
+            inspect(name, payload, vendor="/fonts/" in name)
     for slug in lessons.LESSONS:
         with ZipFile(site / f"downloads/{slug}.zip") as archive:
             entries = {f"{slug}/{key}": data for key, data in bundles.members(slug)}
@@ -123,7 +122,7 @@ def audit(site=SITE):
             for key, data in entries.items():
                 if archive.read(key) != data:
                     raise ValueError(f"Stale lesson file {key}")
-                inspect(key, data, contact)
+                inspect(key, data)
     allowed = {n.removeprefix("portfolio/") for n in sources}
     notebooks = {
         f"{folder}/{slug}.ipynb"
@@ -166,7 +165,7 @@ def audit(site=SITE):
             if name not in PDFS:
                 raise ValueError(f"Unapproved document {name}")
             pdf = PdfReader(file)
-            inspect(name, str(pdf.metadata).encode(), contact)
+            inspect(name, str(pdf.metadata).encode())
             if pdf.attachments:
                 raise ValueError(f"Embedded attachments in {name}")
             text = "\n".join(page.extract_text() for page in pdf.pages)
@@ -175,7 +174,7 @@ def audit(site=SITE):
                 for page in pdf.pages
                 for a in page.get("/Annots", [])
             ]
-            inspect(name, (text + "\n" + "\n".join(uris)).encode(), contact)
+            inspect(name, (text + "\n" + "\n".join(uris)).encode())
         elif not vendor:
             if parts[0] in ("assets", "data") and name not in allowed:
                 raise ValueError(f"Unapproved resource {name}")
@@ -200,7 +199,7 @@ def audit(site=SITE):
             )
             if name not in infrastructure | allowed | notebooks | LESSON_ZIPS and not derived:
                 raise ValueError(f"Unexpected artifact {name}")
-        inspect(name, file.read_bytes(), contact, vendor or "/fonts/" in name)
+        inspect(name, file.read_bytes(), vendor=vendor or "/fonts/" in name)
     print(
         f"Audited {total} public files ({size:,} bytes), {len(sources)} source files, "
         f"{len(LESSON_ZIPS)} lesson ZIPs and {len(PDFS)} PDFs."

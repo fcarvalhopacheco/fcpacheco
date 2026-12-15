@@ -13,7 +13,7 @@ related-projects: [hot, hot-forecast]
 image: ../../downloads/whots-depths.svg
 image-alt: Depths of selected temperature, conductivity and current instruments on the WHOTS-19 mooring.
 status: reviewed
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 categories: [Oceanography, Scientific computing]
 topics: [observations, methods]
 rights: All rights reserved
@@ -46,6 +46,12 @@ The [shipboard methods in Data Report 18](https://whots-annual-report.readthedoc
 ## Read the observations
 
 I’m the first author of [Data Report 19](https://doi.org/10.5281/zenodo.17957338) [@whots19]. It covers the 2023–24 deployment and brings the ship and mooring measurements together. The [WHOTS data archive](https://www.soest.hawaii.edu/whots/wh_data.html) organizes records by deployment. The [document library](https://www.soest.hawaii.edu/whots/documents.html) includes the methods needed to interpret them.
+
+## Keeping the record usable
+
+A report is also a software project. I’ve helped maintain the [online annual reports](https://github.com/hot-dogs/whots-annual-report/commit/f86067c0cf7c2bb8094e9b4d7091c9377110b526) and worked on [metadata tools](https://github.com/hot-dogs/whots-metadata/commit/5e1cb3e93b754b014498b142c56773359c33a96c) and [report templates](https://github.com/hot-dogs/whots-cookiecutters/commit/083f27e2e74d3645c31afc2316a8f414fe511e53) with the team. A change to a table can be as important to a reader as a change to a plot. For example, a conductivity record can only be traced to the right instrument if the deployment information stays with it.
+
+To see how the pieces fit together, compare the [WHOTS-19 thermosalinograph report](../../publications/index.qmd#whots-tsg-19) with the annual report. One describes the ship’s underway instrument. The other brings several sources of measurements into the year-long record.
 
 ::: {data-records="related-whots"}
 :::

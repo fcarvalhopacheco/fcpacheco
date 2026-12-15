@@ -24,6 +24,10 @@ How do people decide whether an AI system is useful, whether it works and who ca
 
 For my final project I compared satellite images taken at different times along the coast of southern Santa Catarina. I used the shapes and features visible in those images to classify ocean beaches by their morphodynamic state, the way beach form and coastal processes interact.
 
+I looked at **356 satellite images of 32 beaches** between Pinheira and Farol de Santa Marta, covering about 80 km of coast. The images spanned 2003–2015. Some of the things I could pick out were sandbars, beach cusps and features associated with rip currents. An image can show a possible channel through the bars. It can’t tell me how fast water was moving through it.
+
+[Read my thesis in Portuguese](https://repositorio.ufsc.br/handle/123456789/157326) · [Download the citation](../publications/index.qmd#ufsc-beaches)
+
 Earlier, I worked on the grain size and composition of marine sediments at the Coastal Oceanography Laboratory. On the *Solancy Moura* I helped operate the CTD and collect water samples on the continental shelf. My work on sediment characteristics near the Arvoredo reserve appears in the [2011 conference record](../publications/index.qmd#abequa-arvoredo).
 
 I also supported students in **Oceanographic Data Analysis** as a teaching assistant, from plotting observations to testing hypotheses and fitting regressions. At the Maritime Hydraulics Laboratory I used MATLAB to examine changes in sea surface temperature across the southwest Atlantic from 2002 to 2012.
@@ -39,6 +43,8 @@ My CNPq-funded exchange included physical oceanography, environmental change, ge
 In *Field Techniques in Marine Science* I planned and carried out a project on what the incoming tide transports through Emu Point. We measured tides, sampled suspended particles and followed drifters from a boat. I used a CTD and a handheld echo sounder in the field, then Excel and MATLAB for the analysis.
 
 Those measurements answer different questions. A drifter follows moving water. A water sample tells us how much material was suspended at a particular place and time. Relating the two requires knowing where and when we sampled. That same issue comes up when [comparing ship and mooring observations](../projects/whots/index.qmd) in Hawaiʻi.
+
+One way to revisit this question is to put the tide measurements, drifter positions and bottle collection times on the same clock. Did an increase in suspended material coincide with water moving through the channel? That comparison would still need the original sampling times and an estimate of the uncertainty in each observation.
 
 ## Further coursework and training {#training}
 

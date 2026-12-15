@@ -328,3 +328,17 @@ def test_cruise_anchor_and_identity():
         assert row["data-vessel"] == trip["vessel"]
         assert row["data-year"] == trip["start_month"][:4]
         assert trip["id"] in row.select_one("summary").get_text()
+
+
+def test_home_features_have_independent_links():
+    home = html("index.html")
+    projects = sorted(
+        (frontmatter(p) for p in (ROOT / "projects").glob("*/index.qmd")),
+        key=lambda item: item.get("order", 0),
+    )
+    visible = [p for p in projects if p.get("status") == "reviewed" and not p.get("draft")]
+    expected = [p["project-id"] for p in visible[:2]]
+    assert [a["href"].split("/")[-2] for a in home.select(".home-projects h3 a")] == expected
+    chosen = read_records()[0]["selection"]["homepage"]
+    assert [a["href"].split("#")[-1] for a in home.select(".home-pubs h3 a")] == chosen
+    assert home.select_one('.home-projects img[src$="aloha-waves.svg"][loading=lazy]')

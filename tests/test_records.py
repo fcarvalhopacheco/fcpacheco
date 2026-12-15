@@ -170,9 +170,12 @@ def test_pdf_text_links_and_tags(kind):
         for p in reader.pages
         for a in p.get("/Annots", [])
     ]
-    for field in ("label", "name", "email"):
+    for field in ("label", "name"):
         assert plain(person["basics"][field]) in text
-    assert "mailto:" + person["basics"]["email"] in links
+    assert "email" not in person["basics"]
+    assert not any(link.lower().startswith("mailto:") for link in links)
+    assert BASE + "about.html#contact" in links
+    assert "contactandprofiles" in text
     assert "marineresearchassociateiii" in text and "hotemployment" in text
     for r in pubs:
         if kind == "cv" or r["id"] in person["selection"]["resume"]:
@@ -276,8 +279,10 @@ def test_datacite_comparison_keeps_source_byline_and_flags_title_changes():
 
 
 def test_privacy_check_detects_unapproved_inputs():
-    permitted = b"editor" + b"@example.org"
+    former_contact = b"editor" + b"@example.org"
     for sample in (
+        former_contact,
+        b"x" * 10000 + b" " + former_contact,
         b"guest" + b"@example.org",
         b"/home/" + b"user/record",
         b"sk-" + 30 * b"x",
@@ -285,8 +290,8 @@ def test_privacy_check_detects_unapproved_inputs():
         b"10." + b"40.30.20",
     ):
         with pytest.raises(ValueError):
-            inspect("fixture", sample, permitted)
-    inspect("fixture", permitted, permitted)
+            inspect("fixture", sample)
+    inspect("fixture", b"Public professional profiles")
 
 
 def test_new_catalog_entry_reaches_derived_views(tmp_path, monkeypatch):

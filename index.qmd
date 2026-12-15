@@ -37,11 +37,11 @@ listing:
 Oceanography & scientific computing
 :::
 
-# Fernando C. Pacheco {.unlisted .unnumbered}
+# Fernando C. [Pacheco]{.family-name} {.unlisted .unnumbered}
 
-I’m an oceanographer from Brazil working with the [Hawaiʻi Ocean Time-series program](projects/hot/index.qmd) at the University of Hawaiʻi at Mānoa. I went from studying coastal environments in southern Brazil and Western Australia to collecting open-ocean observations in Bermuda and Hawaiʻi.
+I’m a Brazilian oceanographer working with the [Hawaiʻi Ocean Time-series program](projects/hot/index.qmd) at the University of Hawaiʻi at Mānoa. I go to sea, measure the salinity of water samples and write software to check the observations we bring back.
 
-Somewhere along the way I got just as interested in the instruments, software and computers behind the measurements. These days I’m also studying [applied computing](academic/index.qmd) and exploring how AI can help with everyday research questions.
+My work took me from [beaches in southern Brazil](academic/index.qmd#ufsc) and [tides in Western Australia](academic/index.qmd#emu-point) to the open ocean in Bermuda and Hawaiʻi. Somewhere along the way I got just as interested in the instruments and computers behind the measurements. These days I’m also studying [applied computing](academic/index.qmd).
 
 ::: {.profile-links}
 [ICS 601 portfolio](academic/ics601/index.qmd){.btn .btn-primary .term-link}
@@ -58,7 +58,7 @@ Somewhere along the way I got just as interested in the instruments, software an
 ![](downloads/stations.svg){alt="Station ALOHA is north of Oʻahu, Kaena northwest and Kahe just west." width="790"}
 
 ::: {.small-note}
-[View larger map](downloads/stations.svg) · [Station coordinates and sources](research/index.qmd#stations)
+[Enlarge the map](downloads/stations.svg) · [Station coordinates and sources](research/index.qmd#stations)
 :::
 ::: {data-records="sailings"}
 :::
@@ -94,7 +94,7 @@ How do you check an AI agent’s work when you’re still learning the subject? 
 ::: {data-records="projects"}
 :::
 
-[Explore research and projects](research/index.qmd)
+[Explore the cruise log](projects/hot/index.qmd#cruises) · [All research projects](research/index.qmd)
 :::::
 
 ::: {.home-pubs}
@@ -103,7 +103,7 @@ How do you check an AI agent’s work when you’re still learning the subject? 
 ::: {data-records="selected"}
 :::
 
-[All publications and datasets](publications/index.qmd)
+[Papers, datasets and processing reports](publications/index.qmd)
 :::
 ::::::
 
@@ -123,7 +123,7 @@ How do you check an AI agent’s work when you’re still learning the subject? 
 ::: {#recent-writing}
 :::
 
-[Writing archive](archive/index.qmd)
+[Writing archive](archive/index.qmd) · [Browse by topic](topics/index.qmd)
 ::::
 :::::
 ::::::::

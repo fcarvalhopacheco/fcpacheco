@@ -296,6 +296,12 @@ def projects(posts, publications):
                 f"### [{item['title']}](projects/{key}/index.qmd) {{.unlisted}}\n\n"
                 f"{item['description']}"
             )
+            if key == "hot-forecast":
+                featured[-1] += (
+                    "\n\n![Significant wave height at Station ALOHA in a historical NOAA forecast.]"
+                    "(downloads/aloha-waves.svg){.field-preview loading=lazy "
+                    'fig-alt="Wave height falls from 3.97 m to 2.29 m, then rises to 2.41 m."}'
+                )
     (INC / "_projects.md").write_text("\n\n".join(featured) + "\n", encoding="utf-8")
 
 
@@ -305,7 +311,7 @@ def sailings():
     hot = {key: trip for key, trip in trips.items() if trip["program"] == "HOT"}
     totals = expeditions.annual(hot)
     through = max(int(row["cruise"]) for row in hot.values())
-    label = f"My HOT cruises by year through HOT-{through}"
+    label = f"My cruises through HOT-{through} · {len(hot)} in all"
     bars = [
         f'<li><span>{year}</span><b style="--trips:{totals[year]}">{totals[year]}</b></li>'
         for year in range(min(totals), max(totals) + 1)

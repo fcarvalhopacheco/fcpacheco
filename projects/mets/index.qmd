@@ -12,7 +12,7 @@ project-url: https://www.us-ocb.org/new-report-fair-data-for-ocean-time-series/
 related-projects: [cf, spots, hot]
 related-tutorials: [evaluations]
 status: reviewed
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 categories: [Oceanography, Data management]
 topics: [data, methods]
 rights: All rights reserved
@@ -21,6 +21,8 @@ rights: All rights reserved
 Imagine looking for programs that sampled dissolved oxygen in the North Pacific in 2014. You know the variable, the region and the year. You might have no idea what each lab calls its oxygen column or where the files are archived.
 
 The **Marine Ecological Time Series Research Coordination Network (METS-RCN)** brought scientists and data managers together to work on problems like this. One goal is to make records easier to find, access, combine and reuse, the four ideas behind the [FAIR principles](https://www.go-fair.org/fair-principles/).
+
+I worked on mapping measurement names from HOT to the [CF vocabulary](../cf/index.qmd). I also helped write the network’s [FAIR data report](../../publications/index.qmd#mets-report). Here is how those two activities connect.
 
 ## My part in the discussion
 
@@ -41,6 +43,16 @@ The network’s [Schema.org example, version 1.0.0](https://github.com/BCODMO/ME
 3. A Python notebook translates those links into JSON-LD, a format for publishing machine-readable relationships on the web. [Schema.org’s Dataset vocabulary](https://schema.org/Dataset) supplies properties for measured variables, coverage and access.
 
 Try following those links in an actual archive. Open [SPOTS at BCO-DMO](https://www.bco-dmo.org/dataset/896862). Find the version and DOI, then look for the oxygen parameter and its units. The [site histories](../spots/index.qmd) help narrow down where to look in 2014. Only the sample records can establish whether a particular station and depth had a usable oxygen result that year.
+
+## Follow one measurement
+
+::: {.measurement-path}
+1. **What was measured?** Start with the quantity and the units. Dissolved oxygen per kilogram and per litre need different descriptions.
+2. **Where is the record?** Follow the dataset identifier to a versioned file. Use the cruise, station, cast and sample identifiers to locate the row.
+3. **Can I use it?** Read the method and quality flag. A catalog match can take you to a file even when the bottle sample you need is missing.
+:::
+
+This is a way to read a record. The network’s shared schema and conversion code belong to the team credited in the repository.
 
 ## A question for retrieval systems
 

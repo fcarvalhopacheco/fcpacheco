@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 
 import catalog
 from catalog import INC, OUT, ROOT, byline, dump, human, primary, read_records, venue
+from metadata import BASE
 
 ACADEMIC = "fernando-pacheco-cv"
 RESUME = "fernando-pacheco-resume"
@@ -129,7 +130,7 @@ def cv_views(career, pubs):
     sections = {
         "summary": [
             intro["summary"],
-            f"[{intro['email']}](mailto:{intro['email']}) · Honolulu, Hawaiʻi",
+            "[Contact and profiles](../about.qmd#contact) · Honolulu, Hawaiʻi",
         ],
         "work": work,
         "education": edu,
@@ -163,7 +164,7 @@ def cv_views(career, pubs):
 
 
 def pdf_input(career, pubs):
-    data = dict(career)
+    data = dict(career, site=BASE)
     for key in ("education", "work"):
         data[key] = [dict(r, dates=dates(r)) for r in career[key]]
     for key in ("cruises", "activities", "training", "presentations"):

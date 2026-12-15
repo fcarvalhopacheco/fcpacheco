@@ -15,9 +15,15 @@ quality control, shared vocabularies and research infrastructure.
 
 [Research and fieldwork](research/index.qmd) · [Academic portfolio](academic/index.qmd) · [CV and résumé](cv/index.qmd)
 
+## From the beach to the open ocean
+
+In southern Brazil I looked at how the shapes of beaches changed between satellite images. At [Emu Point in Western Australia](academic/index.qmd#emu-point) I followed drifters through a channel during the incoming tide. In Bermuda I worked with the Bermuda Atlantic Time-series Study and on Hydrostation S cruises. In Hawaiʻi I keep going back to [Station ALOHA](research/index.qmd#stations).
+
+One of the questions that follows me back to shore is [why a bottle sample and a CTD measurement differ](projects/hot/index.qmd#salinity). The answer may be in the calibration history, the timing of the bottle closure or the way the water changed while we sampled it. A person reading the data years later needs those details too.
+
 ## Contact
 
-For research and professional inquiries, email [fernando.pacheco@hawaii.edu](mailto:fernando.pacheco@hawaii.edu).
+Use the profiles below to find my publications and research software. For a correction to this site or a reproducibility question, [open an issue on GitHub](https://github.com/fcarvalhopacheco/fcpacheco/issues). Issues are public. Please keep personal details and unpublished data out of them.
 
 ::: {data-records="profiles"}
 :::

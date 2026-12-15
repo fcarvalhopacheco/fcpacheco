@@ -12,9 +12,9 @@ DX = WIDTH / (EAST - WEST)
 DY = DX / cos(radians(22))
 HEIGHT = round((NORTH - SOUTH) * DY)
 PAPER = "#eef6ed"
-GRID = "#3b6472"
-LAND = "#97cfc3"
-DOT = "#ffbe70"
+GRID = "#325966"
+LAND = "#a2d3bf"
+DOT = "#ffc06b"
 
 
 def position(lon, lat):
@@ -54,7 +54,16 @@ def draw():
     def line(x1, y1, x2, y2, color=GRID, **kw):
         mark("line", x1=x1, x2=x2, y1=y1, y2=y2, stroke=color, **kw)
 
-    mark("rect", width=WIDTH, height=HEIGHT, fill="#123e50")
+    mark("rect", width=WIDTH, height=HEIGHT, fill="#103a4b")
+    # The small marginal ticks divide degrees into quarters. They carry no depth data.
+    for step in range(int(WEST * 4), int(EAST * 4) + 1):
+        x, _ = position(step / 4, NORTH)
+        length = 10 if step % 4 == 0 else 5
+        line(x, HEIGHT - length, x, HEIGHT, "#8bb6b7", stroke_width=1.25)
+    for step in range(int(SOUTH * 4) + 1, int(NORTH * 4) + 1):
+        _, y = position(WEST, step / 4)
+        length = 10 if step % 4 == 0 else 5
+        line(WIDTH - length, y, WIDTH, y, "#8bb6b7", stroke_width=1.25)
     for lon in range(-160, -155):
         x, _ = position(lon, 0)
         line(x, 0, x, HEIGHT)
@@ -86,8 +95,18 @@ def draw():
                     stroke=DOT,
                     stroke_width=1.5,
                 )
-                label(x + 26, y + 7, "Station ALOHA", 23, PAPER, font_weight=700)
-                label(x + 26, y + 32, "22°45′ N   158°00′ W", 16, "#cce6e5")
+                label(x + 26, y + 7, "Station ALOHA", 24, PAPER, font_weight=700)
+                coordinate = []
+                for field, positive, negative in (
+                    ("latitude", "N", "S"),
+                    ("longitude", "E", "W"),
+                ):
+                    angle = float(row[field])
+                    deg, minutes = divmod(round(abs(angle) * 60), 60)
+                    coordinate.append(
+                        f"{deg}°{minutes:02}′ {positive if angle >= 0 else negative}"
+                    )
+                label(x + 26, y + 34, "   ".join(coordinate), 18, "#cce6e5")
             else:
                 line(x - 8, y, x - 42, y, DOT, stroke_width=1.5)
                 label(x - 51, y + 7, name, 21, PAPER, font_weight=700, text_anchor="end")
@@ -97,7 +116,7 @@ def draw():
                 cy=y,
                 r=7.5,
                 fill=DOT,
-                stroke="#123e50",
+                stroke="#103a4b",
                 stroke_width=2.5,
             )
     # Spherical scale at the standard parallel. Coordinates project through DX.

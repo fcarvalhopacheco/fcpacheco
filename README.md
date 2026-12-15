@@ -21,6 +21,7 @@ Open the printed address. A first build prepares all the pages. The server watch
 | Introduction, navigation and appearance | `index.qmd`, `_quarto.yml`, `styles/` |
 | Research, projects and figure data | `research/`, `projects/`, `data/` |
 | Education, workshops and writing | `academic/`, `tutorials/`, `getting-started/`, `blog/` |
+| HOT cruise log and dated report details | `data/phase2/hot-cruises.csv`, `records/expeditions.yml` |
 | Work history and CV | `records/career.yml` |
 | Publication bylines, identifiers and citations | `records/publications.yml` |
 
