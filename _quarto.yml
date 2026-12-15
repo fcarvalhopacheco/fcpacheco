@@ -65,6 +65,7 @@ website:
         - section: ICS 601
           href: academic/ics601/index.qmd
           contents:
+            - {text: Evolution of AI, href: academic/ics601/evolution-of-ai/index.qmd}
             - {text: David Lim, href: academic/ics601/david-lim/index.qmd}
             - {text: Thomas Decloedt, href: academic/ics601/thomas-decloedt/index.qmd}
             - {text: Anthony Maisonet, href: academic/ics601/anthony-maisonet/index.qmd}
@@ -73,7 +74,7 @@ website:
             - {text: Francisco Gonzalez, href: academic/ics601/francisco-gonzalez/index.qmd}
             - {text: Sanjiv Nathwani, href: academic/ics601/sanjiv-nathwani/index.qmd}
             - {text: Mahdi Belcaid, href: academic/ics601/mahdi-belcaid/index.qmd}
-            - {text: Evolution of AI, href: academic/ics601/evolution-of-ai/index.qmd}
+            - {text: Shivam Kishore, href: academic/ics601/shivam-kishore/index.qmd}
             - {text: Portfolio development, href: academic/ics601/portfolio-development/index.qmd}
     - id: learn
       style: floating

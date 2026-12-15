@@ -16,7 +16,7 @@ How do people decide whether an AI system is useful, whether it works and who ca
 
 [Explore the portfolio](ics601/index.qmd){.btn .btn-primary}
 
-[Read my revised scribe and reflection](ics601/david-lim/index.qmd) · [Try the four workshops](ics601/index.qmd#workshops)
+[Read my revised scribe and reflection](ics601/david-lim/index.qmd) · [Coral reefs and shared data](ics601/shivam-kishore/index.qmd) · [Try the four workshops](ics601/index.qmd#workshops)
 
 ## Universidade Federal de Santa Catarina (UFSC) {#ufsc}
 

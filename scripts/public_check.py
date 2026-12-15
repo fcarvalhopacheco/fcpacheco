@@ -102,6 +102,7 @@ def main():
         "",
         "academic/ics601/",
         "academic/ics601/david-lim/",
+        "academic/ics601/shivam-kishore/",
         "research/",
         "projects/hot-forecast/",
         "publications/",

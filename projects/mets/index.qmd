@@ -58,5 +58,7 @@ This is a way to read a record. The network’s shared schema and conversion cod
 
 Could a search assistant answer the opening question and show its evidence? I would test it with a case where the catalog spans 2014 but the requested variable is missing that year. A useful answer would distinguish a candidate dataset from an actual measurement and point back to the relevant records.
 
+[My seminar reflection on sharing coral reef data](../../academic/ics601/shivam-kishore/index.qmd)
+
 ::: {data-records="related-mets"}
 :::

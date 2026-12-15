@@ -76,7 +76,7 @@ I asked David Lim that question. He described how his team at Tatsu Works turns 
 
 ## Seminar timeline {#seminars}
 
-We began on August 26 with [the evolution of AI](evolution-of-ai/index.qmd). September 9 was my turn to write the seminar notes. The other links lead to my shorter reflections, including an excerpt for September 30. Dates refer to the talks.
+We began on August 26 with [the evolution of AI](evolution-of-ai/index.qmd). September 9 was my turn to write the seminar notes. The other links lead to my shorter reflections, including an excerpt for September 30. Dates refer to the talks [@handout].
 
 <figure>
 <figcaption class="visually-hidden">ICS 601 seminar notes and reflections by talk date in fall 2026</figcaption>
@@ -85,8 +85,6 @@ We began on August 26 with [the evolution of AI](evolution-of-ai/index.qmd). Sep
 :::
 
 </figure>
-
-**Dec 8 · Shivam Kishore** · Digital Transformation, AI Governance, and Sustainability. *Schedule entry only.* [@handout]
 
 On December 9 the class turned to [building a portfolio](portfolio-development/index.qmd), starting with a visitor and one piece of work worth opening [@slides].
 
@@ -111,4 +109,4 @@ New to Python? [Start with the notebook controls](../../getting-started/notebook
 
 ## Acknowledgments
 
-Ethan Chung taught the course and provided the workshop materials and portfolio guidance [@handout]. I thank the speakers and classmates who contributed to the discussions, and Scott Nicolas for reviewing my scribe. I used AI assistance to develop and test the independent examples and to edit the presentation of my reflections. [Credits and sources](../../sources.qmd#class-work-and-software)
+Ethan Chung taught the course and provided the workshop materials and portfolio guidance [@handout]. I thank the speakers and classmates who contributed to the discussions, and Scott Nicolas for reviewing my scribe. I used AI assistance to develop and test the independent examples and to edit the presentation of my reflections. I also used ChatGPT to help draft the December 8 reflection. [Credits and sources](../../sources.qmd#class-work-and-software)

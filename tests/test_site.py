@@ -161,6 +161,7 @@ def test_ics601_schedule():
         "Francisco Gonzalez",
         "Sanjiv Nathwani",
         "Mahdi Belcaid",
+        "Shivam Kishore",
     ]
     assert [r.select_one(".listing-speaker").get_text(strip=True) for r in rows] == names
     assert [r.select_one(".listing-date").get_text(strip=True) for r in rows] == [
@@ -172,11 +173,15 @@ def test_ics601_schedule():
         "Oct 21",
         "Nov 18",
         "Dec 2",
+        "Dec 8",
     ]
-    assert (
-        "Dec 8 · Shivam Kishore" in course.get_text()
-        and "Schedule entry only." in course.get_text()
-    )
+    assert "Schedule entry only" not in course.get_text()
+    assert rows[-1].select_one('a[href*="shivam-kishore"]')
+    reflection = html("academic/ics601/shivam-kishore/index.html")
+    assert "ChatGPT" in reflection.select_one("main").get_text()
+    assert reflection.select_one('.page-navigation a[href*="mahdi-belcaid"]')
+    assert reflection.select_one('.page-navigation a[href*="portfolio-development"]')
+    assert reflection.select_one('#quarto-sidebar a[href*="shivam-kishore"]')
     archive = html("academic/ics601/david-lim/index.html")
     assert "Scott Nicolas" in archive.get_text()
     assert archive.select_one("#my-reflection") and archive.select_one(
@@ -208,6 +213,7 @@ def test_course_sources_and_reflections():
     # wording changes. Preserve words and punctuation while allowing reflow.
     # The Mahdi fingerprint excludes only the old chat title, thanks and edit tag.
     approved = {
+        "shivam-kishore": "2d0162a791524fa35f91450171be07dd4ab0c2f5559ae906153ed8516188b57e",
         "david-lim": "e0ba81d6153d482ad0d783440684386620edd3e7706bb56ecdf9ce85ff4484df",
         "anthony-maisonet": "f3339a31bef9b530eac0fd9837e6f86bf913eff4758f1fa150a0c3bc6e5a4d6e",
         "francisco-gonzalez": "12e963b88ad7eaf625a2aac27a630f95444f2687d83382c3639ee319ebe7f8e8",

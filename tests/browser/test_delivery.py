@@ -241,3 +241,19 @@ def test_forecast_experiment(page, origin):
     expect(enlarge).to_be_in_viewport()
     expect(lesson.locator("#tbl-pairs table")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+
+
+def test_december_reflection(page, origin):
+    base = origin + "/fcpacheco/academic/ics601/"
+    assert page.goto(base).ok
+    row = page.locator("#listing-seminar-list tbody tr").filter(has_text="Shivam Kishore")
+    expect(row).to_have_count(1)
+    row.locator('a[href*="shivam-kishore"]').first.click()
+    expect(page).to_have_url(re.compile(re.escape(base) + r"shivam-kishore/(index\.html)?$"))
+    expect(page.locator("main")).to_contain_text("five to eight different agencies")
+    expect(page.locator("main")).to_contain_text("ChatGPT")
+    page.locator("#quarto-search button").first.click()
+    page.locator(".aa-Input:visible").fill("Shivam Kishore")
+    expect(
+        page.locator('a.search-result-link[href*="shivam-kishore"]:visible').first
+    ).to_be_visible()
