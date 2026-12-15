@@ -161,7 +161,7 @@ At the initial settings A is most likely, yet about one draw in three will choos
 ## Try a new shortlist
 
 ::: {#sampling-lab}
-Finish “The ship approached the …” with **A** pier (4), **B** buoy (3), **C** island (2), **D** station (1) or **E** reef (0). Each word stands for one candidate. The scores are invented. No language model is connected.
+Finish “The ship approached the …” with [**A** pier]{.sample-token} (4), [**B** buoy]{.sample-token} (3), [**C** island]{.sample-token} (2), [**D** station]{.sample-token} (1) or [**E** reef]{.sample-token} (0). Each word stands for one candidate. The scores are invented. No language model is connected.
 :::
 
 Run Python, then change only temperature from **1 to 2**. A falls from **63.64% to 42.87%** as the score differences shrink. Try k = 1 to keep only A. Reset and try p = 0.8 to keep just enough probability to reach 80%.

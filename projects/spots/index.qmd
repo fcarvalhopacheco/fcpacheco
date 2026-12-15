@@ -25,7 +25,7 @@ A column headed “oxygen” looks familiar across research programs. Is it a se
 
 The **Synthesis Product for Ocean Time Series (SPOTS)** pilot brought ship-based observations from 12 programs into a common format [@spots-paper]. I was part of the group that compiled or supplied original data and metadata. Nico Lange, Toste Tanhua and Björn Fiedler led the pilot. The [article](https://essd.copernicus.org/articles/16/1901/2024/) includes a map of the sites and describes the team’s contributions.
 
-The twelve records in this version share just **three calendar years**. Even within those years they sampled different seasons and depths. The [calculation below](#shared-years) is a first check before looking for comparable observations.
+The first and last years of the twelve records give us just **three calendar years of possible overlap**, 2013–2015. Did every program measure the same variable in the same months and at the same depths? The [calculation below](#shared-years) is a first check before looking for comparable observations.
 
 ## Which years can we compare?
 

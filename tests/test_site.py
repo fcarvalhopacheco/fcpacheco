@@ -83,8 +83,16 @@ def test_site_identity_and_discovery():
             BASE + f"assets/fonts/{family}-latin-wght-normal.woff2"
             for family in ("public-sans", "source-serif-4")
         }, path
+        depth = 0
+        for heading in doc.select("main :is(h1,h2,h3,h4,h5,h6)"):
+            level = int(heading.name[1])
+            assert level <= depth + 1, (path, heading.get_text(strip=True))
+            depth = level
         for table in doc.select("main table"):
             assert table.select("thead th"), path
+            parent = table.find_parent("figure")
+            caption = table.find("caption") or (parent and parent.find("figcaption"))
+            assert (caption and caption.get_text(strip=True)) or table.get("aria-label"), path
         assert not doc.select("[data-records]")
         assert ".qmd" not in " ".join(a["href"] for a in doc.select("footer a[href]"))
         assert not any(e.get_text(strip=True).startswith("../") for e in doc.select("h1,h2,h3"))

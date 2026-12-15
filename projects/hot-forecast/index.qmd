@@ -116,9 +116,11 @@ At all three sites the two nearby samples span **1,600 seconds** each. The first
 
 For this example the forecast is a 30-minute mean velocity over a layer from 10 to 20 m. The fictional profiler measures separate bins. Weight each bin by the part of its thickness inside the layer and average the two velocity components independently.
 
-After one hour the eastward readings are 0.24 m/s over the first 3 m and 0.04 m/s over the remaining 7 m. That gives $(3 × 0.24 + 7 × 0.04) / 10 = 0.10$ m/s. The forecast was 0.30 m/s eastward, so the signed eastward error is +0.20 m/s.
+After one hour the eastward readings are 0.24 m/s over the first 3 m and 0.04 m/s over the remaining 7 m. The first bin covers 30% of the layer and contributes 0.072 m/s to the mean. The second covers 70% and contributes 0.028 m/s. Together they give **0.10 m/s eastward**. The forecast was 0.30 m/s eastward, so the signed eastward error is +0.20 m/s.
 
 ![Each row compares the forecast square with the observation circle on the same velocity scale. At six hours the eastward component changes sign, even though the speeds agree.](../../downloads/current-errors.svg){#fig-components fig-alt="Four fictional pairs. The largest eastward error occurs at one hour. At six hours the eastward forecast is negative and the observation positive." loading="lazy"}
+
+[Open the full-size current comparison (SVG)](../../downloads/current-errors.svg)
 
 ::: {data-records="pairs"}
 :::

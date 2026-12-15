@@ -156,7 +156,7 @@ def test_enlarged_text_and_spacing(page, origin):
         ("html {font-size:34px!important}", (320, 375, 576, 767, 768, 820, 992, 1024, 1440)),
     ]
     count = 0
-    for path in CAPTURES:
+    for path in pages():
         visit(page, origin, path)
         for css, widths in overrides:
             style = page.add_style_tag(content=css)
@@ -418,7 +418,7 @@ def test_accessibility(page, origin):
             runs += 1
         change_theme(page)
     page.set_viewport_size({"width": 375, "height": 820})
-    for path in CAPTURES:
+    for path in pages():
         visit(page, origin, path)
         page.add_script_tag(path=script)
         issues = check_accessibility(page)

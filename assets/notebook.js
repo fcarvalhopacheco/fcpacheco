@@ -1,14 +1,14 @@
-// Observe only the editor's own state. Do not read user cells or start a kernel.
+// React only to the editor's native state. Never read user source or start a kernel.
 (() => {
   const notice = document.createElement("div");
   notice.id = "lesson-status";
   notice.setAttribute("role", "status");
   const progress = document.createElement("progress");
-  progress.setAttribute("aria-label", "Notebook startup");
+  progress.setAttribute("aria-label", "Notebook progress");
   const label = document.createElement("span");
   notice.append(progress, label);
   document.body.append(notice);
-  let hideTimer, last, ready = false, executing = false;
+  let hideTimer, slowTimer, last, phase = "opening", delayed = false;
   function show(text, loading = false, transient = false) {
     if (last === text) return;
     last = text;
@@ -18,30 +18,40 @@
     clearTimeout(hideTimer);
     if (transient) hideTimer = setTimeout(() => { notice.hidden = true; }, 4500);
   }
-  show("Opening the notebook. Resources may need to download…", true);
-  const slow = setTimeout(() => {
-    if (!ready) show("Still waiting for Python. Check the connection, then reload or return to the lesson ZIP.");
-  }, 90000);
+  function prepare() {
+    if (phase !== "starting") {
+      phase = "starting";
+      delayed = false;
+      slowTimer = setTimeout(() => {
+        delayed = true;
+        show("Still waiting for Python. Check the connection. Save edits before reloading or return to the lesson ZIP.");
+      }, 90000);
+    }
+    if (!delayed) {
+      show(document.querySelector(".jp-Notebook")
+        ? "Preparing the Python kernel and its packages…"
+        : "Opening the notebook. Resources may need to download…", true);
+    }
+  }
   function sync() {
-    const indicator = document.querySelector(".jp-Notebook-ExecutionIndicator");
-    const state = indicator?.dataset.status;
+    const state = document.querySelector(".jp-Notebook-ExecutionIndicator")?.dataset.status;
     const python = document.querySelector('.jp-Toolbar-kernelName[aria-label="Python (Pyodide)"]');
     if (["dead", "disconnected", "terminating"].includes(state)) {
+      clearTimeout(slowTimer);
+      phase = "disconnected";
       show("Python disconnected. Save your edits, then restart the kernel or reload.");
     } else if (python && state === "idle") {
-      clearTimeout(slow);
-      if (!ready || executing) {
-        const failed = document.querySelector(".jp-Notebook .jp-OutputArea-error");
-        show(failed ? "Check the cell error and rerun from the top." :
-          executing ? "Execution finished. Check the cell output." : "Python ready. Select a cell and press Shift+Enter.", false, true);
-        ready = true;
-        executing = false;
-      }
-    } else if (ready && state === "busy") {
-      executing = true;
+      if (phase === "idle") return;
+      clearTimeout(slowTimer);
+      const failed = document.querySelector(".jp-Notebook .jp-OutputArea-error");
+      show(failed ? "Check the cell error and rerun from the top." :
+        phase === "busy" ? "Execution finished. Check the cell output." : "Python ready. Select a cell and press Shift+Enter.", false, true);
+      phase = "idle";
+    } else if (python && state === "busy" && ["busy", "idle"].includes(phase)) {
+      phase = "busy";
       show("Executing Python. Packages can load on first use…", true);
-    } else if (!ready && document.querySelector(".jp-Notebook")) {
-      show("Preparing the Python kernel and its packages…", true);
+    } else {
+      prepare();
     }
   }
   new MutationObserver(sync).observe(document.body, {

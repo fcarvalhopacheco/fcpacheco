@@ -224,6 +224,8 @@ def test_brainstorm_and_report_rubrics():
     [
         "malformed",
         "[]",
+        '{"operation":"ticket_summary","ticket_id":12,"ticket_id":11}',
+        '{"operation":"other","operation":"ticket_summary","ticket_id":11}',
         '{"operation":"ticket_summary","ticket_id":true}',
         '{"operation":"ticket_summary","ticket_id":11.0}',
         '{"operation":"ticket_summary","ticket_id":12}',

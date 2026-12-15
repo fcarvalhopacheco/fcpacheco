@@ -224,3 +224,44 @@ def test_forecast_package_is_self_contained(tmp_path):
     assert result["currents"]["case"] == "synthetic"
     assert result["currents"]["metrics"]["vector_rmse_m_s"] == pytest.approx(0.013**0.5)
     assert "OK" in run("test_verification.py").stderr
+
+
+def test_public_notebook_must_match_download():
+    from public_check import compare_notebooks
+
+    for slug in lessons.LESSONS:
+        name = slug + ".ipynb"
+        download = (Path("_site/downloads") / name).read_bytes()
+        installed = (Path("_site/labs/files") / name).read_bytes()
+        compare_notebooks(slug, download, installed)
+        changed = json.loads(installed)
+        changed["cells"][0]["source"] = ["Different lesson"]
+        with pytest.raises(ValueError, match="Stale browser notebook"):
+            compare_notebooks(slug, download, json.dumps(changed))
+        with pytest.raises(ValueError, match="Wrong kernel"):
+            compare_notebooks(slug, download, download)
+
+
+def test_public_scripts_require_release_bytes(monkeypatch):
+    import presentation
+    import public_check
+
+    stale = set()
+
+    def read_file(path, *, types):
+        if path in stale:
+            return b"// older release"
+        data = (Path("_site") / path).read_bytes()
+        return presentation.local_worker(data) if path.endswith("sampling-worker.js") else data
+
+    monkeypatch.setattr(public_check, "fetch", read_file)
+    public_check.check_scripts()
+    for name in (
+        "labs/notebooks/notebook.js",
+        "assets/sampling-worker.js",
+        "assets/evaluation.js",
+    ):
+        stale.add(name)
+        with pytest.raises(ValueError, match="Stale public script"):
+            public_check.check_scripts()
+        stale.clear()

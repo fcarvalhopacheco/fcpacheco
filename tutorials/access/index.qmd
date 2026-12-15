@@ -229,6 +229,8 @@ In **tool calling**, a model can propose an operation with arguments. The applic
 
 Here we simulate only the model’s reply. It is a string of JSON. We will hand the same string to two different tools, one bound to Rio’s session and one to Kit’s. The question, proposed operation and ticket number stay the same. Predict which line of output will change.
 
+What if the model supplies two different ticket numbers under the same key? A JSON reader can keep just the last value. We check for repeated keys before the database sees the request.
+
 ```{python}
 #| label: assistant-turn
 #| code-fold: false
@@ -237,9 +239,15 @@ import json
 
 def run_lookup(text, number, lookup):
     """Accept exactly one operation for the requested record. Reject extra arguments."""
+    def unique_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("An argument was supplied twice")
+        return fields
+
     try:
-        call = json.loads(text)
-    except (ValueError, RecursionError):
+        call = json.loads(text, object_pairs_hook=unique_fields)
+    except (ValueError, RecursionError, TypeError):
         return None
     if (
         not isinstance(call, dict)
@@ -272,7 +280,9 @@ for member, expected in [("rio", "Order recycled paper"), ("kit", None)]:
 attempts = []
 lookup = ticket_tool(db, "rio", attempts)
 extra = '{"operation":"ticket_summary","ticket_id":11,"team":"print"}'
+repeated = '{"operation":"ticket_summary","ticket_id":12,"ticket_id":11}'
 assert run_lookup(extra, 11, lookup) is None
+assert run_lookup(repeated, 11, lookup) is None
 assert run_lookup(proposal, 12, lookup) is None
 assert attempts == []
 ```

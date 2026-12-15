@@ -5,12 +5,13 @@ import json
 import os
 import re
 import time
+from pathlib import Path
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
 from lessons import LESSONS
 from metadata import BASE
-from presentation import CORE
+from presentation import CORE, local_worker
 
 DEPLOYMENT = "https://fcarvalhopacheco.github.io/fcpacheco/"
 
@@ -56,6 +57,37 @@ def revision():
     raise RuntimeError("Could not verify both published files against the reviewed release")
 
 
+def compare_notebooks(slug, download, browser):
+    """Allow only the documented local versus browser kernel difference."""
+    expected, actual = json.loads(download), json.loads(browser)
+    for content, name, display in (
+        (expected, "python3", "Python 3"),
+        (actual, "python", "Python (Pyodide)"),
+    ):
+        metadata = content["metadata"]
+        if metadata["portfolio"]["id"] != slug or not content.get("cells"):
+            raise ValueError(f"Unexpected or empty notebook {slug}")
+        spec = {"display_name": display, "language": "python", "name": name}
+        if metadata.pop("kernelspec") != spec:
+            raise ValueError(f"Wrong kernel for {slug}")
+    if expected != actual:
+        raise ValueError(f"Stale browser notebook {slug}")
+
+
+def check_scripts():
+    """Compare with the published revision even if an old script still returns 200."""
+    assets = Path(__file__).resolve().parents[1] / "assets"
+    for source in sorted(assets.glob("*.js")):
+        path = "assets/" + source.name
+        expected = source.read_bytes()
+        if source.name == "sampling-worker.js":
+            expected = local_worker(expected)
+        elif source.name == "notebook.js":
+            path = "labs/notebooks/notebook.js"
+        if fetch(path, types=("application/javascript", "text/javascript")) != expected:
+            raise ValueError(f"Stale public script {path}")
+
+
 def main():
     manifest = revision()
     checksums = {
@@ -80,7 +112,7 @@ def main():
         fetch(page, types=("text/html",))
     if not json.loads(fetch("search.json", types=("application/json",))):
         raise ValueError("Empty search index")
-    fetch("assets/sampling-worker.js", types=("application/javascript", "text/javascript"))
+    check_scripts()
     for name in ("pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm"):
         types = (
             ("application/wasm",)
@@ -89,9 +121,20 @@ def main():
         )
         if hashlib.sha256(fetch("labs/runtime/" + name, types=types)).hexdigest() != CORE[name]:
             raise ValueError(f"Stale public runtime {name}")
+    notebooks = {}
+    if "distribution.py" not in checksums:
+        raise ValueError("Missing sampling source digest")
     for name in sorted(checksums):
-        if name.endswith((".pdf", ".zip", ".ipynb")):
+        if name.endswith((".pdf", ".zip", ".ipynb")) or name == "distribution.py":
             types = {
+                "py": (
+                    "text/plain",
+                    "text/x-python",
+                    "text/x-script.python",
+                    "application/octet-stream",
+                    "application/x-python",
+                    "application/x-python-code",
+                ),
                 "pdf": ("application/pdf",),
                 "zip": (
                     "application/zip",
@@ -108,9 +151,10 @@ def main():
             payload = fetch("downloads/" + name, types=types[name.split(".")[-1]])
             if hashlib.sha256(payload).hexdigest() != checksums[name]:
                 raise ValueError(f"Stale public download {name}")
+            if name.endswith(".ipynb"):
+                notebooks[name.removesuffix(".ipynb")] = payload
     for slug in LESSONS:
-        if not json.loads(fetch(f"labs/files/{slug}.ipynb"))["cells"]:
-            raise ValueError(f"Empty browser notebook {slug}")
+        compare_notebooks(slug, notebooks[slug], fetch(f"labs/files/{slug}.ipynb"))
     print("Confirmed public release digests and downloads.")
 
 

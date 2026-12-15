@@ -272,7 +272,7 @@ div.quarto-post .listing-categories { display: none; }
 .sampler button { min-height: 2.8rem; }
 .sampler output, .sampler ol { grid-column: 1 / -1; }
 .sampler ol, .sampler ol:empty { padding: 0; margin: 0; }
-.sampler li { display: grid; grid-template-columns: 1.3rem 1fr 4.6rem; gap: .55rem; align-items: center; font-variant-numeric: tabular-nums; }
+.sampler li { display: grid; gap: .55rem; align-items: center; font-variant-numeric: tabular-nums; }
 .sampler meter { width: 100%; height: 1.7rem; }
 .sampler meter::-webkit-meter-optimum-value { background: $primary; }
 @media (max-width: 1150px) {
@@ -497,7 +497,8 @@ main.content > p, main.content > section > p, .research-intro { max-width: 74ch;
 .sampler input[type=range] { accent-color: $link-color; height: 2rem; padding: 0; border: none; }
 .sampler .chart-key { grid-column: 1 / -1; font-size: .88rem; }
 .sampler .chart-key span, .sampler .observed { color: $quiet; }
-.sampler li { grid-template-columns: 1.2rem minmax(2rem,1fr) 4.6rem 6.5rem; }
+.sampler li { grid-template-columns: 5.8rem minmax(2rem,1fr) 4.6rem 6.5rem; }
+.sampler .token { font-size: .92rem; font-weight: 600; white-space: normal; }
 .sampler .observed { font-size: .88rem; text-align: end; }
 .sampler output { font-size: .93rem; }
 @media (max-width: 490px) {
@@ -528,8 +529,9 @@ main.content > p, main.content > section > p, .research-intro { max-width: 74ch;
 .sampler .thermostat span, .sampler li { white-space: nowrap; }
 .sampler .thermostat input { flex: 1 1 auto; min-width: 2.5rem; }
 .sampler meter { min-width: 0; }
-@media (max-width: 490px) {
-  .sampler li { grid-template-columns: .85rem minmax(1rem,1fr) 4.5rem 5.3rem; }
+@container sampler (max-width: 25rem) {
+  .sampler li { grid-template-columns: 5.4rem minmax(1rem,1fr) auto; gap: .2rem; }
+  .sampler li .observed { grid-column: 2 / -1; }
 }
 
 // Keep the slider and its result readable with enlarged browser text.
@@ -542,15 +544,15 @@ main.content > p, main.content > section > p, .research-intro { max-width: 74ch;
   .sampler .thermostat span { white-space: normal; }
   .sampler .thermostat span:last-child { text-align: right; }
   .sampler .thermostat input { grid-column: 1 / -1; grid-row: 2; }
-  .sampler li { grid-template-columns: .85rem minmax(0,1fr) auto; gap: .2rem; }
-  .sampler li .observed { grid-column: 2 / -1; text-align: end; }
   .sampler label, .sampler button { grid-column: 1 / -1; }
-}
-@container sampler (max-width: 9rem) {
   .sampler li { grid-template-columns: 1fr auto; }
   .sampler li meter { grid-row: 2; grid-column: 1 / -1; }
   .sampler li .observed { grid-column: 1 / -1; }
   .sampler .thermostat { font-size: .76rem; }
+}
+@container sampler (max-width: 10rem) {
+  .sampler li { grid-template-columns: minmax(0, 1fr); }
+  .sampler li .observed { white-space: normal; }
 }
 
 .semester-path, #answer-lab, #metadata-lab {

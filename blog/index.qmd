@@ -23,6 +23,8 @@ I started this blog by writing down how I built it. The [original Hugo post](my-
 
 [RSS feed](index.xml) · [Browse all writing by year](../archive/index.qmd) · [Topics](../topics/index.qmd) · [Tags](../tags/index.qmd)
 
+## Articles
+
 ::: {#posts}
 :::
 

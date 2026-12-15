@@ -7,11 +7,15 @@ self.onmessage = async ({data}) => {
   try {
     if (!compute) {
       self.postMessage({status: "Loading the exercise and Python runtime from the network or browser cache…"});
-      const response = await fetch("../downloads/distribution.py");
-      if (!response.ok) throw Error("Missing sampling source");
-      const python = await loadPyodide();
+      const [source, python] = await Promise.all([
+        fetch("../downloads/distribution.py").then(response => {
+          if (!response.ok) throw Error("Missing sampling source");
+          return response.text();
+        }),
+        loadPyodide()
+      ]);
       self.postMessage({status: "Preparing the Python functions…"});
-      python.runPython(await response.text());
+      python.runPython(source);
       compute = python.runPython(`
 def experiment(t, k, p):
     probabilities = distribution(logits, t, k, p)

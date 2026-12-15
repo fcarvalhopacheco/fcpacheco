@@ -108,6 +108,13 @@ def test_sampling_startup_error_and_retry(page, origin):
 
 
 def test_sampling(page, origin):
+    starts = []
+    page.on(
+        "worker",
+        lambda worker: (
+            starts.append(worker.url) if worker.url.endswith("/sampling-worker.js") else None
+        ),
+    )
     address = f"{origin}/fcpacheco/tutorials/sampling/"
     page.goto(address)
     expect(page.locator("main")).to_contain_text("A probability: 0.636409")
@@ -117,11 +124,16 @@ def test_sampling(page, origin):
     form = page.get_by_role("form", name="Python sampling experiment")
     expect(page.locator("#sampling-static")).to_be_hidden()
     run = form.get_by_role("button", name="Run Python")
+    assert not starts
     first = time.monotonic()
-    run.click()
+    # A second submit in the same event loop must reuse the pending call.
+    run.evaluate("button => { button.click(); button.form.requestSubmit(); }")
+    expect(run).to_be_disabled()
     expect(form).to_contain_text("63.64%", timeout=120000)
     cold = time.monotonic() - first
     expect(form).to_contain_text("1,273 draws")
+    expect(form.get_by_role("meter", name="Probability of A pier")).to_be_visible()
+    expect(form.get_by_role("meter", name="Probability of E reef")).to_be_visible()
     slider = form.get_by_role("slider")
     slider.focus()
     page.keyboard.press("Home")
@@ -163,7 +175,22 @@ def test_sampling(page, origin):
     run.click()
     expect(form).to_contain_text("100.00%")
     form.screenshot(path=SHOTS / "exercise-375.png")
-    print("Exercise A: 63.64% → 42.87% → 100.00%; reset, p=.8 retained 2")
+    page.set_viewport_size({"width": 320, "height": 812})
+    page.add_style_tag(content="html {font-size:34px!important}")
+    assert form.evaluate("el => el.scrollWidth <= el.clientWidth+1")
+    expect(form.locator(".token")).to_have_count(5)
+    assert len(starts) == 1
+    print("Exercise A: 63.64% → 42.87% → 100.00%; reset, p=.8 retained 2, one worker")
+
+
+def check_worker_scope(page):
+    # Port-free local tests intercept requests and disable registration.
+    # Check a real browser context with workers allowed on CI and on Pages.
+    if os.getenv("PORTFOLIO_HTTP") != "pair":
+        assert page.evaluate("""async () => {
+            const sw = navigator.serviceWorker;
+            return sw && !sw.controller && !(await sw.getRegistrations()).length;
+        }""")
 
 
 def test_notebook_edit_and_figure(page, origin):
@@ -223,6 +250,7 @@ def test_notebook_edit_and_figure(page, origin):
     assert "A probability: 0.428656" in str(cells[2]["outputs"])
     assert any("image/png" in o.get("data", {}) for o in cells[3]["outputs"])
     print("Edited, executed and exported the notebook at T=2. P(A)=0.428656 with the chart.")
+    check_worker_scope(page)
     page.reload()
     wait_for_kernel(page)
     expect(
@@ -240,6 +268,7 @@ def test_notebook_edit_and_figure(page, origin):
         "disagrees with record", timeout=120000
     )
     expect(page.locator(".jp-OutputArea-error")).to_have_count(0)
+    check_worker_scope(page)
     print("The saved edit survived reload and a complete kernel restart.")
 
 
@@ -329,3 +358,49 @@ def test_evidence_lab(page, origin):
     expect(lab.locator("details li:visible")).to_have_count(5)
     lab.get_by_text("Compare all five replies").click()
     lab.screenshot(path=SHOTS / "evaluation.png")
+
+
+def test_status_recovery(page, origin):
+    """Drive the release status component through slow startup, a fault and a restart."""
+    # Use native DOM signals on a small fixture without starting the real interpreter.
+    page.set_content("""
+    <main class="jp-Notebook">
+      <div class="jp-Toolbar-kernelName" aria-label="Python (Pyodide)"></div>
+      <div class="jp-Notebook-ExecutionIndicator" data-status="starting"></div>
+    </main>
+    """)
+    page.clock.install()
+    page.add_script_tag(url=origin + "/fcpacheco/labs/notebooks/notebook.js")
+    status = page.get_by_role("status")
+    expect(status).to_contain_text("Preparing the Python kernel")
+    indicator = page.locator(".jp-Notebook-ExecutionIndicator")
+
+    def signal(state):
+        indicator.evaluate("(node, state) => node.dataset.status = state", state)
+
+    page.clock.fast_forward(91_000)
+    expect(status).to_contain_text("Still waiting for Python")
+    page.evaluate("document.body.append(document.createElement('footer'))")
+    expect(status).to_contain_text("Still waiting for Python")
+    signal("idle")
+    expect(status).to_contain_text("Python ready")
+    signal("busy")
+    expect(status).to_contain_text("Executing Python")
+    page.locator("main").evaluate(
+        "node => node.insertAdjacentHTML('beforeend','<pre class=jp-OutputArea-error></pre>')"
+    )
+    signal("idle")
+    expect(status).to_contain_text("Check the cell error")
+    page.locator("pre").evaluate("node => node.remove()")
+    signal("busy")
+    signal("idle")
+    expect(status).to_contain_text("Execution finished")
+    signal("disconnected")
+    page.clock.fast_forward(91_000)
+    expect(status).to_contain_text("disconnected")
+    signal("restarting")
+    expect(status).to_contain_text("Preparing")
+    signal("idle")
+    expect(status).to_contain_text("Python ready")
+    page.clock.fast_forward(91_000)
+    expect(page.locator("#lesson-status")).to_be_hidden()

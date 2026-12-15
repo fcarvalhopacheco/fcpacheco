@@ -3,6 +3,8 @@
   const message = form.querySelector("output");
   const startMessage = message.textContent;
   const results = form.querySelector("ol");
+  const labels = [...document.querySelectorAll("#sampling-lab .sample-token")]
+    .map(node => node.textContent.trim());
   const key = form.querySelector(".chart-key");
   const button = form.querySelector("button");
   const progress = form.querySelector("progress");
@@ -35,7 +37,10 @@
 
   function draw(data) {
     const rows = data.map(([value, count], i) => {
-      const name = "ABCDE"[i];
+      const name = labels[i] || "ABCDE"[i];
+      const label = document.createElement("span");
+      label.className = "token";
+      label.textContent = name;
       const row = document.createElement("li");
       const meter = document.createElement("meter");
       meter.value = value;
@@ -43,7 +48,7 @@
       const observed = document.createElement("span");
       observed.className = "observed";
       observed.textContent = count.toLocaleString("en-US") + " draws";
-      row.append(name + " ", meter, " " + (100 * value).toFixed(2) + "%", observed);
+      row.append(label, meter, " " + (100 * value).toFixed(2) + "%", observed);
       return row;
     });
     results.replaceChildren(...rows);
@@ -61,7 +66,8 @@
     results.replaceChildren();
     key.hidden = true;
     message.textContent = worker ? "Calculating…" : "Loading Python for this session…";
-    if (!worker) {
+    const initializing = !worker;
+    if (initializing) {
       try {
         worker = new Worker(workerUrl, {type: "module"});
       } catch {
@@ -89,7 +95,7 @@
         draw(data);
       };
     }
-    timer = setTimeout(failure, 120000, sent ? "execution" : "startup");
+    timer = setTimeout(failure, 120000, initializing ? "startup" : "execution");
     sent = values();
     worker.postMessage(sent);
   }

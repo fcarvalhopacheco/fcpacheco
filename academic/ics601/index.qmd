@@ -78,8 +78,13 @@ I asked David Lim that question. He described how his team at Tatsu Works turns 
 
 We began on August 26 with [the evolution of AI](evolution-of-ai/index.qmd). September 9 was my turn to write the seminar notes. The other links lead to my shorter reflections, including an excerpt for September 30. Dates refer to the talks.
 
+<figure>
+<figcaption class="visually-hidden">ICS 601 seminar notes and reflections by talk date in fall 2026</figcaption>
+
 ::: {#seminar-list}
 :::
+
+</figure>
 
 **Dec 8 · Shivam Kishore** · Digital Transformation, AI Governance, and Sustainability. *Schedule entry only.* [@handout]
 
