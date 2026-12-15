@@ -1,0 +1,35 @@
+name: Rehearse the existing public portfolio
+on:
+  push:
+    branches: [review/phase3-rehearsal]
+    paths: ['.github/workflows/rehearsal.yml']
+permissions:
+  contents: read
+jobs:
+  public:
+    if: github.repository == 'fcarvalhopacheco/fcpacheco'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the existing Pages revision and its own tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 236d4e48c4b685917e9984748e9c2d1be075ad2b
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.86.0
+          environments: quality
+          locked: true
+          cache: true
+          cache-write: false
+      - name: Check the signed-out website against the public job of run 49399451881
+        env:
+          PORTFOLIO_PUBLIC: "1"
+          EXPECTED_HOME: f9dd62538a9f5c64b5c78186da0ea2d349a7c9ffe3a3b8abc41e4010226cba2b
+          EXPECTED_DOWNLOADS: 73e491d0d7a9187411712f80ccf585e18a01189fab552cb314c6fc03569b826c
+        run: |
+          pixi run --locked fetch-qa
+          pixi run --locked -e quality python -m playwright install --with-deps chromium --only-shell
+          pixi run --locked -e quality python scripts/public_check.py
+          pixi run --locked -e quality python -m pytest -q -s tests/browser/test_delivery.py tests/browser/test_proof.py
