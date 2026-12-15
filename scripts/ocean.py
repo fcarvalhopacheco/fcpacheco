@@ -103,7 +103,23 @@ def cruise_log(entries, publications=None):
                 )
             panels.extend([*detail, "</div>"])
         lines.append("</div></div>")
-    lines.extend(["</div>", *panels, "</div>", "```", ""])
+    # Bind keyboard controls as soon as the tracker is parsed. A native link can
+    # open its :target before earlier deferred Quarto scripts finish downloading.
+    script = (ROOT / "assets/cruises.js").read_text(encoding="utf-8").strip()
+    if "</script" in script.lower() or "```" in script:
+        raise ValueError("Unsafe cruise script delimiter")
+    lines.extend(
+        [
+            "</div>",
+            *panels,
+            "</div>",
+            '<script id="hot-cruise-controls">',
+            script,
+            "</script>",
+            "```",
+            "",
+        ]
+    )
     return "\n".join(lines)
 
 

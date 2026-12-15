@@ -1025,3 +1025,76 @@ def test_deposit_conflicts_report_only_the_field_and_preserve_local_metadata(sta
     assert info["different_volume"] == info["conflicts"] == 1
     assert info["status"] == "unverified"
     assert not changed.changes() and changed.works[-1]["volume"] == "17"
+
+
+def test_declared_oversize_stops_before_reading(monkeypatch):
+    class DeclaredLarge(Response):
+        headers = {"Content-Length": str(net.MAX_PDF + 1), "Content-Type": "application/pdf"}
+
+        def read(self, *args):
+            pytest.fail("Oversized body must not be read")
+
+    client = net.Client(Opener())
+    monkeypatch.setattr(client.opener, "open", lambda *args, **kwargs: DeclaredLarge())
+    with pytest.raises(net.Unavailable, match="oversized response"):
+        client._read(Response.url, {}, net.MAX_PDF)
+    assert client.http[Response.url] == 200
+
+
+@pytest.mark.parametrize(
+    ("length", "data", "message"),
+    [
+        ("0", b"", "empty response"),
+        (None, b"123456", "oversized response"),
+        ("invalid", b"12345", "invalid response length"),
+        ("2", b"12345", "inconsistent response length"),
+        ("5", b"1", "inconsistent response length"),
+    ],
+)
+def test_short_missing_or_inconsistent_body_lengths(monkeypatch, length, data, message):
+    monkeypatch.setattr(
+        Response, "headers", {} if length is None else {"Content-Length": length}
+    )
+    with pytest.raises(net.Unavailable, match=message):
+        net.Client(Opener(data))._read(Response.url, {}, 5)
+
+
+def test_explicit_movie_prefix_is_still_bounded(monkeypatch):
+    monkeypatch.setattr(Response, "headers", {"Content-Length": "200"})
+    assert (
+        net.Client(Opener(b"frame" * 40))._read(Response.url, {}, 5, prefix=True)[0] == b"frame"
+    )
+
+
+def test_unavailable_cover_causes_are_attributed_to_the_correct_collection(state, monkeypatch):
+    failures = {
+        net.HOT + "reports/rep_y30.pdf": (
+            "HOT annual",
+            "hot30",
+            "oversized response",
+            "oversized",
+        ),
+        SALT: ("HOT processing", "hot-salt-9996", "empty response", "empty"),
+        net.WHOTS + "WHOTS-14_datareport.pdf": (
+            "WHOTS annual",
+            "whots14",
+            "HTTP 404",
+            "not_found",
+        ),
+    }
+
+    def reject(url, kind, previous):
+        assert kind == "pdf"
+        raise net.Unavailable(failures[url][2])
+
+    monkeypatch.setattr(state.client, "fetch", reject)
+    state.budget = len(failures)
+    for url, (source, key, _, cause) in failures.items():
+        assert (
+            state.document(url, key, lambda _: pytest.fail("unexpected parse"), source=source)
+            is None
+        )
+        metrics = state.metrics[source]
+        assert metrics[cause] == metrics["checked"] == metrics["unavailable"] == 1
+        assert metrics["downloaded"] == 0
+    assert not state.changes()

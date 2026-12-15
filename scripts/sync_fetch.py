@@ -141,9 +141,21 @@ class Client:
                         or response.url != url
                     ):
                         raise Unavailable("unexpected response")
+                    # Do not pull a known oversize document just to reject it.
+                    # Keep counting bytes even if the server omits or misstates the size.
+                    size = response.headers.get("Content-Length")
+                    if size is not None and not prefix:
+                        if not re.fullmatch(r"[0-9]{1,20}", size.strip()):
+                            raise Unavailable("invalid response length")
+                        if int(size) > limit:
+                            raise Unavailable("oversized response")
                     body = response.read(limit if prefix else limit + 1)
-                    if not body or len(body) > limit:
-                        raise Unavailable("empty or oversized response")
+                    if not body:
+                        raise Unavailable("empty response")
+                    if len(body) > limit:
+                        raise Unavailable("oversized response")
+                    if size is not None and not prefix and len(body) != int(size):
+                        raise Unavailable("inconsistent response length")
                     self.failures[host] = 0
                     return body, response.headers
             except HTTPError as exc:

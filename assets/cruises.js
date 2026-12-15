@@ -24,8 +24,24 @@
     const last = active;
     select("");
     history.pushState(null, "", "#cruises");
-    last?.focus({preventScroll: true});
-    last?.scrollIntoView({block: "nearest"});
+    if (!last) return;
+    const restore = () => {
+      last.focus({preventScroll: true});
+      last.scrollIntoView({block: "nearest"});
+    };
+    restore();
+    if (document.readyState === "complete") return;
+    // Resolving the initial fragment after DOMContentLoaded can blur the
+    // returned link. Only repair that blur if the visitor hasn't moved on.
+    const pending = new AbortController();
+    const signal = pending.signal;
+    for (const type of ["focusin", "keydown", "pointerdown", "wheel", "hashchange", "pagehide"]) {
+      window.addEventListener(type, () => pending.abort(), {capture: true, passive: true, signal});
+    }
+    window.addEventListener("load", () => {
+      pending.abort();
+      if (!active && location.hash === "#cruises" && document.activeElement === document.body) restore();
+    }, {once: true, signal});
   }
   log.addEventListener("click", event => {
     const a = event.target.closest("a");

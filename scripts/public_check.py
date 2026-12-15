@@ -128,7 +128,11 @@ def main():
         "cv/",
         "labs/notebooks/",
     ):
-        fetch(page, types=("text/html",))
+        body = fetch(page, types=("text/html",))
+        if page == "projects/hot/":
+            script = Path(__file__).resolve().parents[1] / "assets/cruises.js"
+            if body.count(script.read_bytes().strip()) != 1:
+                raise ValueError("Unexpected public cruise controls")
     if not json.loads(fetch("search.json", types=("application/json",))):
         raise ValueError("Empty search index")
     check_scripts()

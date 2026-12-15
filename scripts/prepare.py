@@ -422,6 +422,7 @@ def main():
         "ocean",
         [
             "scripts/ocean.py",
+            "assets/cruises.js",
             *bundles.LAB_FILES,
             "scripts/catalog.py",
             "scripts/expeditions.py",

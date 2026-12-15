@@ -202,6 +202,44 @@ def test_project_routes_and_controls(page, origin):
     expect(results).to_have_count(len(public_records()[1]))
 
 
+@pytest.mark.parametrize("move_focus", [False, True])
+def test_cruise_keyboard_during_slow_page_load(page, origin, move_focus):
+    """A native fragment can receive focus before deferred scripts run on Pages."""
+    root = origin + "/fcpacheco/projects/hot/"
+    pending = []
+    # Hold a real earlier script while the rest of the HTML becomes interactive.
+    # Release the original request afterward, including in the offline transport.
+    page.route("**/assets/field.js", lambda route: pending.append(route))
+    try:
+        with page.expect_request("**/assets/field.js"):
+            assert page.goto(root, wait_until="commit").ok
+        tile = page.locator('.sailing[href$="#cruise-HOT-366"]')
+        details = page.locator(".log-detail:visible")
+        tile.focus()
+        page.keyboard.press("Enter")
+        expect(details).to_be_focused()
+        expect(details.locator('a[href$="cs366.pdf"]')).to_be_visible()
+        assert pending and page.evaluate("document.readyState") != "complete"
+        page.keyboard.press("Escape")
+        expect(details).to_have_count(0)
+        expect(tile).to_be_focused()
+        expect(tile).to_have_attribute("aria-expanded", "false")
+        expect(page).to_have_url(root + "#cruises")
+        if move_focus:
+            outside = page.locator('#navbarCollapse a.nav-link[href*="publications/"]').first
+            outside.focus()
+            expect(outside).to_be_focused()
+    finally:
+        for route in pending:
+            route.fallback()
+    page.wait_for_load_state()
+    expect(details).to_have_count(0)
+    if move_focus:
+        expect(tile).not_to_be_focused()
+    else:
+        expect(tile).to_be_focused()
+
+
 def test_cruise_escape_works_from_children_and_respects_other_controls(page, origin):
     root = origin + "/fcpacheco/projects/hot/"
     assert page.goto(root + "#cruise-HOT-366").ok

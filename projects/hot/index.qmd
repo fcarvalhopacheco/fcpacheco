@@ -67,10 +67,6 @@ To explore a cast, start with [HOT-DOGS](https://hahana.soest.hawaii.edu/hot/hot
 
 [Download cruise history (CSV)](../../downloads/hot-cruises.csv){download="hot-cruises.csv"} · [Sources and roles](../../sources.qmd#fieldwork-and-operational-reports)
 
-```{=html}
-<script defer src="../../assets/cruises.js"></script>
-```
-
 ## HOT stations off Oʻahu {#station-map}
 
 ![The reference stations at Kahe, Kaena and ALOHA off Oʻahu. Each point marks a sampling location. The map shows no ship tracks. [Station coordinates and depths](../../research/index.qmd#stations)](../../downloads/stations.svg){#fig-field-stations fig-alt="Kahe and Kaena are close to Oʻahu. ALOHA is farther north in deeper water." width="560" loading="lazy"}

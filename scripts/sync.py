@@ -281,6 +281,21 @@ class State:
         except (Unavailable, ValueError) as error:
             self.problem(key, error, url)
             metrics["unavailable" if isinstance(error, Unavailable) else "rejected"] += 1
+            # Give the reviewer source-specific reasons without quoting remote content.
+            field = {
+                "HTTP 404": "not_found",
+                "empty response": "empty",
+                "oversized response": "oversized",
+                "invalid response length": "invalid_length",
+                "inconsistent response length": "invalid_length",
+                "unexpected response type": "wrong_format",
+                "expected PDF": "wrong_format",
+                "unexpected line after author names": "byline_continuation",
+                "uncertain byline boundary": "byline_boundary",
+                "unrecognized title page": "unrecognized_title",
+            }.get(str(error))
+            if field:
+                metrics[field] += 1
         issue = next(f for f in reversed(self.findings) if f.get("source") == url)
         self.ledger[url] = dict(
             meta,
@@ -832,7 +847,10 @@ def main():
                     "expected PDF",
                     "document revised at existing URL",
                     "mixed cruise identifiers",
-                    "empty or oversized response",
+                    "empty response",
+                    "oversized response",
+                    "invalid response length",
+                    "inconsistent response length",
                     "unexpected response",
                     "deferred after source limit",
                     "unsupported DOI form",

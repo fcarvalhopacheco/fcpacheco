@@ -353,6 +353,12 @@ def test_cruise_anchor_and_identity():
 
     doc = html("projects/hot/index.html")
     assert len(doc.select("#tbl-hot-cruises")) == 1
+    handler = doc.select_one("#tbl-hot-cruises + script#hot-cruise-controls")
+    assert handler and not doc.select('script[src$="cruises.js"]')
+    assert (
+        handler.string.strip()
+        == (ROOT / "assets/cruises.js").read_text(encoding="utf-8").strip()
+    )
     _, trips = records()
     assert not doc.select("#cruise-filter, .sea-years, #tbl-hot-cruises table")
     links = doc.select(".log-year .sailing")
