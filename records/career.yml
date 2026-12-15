@@ -295,28 +295,24 @@ cruises:
     leadership assignments, underway instrument checks and staff training. Supported ADCP and LADCP, sediment
     traps, Wirewalker, primary production and gas arrays, optics, net tows, plankton recorder and glider operations.
   id: hot-and-whots-r-v-kilo-moana
-- name: HOT-366 · Station ALOHA and coastal transect
-  date: 2026-09
+- expedition: HOT-366
+  focus: Station ALOHA and coastal transect
   summary: Chief scientist. Planned science operations at Kahe, ALOHA and WHOTS, followed by the ALOHA-to-Kahuku
     hydrographic transect. Scheduled transit and CTD station work around operational constraints and assessed
     wind and current conditions.
   id: hot-366-station-aloha-and-coastal-transect
-- name: HOT-357 · R/V Sikuliaq
-  date: 2025-03-10–15
+- expedition: HOT-357
   summary: Hydrographic and biogeochemical sampling, CTD and optics operations, array and trap operations and
     underway instrument work.
   id: hot-357-r-v-sikuliaq
-- name: HOT-356 · R/V Sikuliaq
-  date: 2025-02-10–14
+- expedition: HOT-356
   summary: Hydrographic and biogeochemical sampling, CTD and optics operations, array and trap operations and
     underway instrument work.
   id: hot-356-r-v-sikuliaq
-- name: HOT-316 · R/V Oceanus
-  date: 2019-10-16–20
+- expedition: HOT-316
   summary: CTD, optics and net tows, sediment and sampling arrays, and surface and underway instrument comparisons.
   id: hot-316-r-v-oceanus
-- name: HOT-311 · R/V Kilo Moana
-  date: 2019-05-01–05
+- expedition: HOT-311
   summary: Invited CTD watch participant. Assisted in deployments and routine sampling.
   id: hot-311-r-v-kilo-moana
 - name: Bermuda Atlantic Time-series Study · R/V Endeavor

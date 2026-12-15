@@ -3,12 +3,13 @@
 import csv
 import json
 import re
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import date
 from itertools import groupby
 
 import yaml
 
+import expeditions
 from catalog import INC, OUT, ROOT, dump, read_records
 
 ARTICLES = {"tutorial", "post", "reflection", "scribe", "guide"}
@@ -269,6 +270,10 @@ def projects(posts, publications):
             sections += ["**Methods and tools** · " + ", ".join(item["methods"]), ""]
         for field, index in links.items():
             keys = item.get("related-" + field, [])
+            if field == "publications":
+                if keys:
+                    raise ValueError("Link projects from records/publications.yml")
+                keys = [p["id"] for p in publications if key in p.get("projects", [])]
             if (
                 not isinstance(keys, list)
                 or len(keys) != len(set(keys))
@@ -296,10 +301,10 @@ def projects(posts, publications):
 
 def sailings():
     """A contact sheet of annual counts, with text values available without CSS."""
-    with (ROOT / "data/phase2/hot-cruises.csv").open(encoding="utf-8") as handle:
-        rows = list(csv.DictReader(handle))
-    totals = Counter(int(row["start_month"][:4]) for row in rows)
-    through = max(int(row["cruise"]) for row in rows)
+    _, trips = expeditions.records()
+    hot = {key: trip for key, trip in trips.items() if trip["program"] == "HOT"}
+    totals = expeditions.annual(hot)
+    through = max(int(row["cruise"]) for row in hot.values())
     label = f"My HOT cruises by year through HOT-{through}"
     bars = [
         f'<li><span>{year}</span><b style="--trips:{totals[year]}">{totals[year]}</b></li>'

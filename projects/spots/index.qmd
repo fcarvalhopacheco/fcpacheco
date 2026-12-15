@@ -12,7 +12,6 @@ project-role: Contributing original data and metadata to the synthesis team
 methods: [Data harmonization, Biogeochemistry, Quality control]
 project-url: https://doi.org/10.5194/essd-16-1901-2024
 related-projects: [hot, cf, mets]
-related-publications: [spots-paper, spots-data, osm-spots]
 image: ../../downloads/spots.svg
 image-alt: First and last years and visit counts for 12 ocean time-series programs.
 status: reviewed

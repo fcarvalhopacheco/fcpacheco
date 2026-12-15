@@ -1,4 +1,7 @@
 - id: mets-primer
+  program: METS-RCN
+  subject: Metadata
+  projects: [mets]
   type: Educational resource
   name: FAIR Data Primer for Data Producers
   authors:
@@ -27,6 +30,9 @@
   url: https://zenodo.org/records/18756286
   verification: Zenodo creator list
 - id: mets-report
+  program: METS-RCN
+  subject: Metadata
+  projects: [mets]
   type: Technical report
   name: FAIR Data Practices for Marine Ecological Time Series (NSF EarthCube Research Coordination Network)
   authors:
@@ -60,6 +66,8 @@
   url: https://www.us-ocb.org/publications/workshop-reports-and-special-volumes/
   verification: Report title page and OCB recommended citation
 - id: hot-webodv-2026
+  program: HOT
+  projects: [hot]
   type: Conference presentation
   name: Updates from the Hawaii Ocean Time-series (HOT) webODV – Interactive Online Analysis and Visualization
   authors:
@@ -77,6 +85,10 @@
   url: https://studio.m-anage.com/agu/osm26/webprogrampreliminary/Paper2034820.html
   verification: Official conference record
 - id: hot35
+  program: HOT
+  series: Annual data report
+  subject: Hydrography
+  projects: [hot, hot-forecast]
   type: Technical report
   name: 'Hawaii Ocean Time-series Data Report 35: 2023'
   authors:
@@ -91,6 +103,10 @@
   url: https://hahana.soest.hawaii.edu/hot/reports/rep_y35.pdf
   verification: SOEST report title page
 - id: whots19
+  program: WHOTS
+  series: Mooring data report
+  subject: Hydrography
+  projects: [hot-forecast, whots]
   type: Technical report
   name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site
     (WHOTS): 2023–2024, Data Report #19'
@@ -112,6 +128,10 @@
   license: CC-BY-4.0
   verification: DataCite deposit and SOEST identifier
 - id: whots18
+  program: WHOTS
+  series: Mooring data report
+  subject: Hydrography
+  projects: [whots]
   type: Technical report
   name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site
     (WHOTS): 2022–2023, Data Report #18'
@@ -132,6 +152,9 @@
   license: CC-BY-4.0
   verification: DataCite deposit and SOEST identifier
 - id: hot-oxygen-2024
+  program: HOT
+  subject: Dissolved oxygen
+  projects: [hot]
   type: Poster
   name: Open Ocean Oxygen Trends and more Based on the Hawaii Ocean Time-series (HOT) – Interactive Online
     Analysis and Visualization
@@ -150,6 +173,10 @@
   url: https://studio.m-anage.com/agu/agu24/preliminaryview.cgi/Paper1713898.html
   verification: Official conference record
 - id: hot34
+  program: HOT
+  series: Annual data report
+  subject: Hydrography
+  projects: [hot]
   type: Technical report
   name: 'Hawaii Ocean Time-series Data Report 34: 2022'
   authors:
@@ -164,6 +191,11 @@
   url: https://hahana.soest.hawaii.edu/hot/reports/rep_y34.pdf
   verification: SOEST report title page
 - id: whots-cruise-19
+  program: WHOTS
+  series: Cruise report
+  subject: Hydrography
+  cruise: WHOTS-19
+  projects: [whots]
   type: Technical report
   name: UH Contributions to WHOTS-19 Cruise Report
   authors:
@@ -179,6 +211,9 @@
   url: https://www.soest.hawaii.edu/whots/proc_reports/WHOTS19_Cruise_Report.pdf
   verification: UH cruise report title page
 - id: spots-paper
+  program: SPOTS
+  subject: Biogeochemistry
+  projects: [mets, spots]
   type: Journal article
   name: Synthesis Product for Ocean Time Series (SPOTS) – a ship-based biogeochemical pilot
   authors:
@@ -215,6 +250,9 @@
   verification: Crossref journal record
   license: CC-BY-4.0
 - id: spots-data
+  program: SPOTS
+  subject: Biogeochemistry
+  projects: [cf, mets, spots]
   type: Dataset
   name: Synthesis Product for Ocean Time Series (SPOTS)
   authors:
@@ -251,6 +289,10 @@
   versionDate: '2024-02-22'
   verification: BCO-DMO and DataCite release
 - id: whots17
+  program: WHOTS
+  series: Mooring data report
+  subject: Hydrography
+  projects: [whots]
   type: Technical report
   name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site
     (WHOTS): 2021–2022, Data Report #17'
@@ -271,6 +313,9 @@
   license: CC-BY-4.0
   verification: DataCite deposit and SOEST identifier
 - id: osm-spots
+  program: SPOTS
+  subject: Biogeochemistry
+  projects: [spots]
   type: Conference abstract
   name: Synthesis Product for Ocean Time-Series (SPOTS) – A ship-based biogeochemical pilot
   authors:
@@ -302,6 +347,10 @@
   url: https://studio.m-anage.com/agu/osm24/preliminaryview.cgi/Paper1484097.html
   verification: Official conference record
 - id: hot33
+  program: HOT
+  series: Annual data report
+  subject: Hydrography
+  projects: [hot]
   type: Technical report
   name: 'Hawaii Ocean Time-series Data Report 33: 2021'
   authors:
@@ -316,6 +365,10 @@
   url: https://hahana.soest.hawaii.edu/hot/reports/rep_y33.pdf
   verification: SOEST report title page
 - id: hot32
+  program: HOT
+  series: Annual data report
+  subject: Hydrography
+  projects: [hot]
   type: Technical report
   name: 'Hawaii Ocean Time-series Data Report 32: 2020'
   authors:
@@ -330,6 +383,11 @@
   url: https://hahana.soest.hawaii.edu/hot/reports/rep_y32.pdf
   verification: SOEST report title page
 - id: whots-cruise-18
+  program: WHOTS
+  series: Cruise report
+  subject: Hydrography
+  cruise: WHOTS-18
+  projects: [whots]
   type: Technical report
   name: UH Contributions to WHOTS-18 Cruise Report
   authors:
@@ -346,6 +404,10 @@
   url: https://www.soest.hawaii.edu/whots/proc_reports/WHOTS18_Cruise_Report.pdf
   verification: UH cruise report title page
 - id: whots16
+  program: WHOTS
+  series: Mooring data report
+  subject: Hydrography
+  projects: [whots]
   type: Technical report
   name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site
     (WHOTS): 2019–2021, Data Report #16'
@@ -366,6 +428,7 @@
   license: CC-BY-4.0
   verification: DataCite deposit and SOEST identifier
 - id: sargasso-calcium
+  subject: Carbonate chemistry
   type: Journal article
   name: Seasonal changes in seawater calcium and alkalinity in the Sargasso Sea and across the Bermuda carbonate
     platform
@@ -388,6 +451,8 @@
   url: https://linkinghub.elsevier.com/retrieve/pii/S0304420321001493
   verification: Crossref journal record
 - id: osm-three-decades
+  program: HOT
+  projects: [hot]
   type: Conference abstract
   name: 'The Hawaii Ocean Time-series: Three Decades of Measuring Open-Ocean Variability'
   authors:
@@ -401,6 +466,10 @@
   verification: Official conference record
   presenter: Fernando Carvalho Pacheco
 - id: hot31
+  program: HOT
+  series: Annual data report
+  subject: Hydrography
+  projects: [hot]
   type: Technical report
   name: 'Hawaii Ocean Time-series Data Report 31: 2019'
   authors:
@@ -416,6 +485,10 @@
   url: https://hahana.soest.hawaii.edu/hot/reports/rep_y31.pdf
   verification: SOEST report title page and institutional contribution record
 - id: hot30
+  program: HOT
+  series: Annual data report
+  subject: Hydrography
+  projects: [hot]
   type: Technical report
   name: 'Hawaii Ocean Time-series Data Report 30: 2018'
   authors:
@@ -432,6 +505,10 @@
   url: https://hahana.soest.hawaii.edu/hot/reports/rep_y30.pdf
   verification: SOEST report title page and institutional contribution record
 - id: whots15
+  program: WHOTS
+  series: Mooring data report
+  subject: Hydrography
+  projects: [whots]
   type: Technical report
   name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site:
     2018–2019, Data Report #15'
@@ -510,6 +587,7 @@
   url: https://studio.m-anage.com/agu/osm20/preliminaryview.cgi/Paper656848.html
   verification: Official conference record
 - id: osm-calcium
+  subject: Carbonate chemistry
   type: Conference abstract
   name: Seasonal changes in seawater calcium and alkalinity in the Sargasso Sea and across the Bermuda carbonate
     platform
@@ -530,6 +608,10 @@
   url: https://studio.m-anage.com/agu/osm20/preliminaryview.cgi/Paper655252.html
   verification: Official conference record
 - id: whots14
+  program: WHOTS
+  series: Mooring data report
+  subject: Hydrography
+  projects: [whots]
   type: Technical report
   name: 'Hydrographic Observations at the Woods Hole Oceanographic Institution Hawaii Ocean Time-series Site:
     2017–2018, Data Report #14'
@@ -550,6 +632,8 @@
   url: https://www.soest.hawaii.edu/whots/WHOTS-14_datareport.pdf
   verification: SOEST report title page
 - id: aslo-adcp
+  instrument: ADCP
+  subject: Currents
   type: Poster
   name: An assessment of currents in the upper ocean at the Bermuda Atlantic Time-Series Study site using a
     vessel-mounted acoustic Doppler current profiler
@@ -613,3 +697,176 @@
   pages: 1–5
   url: https://www.abequa.org.br/anais-do-congresso-da-abequa-2011-pdf/
   verification: Official conference record
+- id: hot-salt-329
+  type: Processing report
+  program: HOT
+  projects:
+  - hot
+  cruise: HOT-329
+  subject: Salinity
+  name: HOT-329 Salinity Measurements
+  authors:
+  - Lucie Knor
+  - Fernando Carvalho Pacheco
+  publisher: Hawaii Ocean Time-series
+  releaseDate: '2021-11-08'
+  url: https://hahana.soest.hawaii.edu/hot/proc_reports/proc_reports.html
+  verification: Report cover, page 1
+- id: hot-salt-330
+  type: Processing report
+  program: HOT
+  projects:
+  - hot
+  cruise: HOT-330
+  subject: Salinity
+  name: HOT-330 Salinity Measurements
+  authors:
+  - Lucie Knor
+  - Fernando Carvalho Pacheco
+  publisher: Hawaii Ocean Time-series
+  releaseDate: '2021-12-29'
+  url: https://hahana.soest.hawaii.edu/hot/proc_reports/proc_reports.html
+  verification: Report cover, page 1
+- id: hot-salt-332
+  type: Processing report
+  program: HOT
+  projects:
+  - hot
+  cruise: HOT-332
+  subject: Salinity
+  name: HOT-332 Salinity Measurements
+  authors:
+  - Lucie Knor
+  - Fernando Carvalho Pacheco
+  publisher: Hawaii Ocean Time-series
+  releaseDate: '2022-05-02'
+  url: https://hahana.soest.hawaii.edu/hot/proc_reports/proc_reports.html
+  verification: Report cover, page 1
+- id: hot-salt-334
+  type: Processing report
+  program: HOT
+  projects:
+  - hot
+  cruise: HOT-334
+  subject: Salinity
+  name: HOT-334 Salinity Measurements
+  authors:
+  - Fernando Carvalho Pacheco
+  publisher: Hawaii Ocean Time-series
+  releaseDate: '2022-07-02'
+  url: https://hahana.soest.hawaii.edu/hot/proc_reports/proc_reports.html
+  verification: Report cover, page 1
+- id: hot-salt-346
+  type: Processing report
+  program: HOT
+  projects:
+  - hot
+  cruise: HOT-346
+  subject: Salinity
+  name: HOT-346 Salinity Measurements
+  authors:
+  - Merritt Shepherd
+  - Fernando C. Pacheco
+  publisher: Hawaii Ocean Time-series
+  releaseDate: '2024-01-22'
+  url: https://hahana.soest.hawaii.edu/hot/proc_reports/proc_reports.html
+  verification: Report cover, page 1
+- id: whots-tsg-17
+  type: Processing report
+  program: WHOTS
+  projects:
+  - whots
+  cruise: WHOTS-17
+  subject: Underway observations
+  name: AC-40 (WHOTS-17) Thermosalinograph Processing Report
+  authors:
+  - Fernando C. Pacheco
+  publisher: WHOTS
+  releaseDate: '2023-01-19'
+  url: https://www.soest.hawaii.edu/WHOTS/cruise_reports.html
+  verification: Report cover, page 1
+  instrument: Thermosalinograph
+- id: whots-tsg-18
+  type: Processing report
+  program: WHOTS
+  projects:
+  - whots
+  cruise: WHOTS-18
+  subject: Underway observations
+  name: AC-41 (WHOTS-18) Thermosalinograph Processing Report
+  authors:
+  - Fernando C. Pacheco
+  publisher: WHOTS
+  releaseDate: '2023-01-19'
+  url: https://www.soest.hawaii.edu/WHOTS/cruise_reports.html
+  verification: Report cover, page 1
+  instrument: Thermosalinograph
+- id: whots-tsg-19
+  type: Processing report
+  program: WHOTS
+  projects:
+  - whots
+  cruise: WHOTS-19
+  subject: Underway observations
+  name: AC-42 (WHOTS-19) Thermosalinograph Processing Report
+  authors:
+  - Fernando C. Pacheco
+  publisher: WHOTS
+  releaseDate: '2024-04-24'
+  url: https://www.soest.hawaii.edu/WHOTS/cruise_reports.html
+  verification: Report cover, page 1
+  instrument: Thermosalinograph
+- id: whots-tsg-20
+  type: Processing report
+  program: WHOTS
+  projects:
+  - whots
+  cruise: WHOTS-20
+  subject: Underway observations
+  name: AC-43 (WHOTS-20) Thermosalinograph Processing Report
+  authors:
+  - Fernando C. Pacheco
+  publisher: WHOTS
+  releaseDate: '2025-04-24'
+  url: https://www.soest.hawaii.edu/WHOTS/cruise_reports.html
+  verification: Report cover, page 1
+  instrument: Thermosalinograph
+- id: whots-salt-20
+  type: Processing report
+  program: WHOTS
+  projects:
+  - whots
+  cruise: WHOTS-20
+  subject: Salinity
+  name: WHOTS-20 Salinity Measurements
+  authors:
+  - Fernando Carvalho Pacheco
+  publisher: WHOTS
+  releaseDate: '2026-04-27'
+  url: https://www.soest.hawaii.edu/WHOTS/cruise_reports.html
+  verification: Report cover, page 1
+- id: whots-salt-21
+  type: Processing report
+  program: WHOTS
+  projects:
+  - whots
+  cruise: WHOTS-21
+  subject: Salinity
+  name: WHOTS-21 Salinity Measurements
+  authors:
+  - Fernando Carvalho Pacheco
+  publisher: WHOTS
+  releaseDate: '2026-04-27'
+  url: https://www.soest.hawaii.edu/WHOTS/cruise_reports.html
+  verification: Report cover, page 1
+- id: ufsc-beaches
+  type: Undergraduate thesis
+  subject: Coastal morphology
+  name: Classificação morfodinâmica de praias oceânicas por meio da análise visual de imagens de satélite
+    multitemporais da costa sudeste do estado de Santa Catarina
+  authors:
+  - Fernando Carvalho Pacheco
+  publisher: Universidade Federal de Santa Catarina
+  releaseDate: '2015-12-28'
+  url: https://repositorio.ufsc.br/handle/123456789/157326
+  verification: UFSC institutional repository and thesis cover

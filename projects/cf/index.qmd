@@ -10,9 +10,8 @@ project-role: Co-proposer of biogeochemical standard names
 methods: [CF conventions, NetCDF, Controlled vocabularies]
 project-url: https://cfconventions.org/Data/cf-standard-names/docs/standard-name-contributors.html
 related-projects: [mets, spots, hot]
-related-publications: [spots-data]
 status: reviewed
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 categories: [Oceanography, Data management, Scientific computing]
 topics: [methods, data]
 rights: All rights reserved
@@ -20,7 +19,7 @@ rights: All rights reserved
 
 What does a variable called `dop` measure? In a seawater sample it might mean dissolved organic phosphorus. Even if we agree on that, we still need to know how the lab reported the result.
 
-The [Climate and Forecast (CF) conventions](https://cfconventions.org/) give scientists a shared way to describe variables in NetCDF files. A program can keep the short name it already uses and add a `standard_name` attribute that software can look up. That lookup connects two files even when their authors chose different abbreviations.
+I helped [propose two standard names](#how-names-reach-the-table) for this measurement as part of my work with the Hawaiʻi Ocean Time-series (HOT). The [Climate and Forecast (CF) conventions](https://cfconventions.org/) let us keep the short name in a NetCDF file and add a `standard_name` attribute that software can look up. That lookup connects two files even when their authors chose different abbreviations.
 
 ## One sample, two quantities
 
@@ -31,26 +30,60 @@ float dop(sample) ;
     dop:long_name = "DOP" ;
 ```
 
-The lab confirms that the values are micromoles of dissolved organic phosphorus per kilogram of seawater. Now I can describe the values without changing them. Here is the same variable in NetCDF’s text notation.
+## Check the metadata {#check-metadata}
 
-```text
-float dop(sample) ;
+```{=html}
+<div id="metadata-lab">
+  <p>The lab reports <strong data-reported="mass">0.20 micromoles of dissolved organic phosphorus per kilogram of seawater</strong>. A colleague has chosen the CF name for a measurement per cubic metre and kept the lab’s units. Which field would you change?</p>
+  <div data-interactive hidden>
+    <p>Keep the number fixed. Try changing the units first, then compare both choices with the lab record.</p>
+    <fieldset>
+      <legend>Which quantity does the standard name describe?</legend>
+      <label><input type="radio" name="dop-name" value="mass"> Per unit mass</label>
+      <label><input type="radio" name="dop-name" value="volume" checked> Per unit volume</label>
+    </fieldset>
+    <p>Selected CF name<br><code data-result="name"></code></p>
+    <fieldset>
+      <legend>Which units go in the file?</legend>
+      <label><input type="radio" name="dop-units" value="mass" checked> µmol/kg</label>
+      <label><input type="radio" name="dop-units" value="volume"> µmol/m³</label>
+    </fieldset>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <dl class="answer-checks">
+        <dt>Do the units fit the name?</dt><dd data-result="compatible"></dd>
+        <dt>Do both match the lab record?</dt><dd data-result="faithful"></dd>
+      </dl>
+      <p data-result="reason"></p>
+    </div>
+  </div>
+  <details open>
+    <summary>Compare with the corrected NetCDF variable</summary>
+    <p>Keep the original units and choose the name for an amount per unit mass. Here is the corrected variable in NetCDF’s text notation.</p>
+    <pre><code>float dop(sample) ;
     dop:long_name = "Dissolved organic phosphorus" ;
     dop:standard_name =
-        "moles_of_dissolved_organic_phosphorus_per_unit_mass_in_sea_water" ;
-    dop:units = "umol kg-1" ;
+        "<span data-name="mass">moles_of_dissolved_organic_phosphorus_per_unit_mass_in_sea_water</span>" ;
+    dop:units = "umol kg-1" ;</code></pre>
+    <p>For a value per unit <strong>volume</strong> the corresponding name is <code data-name="volume">mole_concentration_of_dissolved_organic_phosphorus_in_sea_water</code>. The <a href="https://cfconventions.org/Data/cf-standard-names/current/build/cf-standard-name-table.html">CF table</a> gives canonical units of mol kg⁻¹ for the first quantity and mol m⁻³ for the second. Compatible scaled units are allowed.</p>
+  </details>
+</div>
+<script src="../../assets/metadata.js" defer></script>
 ```
 
-For a value per unit **volume** the corresponding name is `mole_concentration_of_dissolved_organic_phosphorus_in_sea_water`. The [CF table](https://cfconventions.org/Data/cf-standard-names/current/build/cf-standard-name-table.html) gives canonical units of mol kg⁻¹ for the first quantity and mol m⁻³ for the second. Compatible scaled units are allowed.
+The browser exercise checks only these two names and units. No files are uploaded. A [CF compliance checker](https://cfconventions.org/software.html) can examine other attributes and coordinates. Even a compliant file can contain a bad measurement.
 
-Changing the name alone would give the wrong answer. For example, take **0.20 µmol/kg** and assume a density of **1,025 kg/m³** for the sample. Multiplication gives **205 µmol/m³**, or 0.205 µmol/L. The density in this exercise is illustrative. For a real conversion, establish the water properties and reference conditions that apply to the sample.
+## When both labels agree
 
-## How names reach the table
+Suppose we use the name and units for a value per cubic metre. The units now fit the name, but **0.20 µmol/m³** describes a different concentration from the lab’s **0.20 µmol/kg**.
+
+To convert the value, assume a density of **1,025 kg/m³** for the sample. Multiplication gives **205 µmol/m³**, or 0.205 µmol/L. The density in this exercise is illustrative. For a real conversion, establish the water properties and reference conditions that apply to the sample.
+
+## How names reach the table {#how-names-reach-the-table}
 
 I worked with Fernando Santiago-Mandujano and Karin Bjorkman on proposals for Hawaiʻi Ocean Time-series variables. Andrew Barna joined us on the second and third groups. We submitted names, proposed units and definitions, then discussed wording with reviewers. A name that works at one station needs to make sense to someone using another program’s data.
 
 - **September 2021** · Our [first 25 proposals](https://github.com/cf-convention/vocabularies/issues/151) included the per-volume phosphorus term. The [version 79 table](https://cfconventions.org/Data/cf-standard-names/79/build/cf-standard-name-table.html) records the outcome.
-- **October 2021** · Our [second group of 19](https://github.com/cf-convention/vocabularies/issues/169) went through several revisions. The [reviewers paused three phycoerythrin terms](https://github.com/cf-convention/vocabularies/issues/169#issuecomment-2256116231). The rest were accepted and the issue closed in 2023.
+- **October 2021** · We proposed [19 more names](https://github.com/cf-convention/vocabularies/issues/169). The [final list](https://github.com/cf-convention/vocabularies/issues/169#issuecomment-2256116224) covers 14 distinct quantities represented in [CF table version 96](https://github.com/cf-convention/cf-convention.github.io/blob/main/Data/cf-standard-names/96/build/cf-standard-name-table.html). Reviewers [paused the three phycoerythrin terms, items 7–9](https://github.com/cf-convention/vocabularies/issues/169#issuecomment-2256116231). [Item 17 duplicated item 10](https://github.com/cf-convention/vocabularies/issues/169#issuecomment-2256116075), and we [dropped item 18 as equivalent to item 11](https://github.com/cf-convention/vocabularies/issues/169#issuecomment-2256116120).
 - **December 2022** · The [third group](https://github.com/cf-convention/vocabularies/issues/145) covered HOT and the CLIVAR and Carbon Hydrographic Data Office (CCHDO). It included the per-mass term in the example above. The [editor confirmed publication of all 16 in version 83](https://github.com/cf-convention/vocabularies/issues/145#issuecomment-2256104582).
 
 For a new file, I would check the current definition and units, then retain the analytical method, sample identifiers and quality flags. Even a perfect name cannot tell you how the sample was collected.

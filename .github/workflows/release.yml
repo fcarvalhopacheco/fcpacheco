@@ -65,4 +65,4 @@ jobs:
           pixi run --locked fetch-qa
           pixi run --locked -e quality python -m playwright install --with-deps chromium --only-shell
           pixi run --locked -e quality python scripts/public_check.py
-          pixi run --locked -e quality python -m pytest -q -s tests/browser/test_delivery.py tests/browser/test_proof.py
+          pixi run --locked -e quality python -m pytest -q -s tests/browser/test_delivery.py tests/browser/test_proof.py tests/browser/test_metadata_lesson.py

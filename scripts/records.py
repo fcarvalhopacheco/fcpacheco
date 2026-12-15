@@ -112,7 +112,10 @@ def cv_views(career, pubs):
         matches = [r for r in pubs if r["type"] == kind]
         if not matches:
             continue
-        label = "Conference proceedings" if kind == "Conference proceedings" else kind + "s"
+        label = {
+            "Conference proceedings": kind,
+            "Undergraduate thesis": "Undergraduate thesis",
+        }.get(kind, kind + "s")
         entries = []
         for r in matches:
             entries.append(

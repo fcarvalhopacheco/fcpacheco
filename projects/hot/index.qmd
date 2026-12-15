@@ -10,11 +10,10 @@ project-role: Shipboard operations, chief scientist assignments, hydrography and
 methods: [CTD, Bottle salinity, Dissolved oxygen, Shipboard ADCP]
 project-url: https://hahana.soest.hawaii.edu/hot/
 related-projects: [hot-forecast, whots, spots]
-related-publications: [hot35, hot34, hot33, hot32, hot31, hot30, hot-webodv-2026]
 image: ../../downloads/stations.svg
 image-alt: The HOT stations at Kahe, Kaena and ALOHA off Oʻahu.
 status: reviewed
-date-modified: "2026-12-12"
+date-modified: "2026-12-14"
 categories: [Oceanography, Scientific computing, Data management]
 topics: [observations, data]
 rights: All rights reserved
@@ -52,16 +51,18 @@ To explore a cast, start with [HOT-DOGS](https://hahana.soest.hawaii.edu/hot/hot
 
 ## My HOT cruises {#cruises}
 
+“Participant” groups my other shipboard roles, including watch work. This log covers completed, numbered HOT cruises. Mooring cruises have a separate record.
+
+![The reference stations at Kahe, Kaena and ALOHA off Oʻahu. Each point marks a sampling location. The map shows no ship tracks. [Station coordinates and depths](../../research/index.qmd#stations)](../../downloads/stations.svg){#fig-field-stations fig-alt="Kahe and Kaena are close to Oʻahu. ALOHA is farther north in deeper water." width="560" loading="lazy"}
+
+[Download my cruise log (CSV)](../../downloads/hot-cruises.csv){download="hot-cruises.csv"} · [An example from HOT-366](#cruise-HOT-366)
+
 ::: {data-records="cruises"}
 :::
 
 ```{=html}
 <script defer src="../../assets/cruises.js"></script>
 ```
-
-“Participant” groups my other shipboard roles, including watch work. The log covers numbered HOT cruises. It excludes scheduled sailings and separate mooring cruises.
-
-[Download my cruise log (CSV)](../../downloads/hot-cruises.csv){download="hot-cruises.csv"} · [HOT participants](https://hahana.soest.hawaii.edu/hot/participants3.html) · [Chief scientists](https://hahana.soest.hawaii.edu/hot/participants5.html) · [Cruise reports and vessels](https://hahana.soest.hawaii.edu/hot/cruises1.html)
 
 ::: {data-records="related-hot"}
 :::

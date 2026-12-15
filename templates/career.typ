@@ -157,6 +157,18 @@
   section("WHOTS hydrographic and cruise reports")
   for r in data.outputs.filter(x => x.type == "Technical report" and x.id.starts-with("whots")) { citation(r) }
   pagebreak(weak: true)
+  let processing = data.outputs.filter(x => x.type == "Processing report")
+  if processing.len() > 0 {
+    set text(size: 11pt)
+    set par(leading: 0.49em)
+    section("Shipboard processing reports")
+    for r in processing { citation(r) }
+    pagebreak(weak: true)
+  }
+  for r in data.outputs.filter(x => x.type == "Undergraduate thesis") {
+    section("Undergraduate thesis")
+    citation(r)
+  }
   let other = data.outputs.filter(x => ("Software", "Other", "Educational resource").contains(x.type) or (
     x.type == "Technical report" and not x.id.starts-with("hot") and not x.id.starts-with("whots")
   ))

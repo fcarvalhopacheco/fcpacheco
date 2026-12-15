@@ -4,9 +4,12 @@ import calendar
 import json
 import re
 from datetime import date
+from html import escape
 from pathlib import Path
 
 import yaml
+
+import expeditions
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "records"
@@ -15,6 +18,8 @@ INC = ROOT / "_build" / "includes"
 KINDS = {
     "Journal article": "article",
     "Technical report": "techreport",
+    "Processing report": "techreport",
+    "Undergraduate thesis": "misc",
     "Dataset": "misc",
     "Conference presentation": "misc",
     "Conference abstract": "misc",
@@ -33,6 +38,8 @@ OWNER = {
 TRANSLATE = {
     "Journal article": "article-journal",
     "Technical report": "report",
+    "Processing report": "report",
+    "Undergraduate thesis": "thesis",
     "Dataset": "dataset",
     "Conference presentation": "speech",
     "Conference abstract": "paper-conference",
@@ -75,6 +82,7 @@ def read_records():
 
     pubs = yaml.safe_load((RECORDS / "publications.yml").read_text())
     career = yaml.safe_load((RECORDS / "career.yml").read_text())
+    expeditions.enrich(career, expeditions.records()[1])
     for section in (
         "work",
         "education",
@@ -101,7 +109,11 @@ def read_records():
             description=info.get("cv-description", info["description"]),
             url=info["project-url"],
         )
-    projects = {p["id"] for p in career["projects"]}
+    projects = {
+        path.parent.name
+        for path in (ROOT / "projects").glob("*/index.qmd")
+        if (data := frontmatter(path)).get("status") == "reviewed" and not data.get("draft")
+    }
     cruises = {c["id"] for c in career["cruises"]}
     if set(career["selection"]["cruises"]) - cruises:
         raise ValueError("Unknown cruise in the résumé selection")
@@ -111,6 +123,24 @@ def read_records():
         if key in keys or not re.fullmatch(r"[a-z0-9][a-z0-9-]+", key):
             raise ValueError(f"Bad or duplicate publication ID {key}")
         keys.add(key)
+        related = r.get("projects", [])
+        if (
+            not isinstance(related, list)
+            or set(related) - projects
+            or len(set(related)) != len(related)
+        ):
+            raise ValueError(f"Check project links for {key}")
+        cruise = r.get("cruise")
+        if cruise and (
+            not re.fullmatch(r"[A-Z]+-[1-9][0-9]*", cruise)
+            or cruise.split("-")[0] != r.get("program")
+        ):
+            raise ValueError(f"Check program and cruise for {key}")
+        if r.get("type") == "Processing report" and not cruise:
+            raise ValueError(f"Missing cruise for {key}")
+        for field in ("program", "subject", "series", "instrument"):
+            if field in r and not re.fullmatch(r"[A-Za-z0-9]+(?:[- ][A-Za-z0-9]+)*", r[field]):
+                raise ValueError(f"Invalid {field} for {key}")
         if r["type"] not in KINDS or not all(
             r.get(k)
             for k in (
@@ -201,7 +231,8 @@ def author_parts(name, record_id):
         "dos Santos",
         "de Oliveira",
     ]
-    if record_id in {
+    if record_id.startswith(("hot-salt-", "whots-salt-")) or record_id in {
+        "ufsc-beaches",
         "whots-cruise-18",
         "whots-cruise-19",
         "mets-primer",
@@ -284,7 +315,32 @@ def bibtex(r):
 
 def publication_md(r):
     key, kind, year = r["id"], r["type"], r["releaseDate"][:4]
-    date_line = f"{kind} · {human(r['releaseDate'])}"
+    credit = (
+        "Sole author"
+        if len(r["authors"]) == 1
+        else ("First of multiple authors" if r["authors"][0] in OWNER else "Coauthor")
+    )
+    contribution = (
+        "Report authorship"
+        if kind.endswith("report")
+        else "Dataset creator"
+        if kind == "Dataset"
+        else "Conference contribution"
+        if kind.startswith("Conference") or kind == "Poster"
+        else "Authorship"
+    )
+    tags = {k: r[k] for k in ("program", "cruise", "instrument", "subject", "series") if k in r}
+    facets = " ".join(
+        f'data-{k}="{escape(v)}"'
+        for k, v in {**tags, "credit": credit, "contribution": contribution}.items()
+    )
+    date_line = " · ".join(
+        [
+            kind,
+            human(r["releaseDate"]),
+            *[v for k, v in tags.items() if k in ("program", "series")],
+        ]
+    )
     license_line = f"[{r['license']}]{{.pub-status}}\n" if r.get("license") else ""
     extra = f"[DOI {r['doi']}]({primary(r)}) · " if "doi" in r else ""
     # Keep the action text first in the accessible name. Title and date
@@ -295,7 +351,7 @@ def publication_md(r):
         f'[BibTeX](../downloads/citations/{key}.bib){{#bib-{key} download="{key}.bib" '
         f'aria-labelledby="bib-{key} {context}"}}'
     )
-    return f""":::: {{.publication data-kind="{kind}" data-year="{year}"}}
+    return f""":::: {{.publication data-kind="{kind}" data-year="{year}" {facets}}}
 [{date_line}]{{#meta-{key} .pub-meta}}
 
 ## [{r["name"]}]({landing(r)}){{#title-{key}}} {{#{key} .pub-title .unlisted}}
@@ -311,11 +367,23 @@ def publication_md(r):
 {license_line}::::"""
 
 
+def schema_id(record):
+    # Multiple technical notes share one institutional index.
+    from metadata import BASE
+
+    return (
+        BASE + "publications/#" + record["id"]
+        if record["type"] == "Processing report"
+        else primary(record)
+    )
+
+
 def publication_schema(pubs):
     types = {
         "Journal article": "ScholarlyArticle",
         "Dataset": "Dataset",
         "Technical report": "Report",
+        "Processing report": "Report",
     }
     graph = []
     for record in pubs:
@@ -323,7 +391,7 @@ def publication_schema(pubs):
             continue
         work = {
             "@type": types[record["type"]],
-            "@id": primary(record),
+            "@id": schema_id(record),
             "url": landing(record),
             "name": record["name"],
             "datePublished": record["releaseDate"],
@@ -352,7 +420,13 @@ def export(career, pubs):
         (bibdir / (r["id"] + ".bib")).write_text(bibtex(r))
     (OUT / "publications.bib").write_text("\n".join(bibtex(r) for r in pubs))
     (INC / "_publications.md").write_text(
-        publication_schema(pubs) + "\n" + "\n\n".join(publication_md(r) for r in pubs) + "\n",
+        publication_schema(pubs)
+        + "\n"
+        + "\n\n".join(
+            publication_md(r)
+            for r in sorted(pubs, key=lambda r: r["type"] == "Processing report")
+        )
+        + "\n",
         encoding="utf-8",
     )
     selected = []

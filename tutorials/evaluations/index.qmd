@@ -45,13 +45,16 @@ An assistant can tell you *when* a seminar took place but can’t explain the sp
 
 **In your browser** · the five replies are fixed and the notebook constructs example traces. [See a recorded run](#recorded-run) or [try the full local workflow](#local-workflow).
 
-::: {.callout-note collapse="true" title="Choose where to run the exercise"}
+<details class="run-guide">
+<summary>Choose where to run the exercise</summary>
+
 **Run in browser** opens the complete editable notebook. Wait for Python to be ready, then press **Shift+Enter** from the first cell. Resources load on demand. Keep keys and private work out of browser storage. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
 
 **Download notebook** saves the cells only. **Lesson ZIP** includes Python files, examples and a locked Pixi environment. Initial setup downloads packages. The extension adds real OpenTelemetry spans in memory, with an optional local model. Run it from your own terminal. No account or model is needed to read the saved results.
 
 Optional Logfire export transmits selected trace fields to a separate project. Usage limits and charges may apply.
-:::
+
+</details>
 <!-- /web-only -->
 
 We’ll reconstruct that failure in a small, unrelated library example. You’ll read a trace, keep a test fixed as the data change and discover a case where a keyword alone gives false confidence. Familiarity with Python dictionaries will help.

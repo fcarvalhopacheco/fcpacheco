@@ -134,13 +134,21 @@ def targets(old, new):
                 r["id"]: r for r in yaml.safe_load((ROOT / name).read_text(encoding="utf-8"))
             }
             ids = {k for k in prior.keys() | after.keys() if prior.get(k) != after.get(k)}
+            # Removing a link changes the old project just as adding it changes the new one.
+            for key in ids:
+                for record in (prior.get(key, {}), after.get(key, {})):
+                    for project in record.get("projects", []):
+                        page = f"projects/{project}/index.qmd"
+                        if page not in new:
+                            return None
+                        pages.add(page)
+                    if record.get("cruise", "").startswith("HOT-"):
+                        pages.add("projects/hot/index.qmd")
             for path in (ROOT / p for p in new if p.endswith(".qmd")):
                 text = path.read_text(encoding="utf-8")
                 meta = yaml.safe_load(text.split("---\n", 2)[1])
                 citations = set(re.findall(r"@([a-zA-Z0-9_-]+)", text))
-                if not meta.get("draft") and ids.intersection(
-                    citations | set(meta.get("related-publications", []))
-                ):
+                if not meta.get("draft") and ids.intersection(citations):
                     pages.add(path.relative_to(ROOT).as_posix())
         else:
             return None

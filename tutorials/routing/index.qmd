@@ -45,13 +45,16 @@ A writing assistant can revise a sentence on a laptop or send a research questio
 
 **In your browser** · the notebook compares invented vectors and makes real policy decisions. [See a recorded run](#recorded-run) or [try the full local workflow](#local-workflow).
 
-::: {.callout-note collapse="true" title="Choose where to run the exercise"}
+<details class="run-guide">
+<summary>Choose where to run the exercise</summary>
+
 **Run in browser** opens the complete editable notebook. Wait for Python to be ready, then press **Shift+Enter** from the first cell. Resources load on demand. Keep keys and private work out of browser storage. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
 
 **Download notebook** saves the cells only. **Lesson ZIP** includes Python files, examples and a locked Pixi environment. Initial setup downloads packages. The extension adds a real local text encoder, with optional chat after the routing decision. Run it from your own terminal. No account or model is needed to read the saved results.
 
 Only the explicit public example can request a hosted answer. It sends that question and may cost money.
-:::
+
+</details>
 <!-- /web-only -->
 
 You’ll compare two similarity measures, set a minimum score and a minimum gap, and check a privacy rule separately. The examples use Python lists, sets and functions. The browser needs no model download.

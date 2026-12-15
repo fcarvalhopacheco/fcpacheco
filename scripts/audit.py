@@ -44,7 +44,9 @@ PRIVATE = re.compile(
     rb"(?:/\.private/|/\.review/|/\.env\b|/\.ssh/|[\w.-]\.pem\b|4\.blog_old/|file:///[\w.-])|"
     rb"(?:drive\.google\.com/(?:drive|file)/|docs\.google\.com/(?:document|spreadsheets)/)"
 )
-EMAIL = re.compile(rb"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,15}\b", re.IGNORECASE)
+EMAIL = re.compile(
+    rb"(?<![a-z0-9._%+-])[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,15}\b", re.IGNORECASE
+)
 PDFS = {"downloads/fernando-pacheco-cv.pdf", "downloads/fernando-pacheco-resume.pdf"}
 ARCHIVE = "downloads/portfolio-source.zip"
 # JupyterLite 0.8.8 embeds this same two-cell Markdown configuration in each app.

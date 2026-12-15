@@ -384,7 +384,14 @@ nav.page-navigation .nav-page-next { margin-inline-start: auto; }
 .pub-controls label:nth-child(2) { flex-basis: 14rem; }
 .pub-controls select, .pub-controls input { height: 2.8rem; font-size: .93rem; margin-top: .35rem; }
 .pub-controls label:has(input[type=search]) { flex-basis: 13rem; }
-.pub-controls button { height: 2.8rem; }
+.pub-controls button { min-height: 2.8rem; }
+.pub-controls label, .pub-controls select, .pub-controls input { min-width: 0; max-width: 100%; }
+.pub-controls details { flex: 1 0 100%; margin-block: 0; }
+.pub-controls summary, .run-guide summary { color: $link-color; font-weight: 650; cursor: pointer; }
+.pub-facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem,100%),1fr)); gap: .8rem; margin-block: .9rem; }
+.run-guide { border-inline-start: .2rem solid $primary; padding: .4rem .85rem; margin-block: 1rem; }
+.run-guide[open] summary { margin-bottom: 1rem; }
+#metadata-lab code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .pub-controls output { flex: 1 0 100%; font-size: .86rem; color: var(--quiet); }
 .publication { padding: 1.45rem 0; border-top: 1px solid var(--rule); }
 .publication p { margin-bottom: .48rem; line-height: 1.5; }
@@ -532,12 +539,12 @@ main.content > p, main.content > section > p, .research-intro { max-width: 74ch;
   .sampler .thermostat { font-size: .76rem; }
 }
 
-.semester-path, #answer-lab {
+.semester-path, #answer-lab, #metadata-lab {
   border-inline-start: .2rem solid $primary;
   padding-inline-start: clamp(.75rem, 3vw, 1.5rem);
   margin-block: 1.4rem;
 }
-#answer-lab {
+#answer-lab, #metadata-lab {
   legend { float: none; font-size: 1rem; font-weight: 650; }
   label { display: inline-block; cursor: pointer; padding: .25rem .75rem .25rem 0; }
   input { accent-color: $primary; }
@@ -559,3 +566,43 @@ main.content > p, main.content > section > p, .research-intro { max-width: 74ch;
 #listing-seminar-list .listing-date { color: $link-color; font-variant-numeric: tabular-nums; }
 .semester-path li { margin-block: 1rem; }
 .semester-path li::marker { color: $link-color; font-weight: 650; }
+
+.sea-years {
+  margin: .5rem 0 1.5rem;
+  figcaption { margin-bottom: .65rem; }
+  ol { list-style: none; padding-left: 0; margin: 0; }
+  li {
+    display: grid; grid-template-columns: 3em minmax(0, 1fr) 3.7em; align-items: center;
+    gap: .5em; font-size: .88rem; font-variant-numeric: tabular-nums;
+  }
+  meter { width: 100%; min-width: 0; height: 1.15em; }
+  meter::-webkit-meter-bar { background: var(--rule); border: 0; }
+  meter::-webkit-meter-optimum-value { background: $primary; }
+  meter::-moz-meter-bar { background: $primary; }
+  .year-value { text-align: end; }
+}
+#cruise-filter:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr));
+  output { grid-column: 1 / -1; }
+}
+@media (max-width: 500px) {
+  #cruise-filter:not([hidden]) {
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    label:first-child { grid-column: 1 / -1; }
+  }
+}
+.cruise-table {
+  overflow-x: auto;
+  table caption { caption-side: top; font-size: .88rem; }
+  col:first-child { width: 34% !important; }
+  col:last-child { width: 66% !important; }
+  tr { scroll-margin-top: 7rem; }
+  tr:target { border-inline-start: .18rem solid $primary; }
+  th:first-child { width: 33%; }
+  td span { font-size: .85em; color: $quiet; }
+  td details:not(.code-fold) { margin: 0; }
+  td summary { padding-block: .35rem; min-height: 2.2rem; }
+  td p { margin-block: .6rem; }
+  td strong { color: $link-color; }
+}

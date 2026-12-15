@@ -1,0 +1,77 @@
+# The roster carries the month, vessel and role. Give days only with separate evidence.
+programs:
+  HOT:
+    name: Hawaiʻi Ocean Time-series
+    region: North Pacific, north and west of Oʻahu
+    institution: University of Hawaiʻi at Mānoa
+    participants: https://hahana.soest.hawaii.edu/hot/participants3.html
+    chiefs: https://hahana.soest.hawaii.edu/hot/participants5.html
+    archive: https://hahana.soest.hawaii.edu/hot/cruises1.html
+    data: https://hahana.soest.hawaii.edu/hot/hot-dogs/
+details:
+  HOT-338:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs338.pdf
+    stations:
+    - ALOHA
+    - WHOTS station 52
+    - Kaena
+    operation: The team completed two near-bottom CTD casts at ALOHA and sampled to 200 m near the
+      WHOTS mooring.
+    start: '2022-07-29'
+    end: '2022-08-02'
+  HOT-344:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs344.pdf
+    stations:
+    - ALOHA
+    - WHOTS station 50
+    - Kaena
+    operation: The 36-hour CTD series at ALOHA ran without interruption. The team also sampled near
+      the WHOTS mooring.
+    start: '2023-09-15'
+    end: '2023-09-19'
+  HOT-348:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs348.pdf
+    stations:
+    - ALOHA
+    - WHOTS station 50
+    - Kaena
+    operation: Alongside CTD profiles, the team collected zooplankton with three daytime and three
+      nighttime net tows at ALOHA.
+    start: '2023-12-26'
+    end: '2023-12-31'
+  HOT-351:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs351.pdf
+    stations:
+    - ALOHA
+    operation: The team completed 22 CTD casts to 1,000 m at ALOHA and recovered the sediment trap
+      and primary productivity arrays.
+    start: '2024-07-15'
+    end: '2024-07-21'
+  HOT-358:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs358.pdf
+    stations:
+    - ALOHA
+    operation: Sampling at ALOHA included six CTD casts to 200 m, fourteen to 1,000 m and five trace-metal
+      casts.
+  HOT-366:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs366.pdf
+    stations:
+    - Kahe
+    - ALOHA
+    - WHOTS station 50
+    operation: The team made two deep casts to about 4,800 dbar at ALOHA and five cycles to 200
+      m near WHOTS.
+    start: '2026-09-16'
+    end: '2026-09-21'
+  HOT-357:
+    start: '2025-03-10'
+    end: '2025-03-15'
+  HOT-356:
+    start: '2025-02-10'
+    end: '2025-02-14'
+  HOT-316:
+    start: '2019-10-16'
+    end: '2019-10-20'
+  HOT-311:
+    start: '2019-05-01'
+    end: '2019-05-05'

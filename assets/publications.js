@@ -3,12 +3,14 @@
   const form = document.querySelector("#publication-filter");
   const records = [...document.querySelectorAll(".publication")];
   const status = form.querySelector("output");
-  const fields = ["year", "kind"];
+  const fields = [...form.querySelectorAll("select")].map(field => field.name);
   const normalize = text => text.normalize("NFD").toLowerCase()
     .replace(/[\p{M}ʻ’']/gu, "").replace(/\s+/g, " ").trim();
-  const index = new Map(records.map(record => [record, normalize(record.textContent)]));
+  const index = new Map(records.map(record =>
+    [record, normalize([record.textContent, ...Object.values(record.dataset)].join(" "))]
+  ));
   for (const field of fields) {
-    const values = [...new Set(records.map(r => r.dataset[field]))].sort();
+    const values = [...new Set(records.map(r => r.dataset[field]).filter(Boolean))].sort();
     if (field === "year") values.reverse();
     for (const label of values) form.elements[field].add(new Option(label, label));
   }
@@ -21,20 +23,26 @@
         form.elements[key].value !== item.dataset[key]);
       if (!item.hidden) visible++;
     }
-    status.textContent = visible + " of " + records.length + " outputs";
+    const additional = fields.filter(key => form.elements[key].closest("details") &&
+      form.elements[key].value).map(key => form.elements[key].value);
+    status.textContent = (visible ? visible + " of " + records.length + " outputs" :
+      "No matches. Clear filters to show all outputs.") +
+      (additional.length ? " · " + additional.join(" · ") : "");
   };
   form.hidden = false;
   form.onsubmit = event => event.preventDefault();
   form.oninput = filter;
   form.onchange = filter;
   form.onreset = () => requestAnimationFrame(filter);
-  window.addEventListener("hashchange", () => {
+  const reveal = () => {
     const item = document.getElementById(location.hash.slice(1));
     if (item?.closest(".publication")?.hidden) {
       form.reset();
       requestAnimationFrame(() => item.scrollIntoView());
     }
-  });
+  };
+  window.addEventListener("hashchange", reveal);
+  window.addEventListener("pageshow", () => { filter(); reveal(); });
   filter();
   if (!navigator.clipboard) return;
   for (const record of records) {

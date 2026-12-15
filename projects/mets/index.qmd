@@ -10,7 +10,6 @@ project-role: Report and data primer coauthor, speaker on HOT vocabulary mapping
 methods: [Metadata, Controlled vocabularies, Data discovery]
 project-url: https://www.us-ocb.org/new-report-fair-data-for-ocean-time-series/
 related-projects: [cf, spots, hot]
-related-publications: [mets-report, mets-primer, spots-paper, spots-data]
 related-tutorials: [evaluations]
 status: reviewed
 date-modified: "2026-12-12"

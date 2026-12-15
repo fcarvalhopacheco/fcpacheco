@@ -1,7 +1,7 @@
 ---
 status: reviewed
-title: Publications & data
-description: Journal articles, technical reports, datasets and conference contributions in oceanography.
+title: Publications & reports
+description: Oceanography papers, datasets, annual data reports, instrument processing notes and conference contributions.
 toc: false
 page-layout: article
 aliases: [/research/publications/index.html]
@@ -13,13 +13,26 @@ aliases: [/research/publications/index.html]
 [Full records (JSON)](../downloads/publications.json){download="publications.json"}
 :::
 
-Search by title, author, program or DOI. My name appears in **bold** in each byline. [About these citations](../sources.qmd#publications)
+Search by title, author, program or DOI. Select **Journal article** for papers or **Processing report** to follow a measurement back to its cruise. My name appears in **bold** in each byline. Processing reports link to the program’s index. [About these citations](../sources.qmd#publications)
 
 ```{=html}
 <form id="publication-filter" class="pub-controls" aria-label="Filter publications" hidden>
   <label>Year<select name="year"><option value="">All years</option></select></label>
   <label>Output type<select name="kind"><option value="">All types</option></select></label>
   <label>Search outputs<input type="search" name="query" placeholder="WHOTS, salinity…" autocomplete="off"></label>
+  <details>
+    <summary>Filter by program, cruise or contribution</summary>
+    <div class="pub-facets">
+      <label>Program<select name="program"><option value="">All programs</option></select></label>
+      <label>Report series<select name="series"><option value="">All series</option></select></label>
+      <label>Cruise<select name="cruise"><option value="">All cruises</option></select></label>
+      <label>Instrument<select name="instrument"><option value="">All instruments</option></select></label>
+      <label>Topic<select name="subject"><option value="">All topics</option></select></label>
+      <label>Contribution<select name="contribution"><option value="">All contributions</option></select></label>
+      <label>Byline<select name="credit"><option value="">All bylines</option></select></label>
+    </div>
+    <p class="small-note">Filters match explicit catalog fields. An author may process data without sailing on the cruise. For my shipboard roles, see the <a href="../projects/hot/index.html#cruises">HOT cruise log</a>.</p>
+  </details>
   <button type="reset" class="btn btn-outline-secondary">Clear filters</button>
   <output aria-live="polite"></output>
 </form>

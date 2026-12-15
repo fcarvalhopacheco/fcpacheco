@@ -5,11 +5,14 @@ from xml.etree import ElementTree as ET
 
 import pytest
 
+import expeditions
+import metadata
 import ocean
 
 
 def test_cruise_rosters():
-    rows = ocean.rows("hot-cruises.csv")
+    entries = ocean.rows("hot-cruises.csv")
+    rows = [r for r in entries if int(r["cruise"]) <= 368]
     # Public HOT participants and chief scientist tables through HOT-368.
     expected = [
         311,
@@ -29,9 +32,18 @@ def test_cruise_rosters():
         366,
     ]
     assert Counter(r["vessel"] for r in rows) == {"Kilo Moana": 47, "Oceanus": 1, "Sikuliaq": 2}
-    output = ocean.cruise_log(rows)
-    assert output.count(".sailing ") == 50
-    assert output.count("csreports/cs") == 6
+    assert expeditions.annual({r["cruise"]: r for r in rows}) == dict(
+        enumerate((3, 8, 7, 5, 8, 6, 7, 6), start=2019)
+    )
+    output = ocean.cruise_log(entries)
+    assert output.count('class="sailing"') == len(entries)
+    assert "cruise-HOT-334" not in output
+    assert "#hot-salt-329" in output
+    for number in (338, 344, 348, 351, 358, 366):
+        assert f"csreports/cs{number}.pdf" in output
+    _, trips = expeditions.records(entries)
+    assert expeditions.dates(trips["HOT-358"]) == "2025-09"
+    assert expeditions.dates(trips["HOT-366"]) == "2026-09-16–21"
     for key, new in [("role", "Scheduled"), ("cruise", "367"), ("start_month", "2020-01")]:
         with pytest.raises(ValueError):
             ocean.cruise_log([*rows[:-1], {**rows[-1], key: new}])
@@ -86,7 +98,9 @@ def test_deterministic_exports(monkeypatch, tmp_path):
     ocean.build()
     first = {p.name: p.read_bytes() for p in ocean.OUT.iterdir()}
     assert set(first) == set(ocean.EXPORTS)
-    assert (ocean.INC / "_cruises.md").read_text(encoding="utf-8").count(".sailing ") == 50
+    assert (ocean.INC / "_cruises.md").read_text(encoding="utf-8").count(
+        'class="sailing"'
+    ) == len(expeditions.roster())
     for name, data in first.items():
         if name.endswith(".svg"):
             chart = ET.fromstring(data)
@@ -121,3 +135,23 @@ def test_wave_maps():
         ocean.wave_maps(grid[::-1], waves)
     with pytest.raises(ValueError):
         ocean.wave_maps(grid, [{**waves[0], "htsgw_m": "0.00"}, *waves[1:]])
+
+
+def test_added_expedition_updates_summary_timeline_and_homepage(tmp_path, monkeypatch):
+    rows = expeditions.roster()
+    newer = [
+        *rows,
+        {"cruise": "9999", "start_month": "2099-09", "role": "Participant", "vessel": "Test"},
+    ]
+    monkeypatch.setattr(expeditions, "roster", lambda: newer)
+    monkeypatch.setattr(metadata, "INC", tmp_path)
+    metadata.sailings()
+    assert "through HOT-9999" in (tmp_path / "_sailings.md").read_text()
+    output = ocean.cruise_log(newer, [])
+    assert 'id="cruise-HOT-9999"' in output
+    assert f"{len(newer)} HOT cruises" in output
+    assert 'data-year="2099"' in output
+    career, _ = metadata.read_records()
+    assert any(f"{len(newer)} HOT cruises" in row["summary"] for row in career["cruises"])
+    with pytest.raises(ValueError, match="Cruise details"):
+        expeditions.records([r for r in rows if r["cruise"] != "338"])

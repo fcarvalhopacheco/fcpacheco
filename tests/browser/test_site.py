@@ -298,8 +298,10 @@ def test_publications(page, origin):
     subset = [r for r in records if r["releaseDate"].startswith("2024")]
     expect(entries).to_have_count(len(subset))
     form.get_by_label("Output type").select_option("Dataset")
-    expect(entries).to_have_count(1)
-    data = next(r for r in subset if r["type"] == "Dataset")
+    datasets = [r for r in subset if r["type"] == "Dataset"]
+    assert datasets
+    expect(entries).to_have_count(len(datasets))
+    data = datasets[0]
     expect(entries.first.locator("h2")).to_contain_text(data["name"])
     title_link = entries.first.get_by_role("link", name=data["name"], exact=True)
     expect(title_link).to_have_attribute("href", data["url"])
@@ -317,6 +319,21 @@ def test_publications(page, origin):
     page.evaluate("location.hash='spots-paper'")
     expect(entries).to_have_count(len(records))
     expect(page.locator("#spots-paper")).to_be_visible()
+    form.locator("summary").click()
+    form.get_by_label("Output type").select_option("Processing report")
+    form.get_by_role("combobox", name="Program", exact=True).select_option("HOT")
+    form.get_by_role("combobox", name="Topic", exact=True).select_option("Salinity")
+    form.get_by_role("combobox", name="Byline", exact=True).select_option("Sole author")
+    form.get_by_role("combobox", name="Cruise", exact=True).select_option("HOT-334")
+    expect(entries).to_have_count(1)
+    expect(entries.locator("#hot-salt-334")).to_be_visible()
+    form.get_by_role("combobox", name="Instrument", exact=True).select_option(
+        "Thermosalinograph"
+    )
+    expect(entries).to_have_count(0)
+    expect(form.locator("output")).to_contain_text("No matches")
+    form.get_by_role("button", name="Clear filters").click()
+    expect(entries).to_have_count(len(records))
 
 
 def test_cv_navigation_and_links(page, origin):

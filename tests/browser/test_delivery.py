@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect
 
 from catalog import read_records
+from expeditions import roster
 
 
 def test_homepage_first_and_return_visit(page, origin):
@@ -155,12 +156,31 @@ def test_project_routes_and_controls(page, origin):
     )
     form = page.locator("#cruise-filter")
     expect(form).to_be_visible()
+    cruises = roster()
+    chiefs = [r for r in cruises if r["role"] == "Chief scientist"]
+    results = page.locator(".sailing:visible")
     form.get_by_label("Role").select_option("Chief scientist")
-    expect(page.locator(".sailing:visible")).to_have_count(6)
+    expect(results).to_have_count(len(chiefs))
     form.get_by_label("Year").select_option("2026")
-    expect(page.locator(".sailing:visible")).to_have_text("Sep 366 (chief)")
+    selected = [r for r in chiefs if r["start_month"].startswith("2026")]
+    expect(results).to_have_count(len(selected))
+    form.get_by_label("Program").select_option("HOT")
+    form.get_by_label("Vessel").select_option("Kilo Moana")
+    form.get_by_label("Find a cruise").fill("HOT 366")
+    expect(results).to_have_count(1)
+    expect(results).to_have_attribute("id", "cruise-HOT-366")
+    expect(page.locator('.sea-years li[data-year="2026"] .year-value')).to_have_text("1 (1)")
+    results.locator("summary").click()
+    expect(results).to_contain_text("4,800 dbar")
+    expect(results.locator('a[href$="cs366.pdf"]')).to_be_visible()
+    form.get_by_label("Vessel").select_option("Oceanus")
+    expect(results).to_have_count(0)
+    expect(form.locator("output")).to_contain_text("No cruises")
     form.get_by_role("button", name="Clear filters").click()
-    expect(page.locator(".sailing:visible")).to_have_count(50)
+    expect(results).to_have_count(len(cruises))
+    page.evaluate("location.hash='cruise-HOT-329'")
+    expect(page.locator('#cruise-HOT-329 a[href$="#hot-salt-329"]')).to_be_visible()
+    expect(page.locator("#cruise-HOT-334")).to_have_count(0)
     assert page.goto(root + "publications/").ok
     results = page.locator(".publication:visible")
     form = page.locator("#publication-filter")

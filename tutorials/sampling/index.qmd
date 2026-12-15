@@ -45,13 +45,16 @@ Which is more useful to a librarian, five ways to describe a shelf or one reliab
 
 **In your browser** · the sampling controls run Python with invented scores. [See a recorded run](#recorded-run) or [try the full local workflow](#local-workflow).
 
-::: {.callout-note collapse="true" title="Choose where to run the exercise"}
+<details class="run-guide">
+<summary>Choose where to run the exercise</summary>
+
 **Run in browser** opens the complete editable notebook. Wait for Python to be ready, then press **Shift+Enter** from the first cell. Resources load on demand. Keep keys and private work out of browser storage. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
 
 **Download notebook** saves the cells only. **Lesson ZIP** includes Python files, examples and a locked Pixi environment. Initial setup downloads packages. The extension adds real chat responses and reported token counts. Run it from your own terminal. No account or model is needed to read the saved results.
 
 An optional provider receives a fixed prompt and may charge for tokens.
-:::
+
+</details>
 <!-- /web-only -->
 
 The first experiment uses five invented scores, arithmetic and a little Python. You’ll turn them into probabilities, draw 2,000 samples and catch a plausible but incorrect reply. Then you can repeat the two writing tasks with a real model. Expect its answers to vary.

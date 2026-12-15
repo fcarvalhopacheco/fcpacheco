@@ -15,7 +15,7 @@ You can finish every browser notebook without signing in. [Local model exercises
 | [Ask OpenAI to extract fields](#openai) | OpenAI API, potentially billable | One fixed prompt, the model settings and the requested answer format |
 | [Inspect spans in Logfire](#logfire) | Logfire project | Timing, trace identifiers, test labels, hit counts and pass or fail indicators |
 
-: Data sent by the supplied examples. A provider also receives ordinary connection information. Edited code can send other data.
+: Data sent by the supplied examples. A provider also receives ordinary connection information. Edited code can send other data. {#tbl-guide-keys-1}
 
 ## What the credential does
 

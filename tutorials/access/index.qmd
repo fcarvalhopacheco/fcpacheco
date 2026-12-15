@@ -45,13 +45,16 @@ aliases:
 
 **In your browser** · the notebook runs SQLite with fictional identities and simulated requests. [See a recorded run](#recorded-run) or [try the full local workflow](#local-workflow).
 
-::: {.callout-note collapse="true" title="Choose where to run the exercise"}
+<details class="run-guide">
+<summary>Choose where to run the exercise</summary>
+
 **Run in browser** opens the complete editable notebook. Wait for Python to be ready, then press **Shift+Enter** from the first cell. Resources load on demand. Keep keys and private work out of browser storage. [Save or reset your work](../../getting-started/notebooks.qmd#browser).
 
 **Download notebook** saves the cells only. **Lesson ZIP** includes Python files, examples and a locked Pixi environment. Initial setup downloads packages. The extension adds a local chat model proposing a cast number to the SQLite application. Run it from your own terminal. No account or model is needed to read the saved results.
 
 This cast activity has no hosted option. Its records stay on your computer.
-:::
+
+</details>
 <!-- /web-only -->
 
 We’ll build a small **SQLite** database, bind a tool to a known user and test both allowed and refused lookups. A tool is a function an agent can ask the application to run. You’ll first call the tool directly, then inspect a simulated assistant turn, then connect it to a local model. Every row in this exercise is fictional. A little familiarity with Python functions and dictionaries helps.

@@ -147,7 +147,7 @@ def comparison(slug, data):
         return "\n".join(lines)
     if slug == "access":
         plain, constrained = data["plain"], data["grammar"]
-        lines = ["| Fictional role | Prompt alone | JSON grammar |", "|:--|:--|:--|"]
+        lines = ["| Fictional role | Prompt | Grammar |", "|:--|:--|:--|"]
         for user, role in data["roles"].items():
             decisions = [group["outcomes"][user]["decision"] for group in (plain, constrained)]
             lines.append(f"| {user} ({role}) | {decisions[0]} | {decisions[1]} |")
@@ -165,7 +165,7 @@ def comparison(slug, data):
         return "\n".join(lines)
     if slug == "routing":
         cases = data["cases"]
-        lines = ["| Examples per intent | Matched | Mixed request |", "|--:|--:|:--|"]
+        lines = ["| Per intent | Matched | Mixed |", "|--:|--:|:--|"]
         for number, key in enumerate(("one", "two"), 1):
             score = agreement(
                 [case[key]["policy"] == case["expected"] for case in cases.values()]
@@ -174,7 +174,7 @@ def comparison(slug, data):
         lines.extend(
             [
                 "",
-                ": Final decisions against the same expected routes, with external calls disabled.",
+                ": Examples per intent, matches across ten questions and the decision for a mixed request. External calls were disabled.",
                 "",
                 "Adding examples helped the mixed request but pushed a clear edit into clarification. "
                 "The edit’s cosine score gap fell from "
@@ -188,7 +188,7 @@ def comparison(slug, data):
         )
         return "\n".join(lines)
     if slug == "evaluations":
-        lines = ["| Index | Recovery hits | Checks passed |", "|:--|--:|--:|"]
+        lines = ["| Index | Hits | Checks passed |", "|:--|--:|--:|"]
         for key, label in (
             ("before", "Missing note"),
             ("after", "Repaired"),
@@ -217,12 +217,14 @@ def markdown(slug):
     """Produce a self-contained, heading-free block for a lesson."""
     run = load()
     model = "Nomic Embed Text v1.5" if slug == "routing" else "Llama 3.2"
+    table, caption = comparison(slug, run[slug]).split("\n\n: ", 1)
+    title, note = caption.split("\n\n", 1)
     return (
         f"**Recorded locally on {run['date_utc']} UTC · {model}.** "
         "These results came from direct CPU inference with libllama on an Intel Mac. "
         "The browser displays the saved results. The ZIP’s live examples use a different "
         "interface through Ollama.\n\n"
-        + comparison(slug, run[slug])
+        + f"{table}\n\n: {title} {{#tbl-recorded-{slug}}}\n\n{note}"
         + "\n\nInspect the prompts, model digests and individual results in the lesson ZIP "
         f"with `python examples/recorded.py --inspect --lesson {slug}`. No model needed.\n"
     )

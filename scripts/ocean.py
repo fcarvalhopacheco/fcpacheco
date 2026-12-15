@@ -5,10 +5,12 @@ import json
 import shutil
 from collections import defaultdict
 from datetime import date, datetime, timedelta
+from html import escape
 from math import cos, radians
 from xml.etree import ElementTree as ET
 
-from catalog import INC, OUT, ROOT
+import expeditions
+from catalog import INC, OUT, ROOT, human, read_records
 
 DATA = ROOT / "data" / "phase2"
 INPUTS = (
@@ -28,66 +30,109 @@ def rows(file):
         return list(csv.DictReader(source))
 
 
-def cruise_log(entries):
-    """Numbered HOT cruises only. The chief scientist role is a subset of the total."""
-    groups = defaultdict(list)
-    chiefs = []
-    if not entries:
-        raise ValueError("Empty cruise log")
-    previous, last_month = 0, date.min
-    for entry in entries:
-        number = int(entry["cruise"])
-        start = date.fromisoformat(entry["start_month"] + "-01")
-        ship, role = entry["vessel"], entry["role"]
-        if (
-            number <= previous
-            or start < last_month
-            or role not in ("Chief scientist", "Participant")
-        ):
-            raise ValueError(f"Check order, duplication and role for HOT-{number}")
-        if not ship or not all(c.isalpha() or c in " -" for c in ship):
-            raise ValueError(f"Check vessel for HOT-{number}")
-        previous, last_month = number, start
-        if role == "Chief scientist":
-            chiefs.append(
-                f"[HOT-{number}](https://hahana.soest.hawaii.edu/hot/csreports/cs{number}.pdf)"
-            )
-        groups[(start.year, ship)].append((MONTHS[start.month - 1], number, role))
+def cruise_log(entries, publications=None):
+    """Emit a timeline with optional filters. Never infer tracks or days at sea."""
+    programs, trips = expeditions.records(entries)
+    if publications is None:
+        publications = read_records()[1]
+    counts = expeditions.annual(trips)
+    maximum = max(counts.values())
+    by_cruise = defaultdict(list)
+    for output in publications:
+        if output.get("cruise") in trips:
+            by_cruise[output["cruise"]].append(output)
+    labels = {
+        "year": ("Year", "All years"),
+        "role": ("Role", "All roles"),
+        "vessel": ("Vessel", "All ships"),
+        "program": ("Program", "All programs"),
+    }
+    hot = programs["HOT"]
     lines = [
-        f"I sailed on **{len(entries)} HOT cruises** through HOT-{previous}, "
-        f"including **{len(chiefs)} as chief scientist**. "
-        "Here are my chief scientist reports (PDF).",
-        "",
-        " · ".join(chiefs),
+        f"I sailed on **{expeditions.summary(trips)}**. "
+        "Open a cruise for dates and sources. A chief scientist credit records who led the "
+        "science team. The processing reports have their own bylines.",
         "",
         "```{=html}",
         '<form id="cruise-filter" class="pub-controls" aria-label="Filter cruises" hidden>',
-        '<label>Year<select name="year"><option value="">All years</option></select></label>',
-        '<label>Vessel<select name="vessel"><option value="">All ships</option></select></label>',
-        '<label>Role<select name="role"><option value="">All roles</option></select></label>',
+        '<label>Find a cruise<input type="search" name="query" placeholder="HOT-366, Kahe…" autocomplete="off"></label>',
+    ]
+    for field, (name, title) in labels.items():
+        control = f'<select name="{field}"><option value="">{title}</option></select>'
+        lines.append(f"<label>{name}{control}</label>")
+    lines += [
         '<button type="reset" class="btn btn-outline-secondary">Clear filters</button>',
         '<output aria-live="polite"></output>',
         "</form>",
+        '<figure class="sea-years">',
+        "<figcaption>My cruises by start year. The number in parentheses counts chief scientist assignments within that year’s total.</figcaption>",
+        "<ol>",
+    ]
+    for year in range(min(counts), max(counts) + 1):
+        leaders = sum(
+            t["role"] == expeditions.CHIEF and t["start_month"].startswith(str(year))
+            for t in trips.values()
+        )
+        lines.append(
+            f'<li data-year="{year}"><span>{year}</span>'
+            f'<meter value="{counts[year]}" max="{maximum}" aria-label="Cruises in {year}"></meter>'
+            f'<span class="year-value">{counts[year]} ({leaders})</span></li>'
+        )
+    lines += [
+        "</ol></figure>",
+        # Quarto copies raw table IDs onto both a float and its table.
+        '<div id="tbl-hot-cruises" class="cruise-table" role="region" aria-label="Cruise log" tabindex="0">',
+        '<table class="table">',
+        "<caption>Numbered research cruises, most recent first. Dates are given to the month where exact days are uncertain.</caption>",
+        '<thead><tr><th scope="col">Month and vessel</th><th scope="col">Cruise and role</th></tr></thead>',
+        "<tbody>",
+    ]
+    for key, trip in reversed(trips.items()):
+        start_month = date.fromisoformat(trip["start_month"] + "-01")
+        vessel, role = escape(trip["vessel"]), trip["role"]
+        program = programs[trip["program"]]
+        chief = role == expeditions.CHIEF
+        source = program["chiefs" if chief else "participants"]
+        details = []
+        if "start" in trip:
+            start = date.fromisoformat(trip["start"])
+            end = date.fromisoformat(trip["end"])
+            dates = (
+                human(expeditions.dates(trip))
+                if start.month == end.month and start.year == end.year
+                else f"{human(trip['start'])} – {human(trip['end'])}"
+            )
+            details.append(f"<p>{dates}</p>")
+        if trip.get("operation"):
+            details.append(f"<p>{escape(trip['operation'])}</p>")
+        if trip.get("stations"):
+            details.append(f"<p>Stations mentioned · {escape(', '.join(trip['stations']))}</p>")
+        links = [f'<a href="{source}">{key} role</a>']
+        if "report" in trip:
+            links.append(
+                f'<a href="{escape(trip["report"])}">{key} chief scientist report (PDF)</a>'
+            )
+        else:
+            links.append(f'<a href="{program["archive"]}">Cruise archive</a>')
+        for output in by_cruise[key]:
+            links.append(
+                f'<a href="../../publications/index.html#{output["id"]}">{escape(output["name"])}</a>'
+            )
+        label = f"{MONTHS[start_month.month - 1]} {start_month.year}"
+        role_label = f"<strong>{role}</strong>" if chief else role
+        lines.append(
+            f'<tr class="sailing" id="cruise-{key}" data-year="{start_month.year}" data-vessel="{vessel}" '
+            f'data-program="{trip["program"]}" data-role="{role}">'
+            f"<td>{label}<br><span>{vessel}</span></td>"
+            f"<td><details><summary>{key} · {role_label}</summary>"
+            f"{''.join(details)}<p>{' · '.join(links)}</p></details></td></tr>"
+        )
+    lines += [
+        "</tbody></table></div>",
         "```",
         "",
-        "| Year | Vessel | Month and HOT cruise |",
-        "|:-----|:---------|:-----------------------|",
-    ]
-    for (year, vessel), trips in sorted(groups.items(), reverse=True):
-        tokens = []
-        for month, number, role in trips:
-            label = f"{month} {number}"
-            if role == "Chief scientist":
-                label = f"**{label} (chief)**"
-            tokens.append(
-                f'[{label}]{{.sailing .d-inline-block .me-2 data-year="{year}" '
-                f'data-role="{role}" data-vessel="{vessel}"}}'
-            )
-        lines.append(f"| {year} | {vessel} | {' '.join(tokens)} |")
-    lines += [
-        "",
-        ": My HOT sailings by start month. Chief scientist assignments are marked "
-        "“chief”. {#tbl-hot-cruises}",
+        f"[{hot['name']} participants]({hot['participants']}) · [Chief scientists]({hot['chiefs']}) · "
+        f"[Cruises and vessels]({hot['archive']}) · [Find a cast in HOT-DOGS]({hot['data']})",
         "",
     ]
     return "\n".join(lines)

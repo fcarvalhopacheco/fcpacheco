@@ -10,7 +10,6 @@ project-role: Hydrographic data processing, analysis, figures and technical repo
 methods: [Moored instruments, CTD, ADCP, Hydrography]
 project-url: https://www.soest.hawaii.edu/whots/
 related-projects: [hot, hot-forecast]
-related-publications: [whots-cruise-19, whots-cruise-18, whots19, whots18, whots17, whots16, whots15, whots14]
 image: ../../downloads/whots-depths.svg
 image-alt: Depths of selected temperature, conductivity and current instruments on the WHOTS-19 mooring.
 status: reviewed

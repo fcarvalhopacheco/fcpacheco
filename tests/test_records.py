@@ -16,6 +16,7 @@ from pypdf import PdfReader
 
 import catalog
 import metadata
+import records
 from audit import APPROVED, inspect
 from lessons import lite_digest
 from metadata import BASE, CONFIG, documents, frontmatter, load_content
@@ -286,3 +287,50 @@ def test_privacy_check_detects_unapproved_inputs():
         with pytest.raises(ValueError):
             inspect("fixture", sample, permitted)
     inspect("fixture", permitted, permitted)
+
+
+def test_new_catalog_entry_reaches_derived_views(tmp_path, monkeypatch):
+    """Exercise all relationships with an ephemeral record outside the source tree."""
+    source = catalog.RECORDS
+    (tmp_path / "career.yml").write_bytes((source / "career.yml").read_bytes())
+    data = yaml.safe_load((source / "publications.yml").read_text())
+    extra = {
+        "id": "temporary-test",
+        "type": "Processing report",
+        "program": "HOT",
+        "cruise": "HOT-311",
+        "authors": ["Fernando C. Pacheco"],
+        "url": "https://example.invalid/",
+        "releaseDate": "2020-01",
+        "verification": "Test only",
+        "projects": ["hot"],
+        "publisher": "Fixture",
+        "name": "Synthetic test only",
+    }
+    file = tmp_path / "publications.yml"
+    file.write_text(yaml.safe_dump([*data, extra]))
+    monkeypatch.setattr(catalog, "RECORDS", tmp_path)
+    for module in (catalog, records, metadata):
+        monkeypatch.setattr(module, "INC", tmp_path)
+    monkeypatch.setattr(catalog, "OUT", tmp_path / "out")
+    person, outputs = catalog.read_records()
+    assert len(outputs) == len(data) + 1
+    catalog.export(person, outputs)
+    records.cv_views(person, outputs)
+    records.pdf_input(person, outputs)
+    metadata.projects(metadata.load_content()[1], outputs)
+    for name in (
+        "_publications.md",
+        "_cv-outputs.md",
+        "_related-hot.md",
+        "documents.json",
+        "out/citations/temporary-test.bib",
+        "out/publications.json",
+        "out/publications.csl.json",
+    ):
+        assert extra["name"] in (tmp_path / name).read_text(), name
+    assert extra["name"] not in (tmp_path / "_related-whots.md").read_text()
+    for field, value in (("projects", ["missing"]), ("cruise", "WHOTS-1"), ("cruise", "")):
+        file.write_text(yaml.safe_dump([*data, {**extra, field: value}]))
+        with pytest.raises(ValueError):
+            catalog.read_records()

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect
 
+from expeditions import roster
 from quality_data import verified
 
 SHOTS = Path(
@@ -80,7 +81,8 @@ def test_static_lesson_and_unfiltered_records(page, origin):
     expect(page.locator("#answer-lab details li:visible")).to_have_count(5)
     assert page.goto(root + "projects/hot/").ok
     expect(page.locator("#cruise-filter")).to_be_hidden()
-    expect(page.locator(".sailing:visible")).to_have_count(50)
+    assert roster()
+    expect(page.locator(".sailing:visible")).to_have_count(len(roster()))
 
 
 def test_sampling_startup_error_and_retry(page, origin):

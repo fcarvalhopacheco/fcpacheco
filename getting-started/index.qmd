@@ -24,7 +24,7 @@ The controls change a calculation based on five invented scores. If Python canno
 | Keep a file | **Download notebook** | You get a clean starting notebook. To save your edits, download from inside the editor. |
 | Work on my computer | **Lesson ZIP** | You get the notebook, script, examples, saved trials and environment instructions. |
 
-: No account is needed for these choices. The first browser run and local environment setup need an internet connection.
+: No account is needed for these choices. The first browser run and local environment setup need an internet connection. {#tbl-guide-index-1}
 
 ## Keep your own experiment
 

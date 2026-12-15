@@ -11,7 +11,6 @@ project-role: Workflow design, Python development, scientific mapping and mainte
 methods: [Python, xarray, NetCDF, GRIB2, PyGMT]
 project-url: https://hahana.soest.hawaii.edu/hot/Dreamweaver/hot-forecast/
 related-projects: [hot, whots]
-related-publications: [hot35, whots19]
 related-tutorials: [evaluations]
 image: ../../downloads/aloha-waves.svg
 image-alt: A wave forecast at Station ALOHA over six and a half days.

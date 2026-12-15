@@ -11,7 +11,7 @@ import jsonschema
 import pytest
 from bs4 import BeautifulSoup
 
-from catalog import ROOT, primary, read_records
+from catalog import ROOT, read_records
 from lessons import CDN, KERNEL, LESSONS, index_url, wheel_index
 from metadata import BASE, documents, frontmatter, load_content
 from render import DEFERRED
@@ -292,19 +292,39 @@ def test_projects_and_search_index():
     for slug in ("hot-forecast", "hot", "whots", "spots", "cf", "mets"):
         doc = html(f"projects/{slug}/index.html")
         assert doc.select_one("#explore-further a")
-        for entry in frontmatter(ROOT / f"projects/{slug}/index.qmd").get(
-            "related-publications", []
-        ):
-            assert doc.select_one(f'#explore-further a[href$="#{entry}"]')
+        expected = {p["id"] for p in read_records()[1] if slug in p.get("projects", [])}
+        assert expected
+        assert expected == {
+            a["href"].split("#")[-1]
+            for a in doc.select('#explore-further a[href*="publications/index.html#"]')
+        }
 
 
 def test_structured_publications():
     doc = html("publications/index.html")
     work = json.loads(doc.select_one('script[type="application/ld+json"]').string)["@graph"]
-    records = {primary(r): r for r in read_records()[1]}
+    from catalog import schema_id
+
+    records = {schema_id(r): r for r in read_records()[1]}
+    assert len({r["@id"] for r in work}) == len(work)
     assert {"ScholarlyArticle", "Dataset", "Report"} == {w["@type"] for w in work}
     for output in work:
         source = records[output["@id"]]
         assert output["name"] == source["name"]
         assert [a["name"] for a in output["author"]] == source["authors"]
         assert output["datePublished"] == source["releaseDate"]
+
+
+def test_cruise_anchor_and_identity():
+    from expeditions import records
+
+    doc = html("projects/hot/index.html")
+    assert len(doc.select("#tbl-hot-cruises")) == 1
+    _, trips = records()
+    rows = doc.select("#tbl-hot-cruises table tbody tr")
+    assert [r["id"] for r in rows] == ["cruise-" + key for key in reversed(trips)]
+    for row, trip in zip(rows, reversed(trips.values()), strict=True):
+        assert row["data-role"] == trip["role"]
+        assert row["data-vessel"] == trip["vessel"]
+        assert row["data-year"] == trip["start_month"][:4]
+        assert trip["id"] in row.select_one("summary").get_text()
