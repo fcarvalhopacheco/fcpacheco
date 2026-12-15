@@ -64,14 +64,113 @@ details:
     start: '2026-09-16'
     end: '2026-09-21'
   HOT-357:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs357.pdf
     start: '2025-03-10'
     end: '2025-03-15'
   HOT-356:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs356.pdf
     start: '2025-02-10'
     end: '2025-02-14'
   HOT-316:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs316.pdf
     start: '2019-10-16'
     end: '2019-10-20'
   HOT-311:
     start: '2019-05-01'
     end: '2019-05-05'
+  HOT-318:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs318.pdf
+    start: '2020-01-06'
+    end: '2020-01-09'
+  HOT-322:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs322.pdf
+    start: '2020-08-28'
+    end: '2020-09-06'
+  HOT-325:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs325.pdf
+  HOT-326:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs326.pdf
+  HOT-331:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs331.pdf
+  HOT-332:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs332.pdf
+    start: '2021-07-15'
+    end: '2021-07-19'
+  HOT-333:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs333.pdf
+  HOT-335:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs335.pdf
+    start: '2022-03-26'
+    end: '2022-03-30'
+  HOT-337:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs337.pdf
+    start: '2022-07-08'
+    end: '2022-07-12'
+  HOT-339:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs339.pdf
+    start: '2022-08-30'
+    end: '2022-09-04'
+  HOT-340:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs340.pdf
+  HOT-341:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs341.pdf
+    start: '2023-03-27'
+    end: '2023-04-01'
+  HOT-342:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs342.pdf
+    start: '2023-05-24'
+    end: '2023-05-30'
+  HOT-345:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs345.pdf
+    start: '2023-10-07'
+    end: '2023-10-11'
+  HOT-346:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs346.pdf
+    start: '2023-11-04'
+    end: '2023-11-08'
+  HOT-349:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs349.pdf
+    start: '2024-04-01'
+    end: '2024-04-05'
+  HOT-350:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs350.pdf
+    start: '2024-04-27'
+    end: '2024-05-01'
+  HOT-352:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs352.pdf
+    start: '2024-08-16'
+    end: '2024-08-20'
+  HOT-353:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs353.pdf
+    start: '2024-09-06'
+    end: '2024-09-10'
+  HOT-355:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs355.pdf
+    start: '2024-12-18'
+    end: '2024-12-22'
+  HOT-359:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs359.pdf
+    start: '2025-10-06'
+    end: '2025-10-10'
+  HOT-360:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs360.pdf
+    start: '2025-10-22'
+    end: '2025-10-27'
+  HOT-361:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs361.pdf
+    start: '2025-11-20'
+    end: '2025-11-24'
+  HOT-362:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs362.pdf
+    start: '2025-12-19'
+    end: '2025-12-23'
+  HOT-363:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs363.pdf
+  HOT-364:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs364.pdf
+    start: '2026-07-25'
+    end: '2026-07-31'
+  HOT-365:
+    report: https://hahana.soest.hawaii.edu/hot/csreports/cs365.pdf
+    start: '2026-08-20'
+    end: '2026-08-25'

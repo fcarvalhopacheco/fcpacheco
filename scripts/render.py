@@ -1,6 +1,7 @@
 """Give native Quarto the public project without a recursive walk of installed packages."""
 
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -49,8 +50,58 @@ def defer_libraries(site, inputs):
 
 
 def cache_files(project):
-    for pattern in ("prepared-*.json", "lite*.sha256"):
-        yield from (project / "_build").glob(pattern)
+    # File providers can leave numbered, remote-only copies beside a valid stamp.
+    # Never hydrate a duplicate or swap it into an incremental build.
+    for path in sorted((project / "_build").iterdir()):
+        if re.fullmatch(r"prepared-[a-z0-9-]+\.json|lite(?:-files)?\.sha256", path.name):
+            yield path
+
+
+def retain_numbered_outputs(*folders):
+    """Preserve file-provider siblings before touching replaceable build products.
+
+    A generated 'index 2.html' beside 'index.html' may be a remote-only placeholder.
+    Rename it without reading it. Never infer that a lone numbered file is a copy.
+    This operation is restricted to known output roots and cannot touch source.
+    """
+    allowed = {*PRODUCTS, "_build/quarto-cache", ".review/demo"}
+    storage = ROOT / ".local"
+    saved = None
+    count = 0
+    for name in folders:
+        tree = ROOT / name
+        if name not in allowed or tree.resolve() != tree:
+            raise ValueError("Expected a generated output directory")
+        if not tree.is_dir():
+            continue
+        for directory, subdirs, files in os.walk(tree):
+            folder = Path(directory)
+            names = set(subdirs + files)
+            for leaf in sorted(names):
+                original = re.sub(r" (?:[2-9]|[1-9][0-9]+)(?=\.[^.]+$|$)", "", leaf)
+                if original == leaf or original not in names:
+                    continue
+                copy, peer = folder / leaf, folder / original
+                if copy.is_symlink() or peer.is_symlink() or copy.is_dir() != peer.is_dir():
+                    raise ValueError(
+                        "Review a linked or inconsistent duplicate in generated files"
+                    )
+                if saved is None:
+                    if storage.resolve() != storage:
+                        raise ValueError("Expected local storage inside the repository")
+                    storage.mkdir(exist_ok=True)
+                    saved = Path(tempfile.mkdtemp(dir=storage, prefix="retained-outputs-"))
+                target = saved / copy.relative_to(ROOT)
+                target.parent.mkdir(exist_ok=True, parents=True)
+                copy.rename(target)
+                count += 1
+                if leaf in subdirs:
+                    subdirs.remove(leaf)
+    if saved:
+        print(
+            f"Retained {count} numbered build copies in {saved.relative_to(ROOT)}", flush=True
+        )
+    return saved
 
 
 def copy_project(project, state, incremental):
@@ -108,6 +159,7 @@ def build(state, pages=None):
     from prepare import guard_downloads
     from preview import snapshot
 
+    retain_numbered_outputs(*PRODUCTS, "_build/quarto-cache")
     guard_downloads()
     WORK.mkdir(exist_ok=True)
     if (

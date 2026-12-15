@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 494" fill="none" stroke="#204b45" stroke-linecap="round" stroke-linejoin="round">
+<title>Inside the sampling frame</title><desc>Bridle on top, sampling bottles around the carousel, and conductivity and temperature sensors below.</desc>
+<defs>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path d="M1 0v5" stroke-width=".9"/></pattern>
+<g id="flask" stroke-width="2.1"><path fill="#f9f3df" d="M0 9Q12 0 27 8L28 141Q16 149 0 140z"/><path fill="url(#hatch)" d="M17 7h10v134H17z"/><path d="M0 18h28M0 22h28M0 122h28M0 127h28M8 3l8-10 7 9M12 144v10h12M4 10l3 133"/><path stroke="#b75226" stroke-width="5" d="M2 82h24"/><ellipse cx="14" cy="7" rx="13" ry="4.5"/></g>
+</defs>
+<rect width="540" height="494" stroke="none" fill="#f7f1e3"/>
+<g transform="rotate(-6 260 224)" stroke-width="2.2">
+<path d="M252 0v54m6-54-1 54m-3 0L118 174M256 56l134 121M255 54l18 91M254 54l-37 91"/>
+<circle cx="254" cy="52" r="6" fill="#b75226"/>
+<ellipse cx="254" cy="169" rx="138" ry="32" fill="url(#hatch)"/>
+<ellipse cx="254" cy="175" rx="139" ry="32"/>
+<ellipse cx="254" cy="343" rx="141" ry="34"/>
+<ellipse cx="254" cy="399" rx="144" ry="34"/>
+<ellipse cx="253" cy="394" rx="145" ry="34"/>
+<path d="M169 386l178 27m-123 8 115-43M193 175l13 212M338 169l-8 218" stroke-width="3"/>
+<path fill="#dec59a" d="M198 154v-16q49-30 106 0v16q-58 29-106 0z"/>
+<ellipse cx="251" cy="138" rx="53" ry="10" fill="#f6eed3"/>
+<path d="M200 145q54 24 103 0M208 136l13 7m22-10 5 12m43-11-8 12"/>
+<rect x="168" y="366" width="101" height="25" rx="7" fill="url(#hatch)"/><rect x="239" y="376" width="94" height="29" rx="6" fill="#f6ecd6"/>
+<path d="M247 378v24m10-24v24m12-24v24m46-24v24m12-24v24m6-13h21v-6m-25 12h15m-168-25v16m18-16v16"/>
+<path d="M150 143l7 85M153 143l7 85" opacity=".24"/><path d="M173 143l7 85M176 143l7 85" opacity=".24"/><path d="M196 143l7 85M199 143l7 85" opacity=".24"/><path d="M219 143l7 85M222 143l7 85" opacity=".24"/><path d="M242 143l7 85M245 143l7 85" opacity=".24"/><path d="M265 143l7 85M268 143l7 85" opacity=".24"/><path d="M288 143l7 85M291 143l7 85" opacity=".24"/><path d="M311 143l7 85M314 143l7 85" opacity=".24"/><path d="M334 143l7 85M337 143l7 85" opacity=".24"/><path d="M357 143l7 85M360 143l7 85" opacity=".24"/><use href="#flask" x="122" y="165"/><use href="#flask" x="154" y="177"/><use href="#flask" x="186" y="186"/><use href="#flask" x="218" y="193"/><use href="#flask" x="250" y="195"/><use href="#flask" x="282" y="194"/><use href="#flask" x="314" y="188"/><use href="#flask" x="346" y="178"/>
+<path d="M115 174l-6 221m281-221 7 213M177 197l-3 220m140-217 6 224M116 234q124 72 273 0M116 240q119 70 273 0M111 314q136 70 282 0M111 322q136 67 282 0" stroke-width="3"/>
+<path d="M182 197l-4 220m140-217 6 224M120 173l-7 224M386 174l8 213" stroke-width="1.1"/>
+</g>
+<g stroke="#b75226" stroke-width="1.6"><path d="M196 102L94 65H22M349 214l81-74h94M297 388l96 57h115"/><circle cx="196" cy="102" r="3"/><circle cx="349" cy="214" r="3"/><circle cx="297" cy="388" r="3"/></g>
+<g font-family="Georgia,serif" font-size="21" font-style="italic" fill="#23483b" stroke="none"><text x="21" y="53">Bridle</text><text x="412" y="128">Bottles</text><text x="382" y="471">CTD sensors</text></g>
+</svg>

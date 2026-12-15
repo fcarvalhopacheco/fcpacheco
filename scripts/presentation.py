@@ -194,6 +194,9 @@ def main():
         if DEST.is_symlink() or (DEST.exists() and not (DEST / "labs/runtime").is_dir()):
             raise ValueError("Move unrelated material outside the demo destination")
         if DEST.exists():
+            from render import retain_numbered_outputs
+
+            retain_numbered_outputs(".review/demo")
             shutil.rmtree(DEST)
         site.rename(DEST)
     print("Pages and offline copy ready in .review/demo.")

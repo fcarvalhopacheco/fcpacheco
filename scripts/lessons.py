@@ -230,10 +230,7 @@ def convert(slug):
     title, _, introduction = cells[0].source.partition("\n")
     cells[0].source = f"{title}\n\n{note}\n\n{introduction.strip()}"
     if meta.get("course") == "ics601":
-        credit += (
-            "\n\nIndependent teaching example informed by Ethan Chung’s ICS 601 materials. "
-            "AI assisted with the explanation and code."
-        )
+        credit += "\n\nTeaching exercise informed by Ethan Chung’s ICS 601 materials."
     cells[0].source += "\n\n" + credit
     nbformat.validate(notebook)
     nbformat.write(notebook, FILES / name)
@@ -302,9 +299,14 @@ def check_lite(folder):
 
 
 def build_lite():
+    from html import escape
+
+    from metadata import BASE
+
     config_text = json.dumps(LITE_CONFIG)
     digest = hashlib.sha256(config_text.encode())
     digest.update(Path(__file__).read_bytes())
+    digest.update(BASE.encode("utf-8"))
     toolbar = ROOT / "assets/notebook.css"
     status = ROOT / "assets/notebook.js"
     digest.update(toolbar.read_bytes())
@@ -361,7 +363,7 @@ def build_lite():
             html.replace(
                 "</head>",
                 '<link rel="stylesheet" href="notebook.css">\n'
-                '<script src="notebook.js" defer></script>\n</head>',
+                f'<script src="notebook.js" data-site="{escape(BASE)}" defer></script>\n</head>',
             ),
             encoding="utf-8",
         )

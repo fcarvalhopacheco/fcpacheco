@@ -1,0 +1,4 @@
+# Project art shares a single stylesheet across the light and dark themes.
+format:
+  html:
+    css: /assets/science.css

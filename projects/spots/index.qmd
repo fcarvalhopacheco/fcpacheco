@@ -29,7 +29,10 @@ The first and last years of the twelve records give us just **three calendar yea
 
 ## Which years can we compare?
 
-![The endpoints mark the first and last years included in the pilot. Lines can span gaps. Visit counts include all visits listed for a site, regardless of which variables were measured.](../../downloads/spots.svg){#fig-spots fig-alt="The earliest record starts in 1983. The latest starts in 2013. GIFT ends in 2015 and OWSM ends in 2021. ALOHA has 311 visits and K2 has 49."}
+::: {data-records="shared-years"}
+:::
+
+![The endpoints mark the first and last years included in the pilot. Lines can span gaps. Visit counts include all visits listed for a site, regardless of which variables were measured.](../../downloads/spots.svg){#fig-spots fig-alt="The earliest record starts in 1983. The latest starts in 2013. GIFT ends in 2015 and OWSM ends in 2021. ALOHA has 311 visits and K2 has 49." loading="lazy"}
 
 [Site summaries (CSV)](../../downloads/spots.csv){download="spots.csv"} · [Vector chart (SVG)](../../downloads/spots.svg){download="spots.svg"}
 

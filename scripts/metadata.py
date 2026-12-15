@@ -10,7 +10,7 @@ from itertools import groupby
 import yaml
 
 import expeditions
-from catalog import INC, OUT, ROOT, dump, read_records
+from catalog import INC, OUT, ROOT, dump, read_records, visible
 
 ARTICLES = {"tutorial", "post", "reflection", "scribe", "guide"}
 EXECUTION = {
@@ -228,6 +228,7 @@ def station_table():
 
 def projects(posts, publications):
     """Build links from stable IDs. A typo fails the build before publication."""
+    publications = [r for r in publications if visible(r)]
     items = {}
     for path in sorted((ROOT / "projects").glob("*/index.qmd")):
         meta = frontmatter(path)
@@ -280,11 +281,21 @@ def projects(posts, publications):
                 or set(keys) - index.keys()
             ):
                 raise ValueError(f"Check related-{field} for {key}")
+            fold = field == "publications" and len(keys) > 5
+            if fold:
+                sections += [
+                    "",
+                    '<details class="related-outputs">',
+                    f"<summary>Publications and reports ({len(keys)})</summary>",
+                    "",
+                ]
             for ref in keys:
                 if ref == key and field == "projects":
                     raise ValueError(f"Self-reference in related-projects for {key}")
                 name, href = index[ref]
                 sections.append(f"- [{name}]({href})")
+            if fold:
+                sections += ["", "</details>", ""]
         url = item.get("project-url")
         if url:
             if not url.startswith("https://"):
@@ -306,23 +317,12 @@ def projects(posts, publications):
 
 
 def sailings():
-    """A contact sheet of annual counts, with text values available without CSS."""
+    """Keep the short fieldwork link on the same records as the CV."""
     _, trips = expeditions.records()
-    hot = {key: trip for key, trip in trips.items() if trip["program"] == "HOT"}
-    totals = expeditions.annual(hot)
-    through = max(int(row["cruise"]) for row in hot.values())
-    label = f"My cruises through HOT-{through} · {len(hot)} in all"
-    bars = [
-        f'<li><span>{year}</span><b style="--trips:{totals[year]}">{totals[year]}</b></li>'
-        for year in range(min(totals), max(totals) + 1)
-    ]
     (INC / "_sailings.md").write_text(
         "::: {.sailings}\n"
-        + f"[{label}](projects/hot/index.qmd#cruises)\n\n"
-        + "```{=html}\n"
-        + f'<ol aria-label="{label}">\n'
-        + "\n".join(bars)
-        + "\n</ol>\n```\n:::\n",
+        f"[{expeditions.summary(trips)}](projects/hot/index.qmd#cruises)\n"
+        ":::\n",
         encoding="utf-8",
     )
 

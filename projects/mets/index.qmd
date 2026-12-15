@@ -11,6 +11,8 @@ methods: [Metadata, Controlled vocabularies, Data discovery]
 project-url: https://www.us-ocb.org/new-report-fair-data-for-ocean-time-series/
 related-projects: [cf, spots, hot]
 related-tutorials: [evaluations]
+image: ../../assets/connections.svg
+image-alt: A dataset identifier connects a cruise, an investigator, a variable and a file.
 status: reviewed
 date-modified: "2026-12-14"
 categories: [Oceanography, Data management]
@@ -23,6 +25,41 @@ Imagine looking for programs that sampled dissolved oxygen in the North Pacific 
 The **Marine Ecological Time Series Research Coordination Network (METS-RCN)** brought scientists and data managers together to work on problems like this. One goal is to make records easier to find, access, combine and reuse, the four ideas behind the [FAIR principles](https://www.go-fair.org/fair-principles/).
 
 I worked on mapping measurement names from HOT to the [CF vocabulary](../cf/index.qmd). I also helped write the network’s [FAIR data report](../../publications/index.qmd#mets-report). Here is how those two activities connect.
+
+## Two names for bottle oxygen {#bottle-oxygen}
+
+Here’s an example from two public catalogs. [BATS in Bermuda](https://www.bco-dmo.org/dataset/3782) is an Atlantic example. The [SPOTS synthesis](https://www.bco-dmo.org/dataset/896862) brings several programs together. Which parts of an oxygen record can we describe with a common name?
+
+:::: {.field-scene .oxygen-key}
+::: {data-records="oxygen"}
+:::
+
+```{=html}
+<div class="oxygen-fields">
+<details name="oxygen-fields" open>
+<summary><span>01</span> Measurement</summary>
+<div class="pair">
+<span>BATS <code>Oxygen_1</code></span><span>SPOTS <code>OXYGEN</code></span>
+</div>
+<p>Both give dissolved oxygen in µmol/kg. For a search I’d map both to this <a href="https://cfconventions.org/Data/cf-standard-names/current/build/cf-standard-name-table.html">CF term</a>.</p>
+<code>moles_of_oxygen_per_unit_mass_in_sea_water</code>
+</details>
+<details name="oxygen-fields">
+<summary><span>02</span> Quality</summary>
+<div class="pair">
+<span>BATS <code>QF_Oxygen</code></span><span>SPOTS <code>OXYGEN_FLAG_W</code></span>
+</div>
+<p>A BATS flag of 3 means the result is questionable. SPOTS uses the WOCE bottle flag system. Keep each code with its own definition until you’ve checked the two schemes.</p>
+</details>
+<details name="oxygen-fields">
+<summary><span>03</span> Method</summary>
+<p>SPOTS has a separate <code>OXYGEN_SOPf</code> field for the method. To compare procedures, follow the BATS record to its sampling and analysis notes. A quality flag alone won’t tell you how the lab measured oxygen.</p>
+</details>
+</div>
+```
+::::
+
+This is a possible crosswalk. The archives keep their original field names. The CF table uses mol/kg as its reference unit, so convert µmol/kg to mol/kg by dividing by a million.
 
 ## My part in the discussion
 
@@ -37,6 +74,8 @@ I’m a coauthor of the network’s [report on FAIR data practices](https://doi.
 One example in the report follows the measurement of primary production at HOT. The group traced the work from collecting water to analyzing samples to identify which details to preserve. At the scale of a catalog, a different question comes up. How do we connect that measurement to the right cruise, data file and people?
 
 The network’s [Schema.org example, version 1.0.0](https://github.com/BCODMO/METS-RCN-TimeSeries-Schema.org/tree/1.0.0), shows one approach.
+
+![Identifiers keep the connections between records when we move from spreadsheets to a catalog. A simplified example based on the [METS-RCN schema](https://github.com/BCODMO/METS-RCN-TimeSeries-Schema.org/tree/1.0.0).](../../assets/connections.svg){#fig-connections fig-alt="A dataset identifier connects a cruise, an investigator, a variable and a file." width="630" loading="lazy"}
 
 1. The team stores records for projects, people, organizations, cruises, locations, datasets, variables and files in linked spreadsheet tabs.
 2. Each record has an identifier. A dataset can point to its cruises and investigators without retyping their descriptions.

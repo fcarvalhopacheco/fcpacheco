@@ -31,5 +31,6 @@ I started this blog by writing down how I built it. The [original Hugo post](my-
 ## Elsewhere in my notes
 
 - [Back from sea](../projects/hot/index.qmd#salinity) follows one measurement from station planning to quality control.
+- [What came back?](../projects/whots/index.qmd#observations) looks at two current profilers that went to sea together and stopped recording at different times.
 - [Looking for mistakes](../academic/ics601/david-lim/index.qmd#my-reflection) starts with a question I asked in a seminar. You can [try grading a wrong answer](../tutorials/evaluations/index.qmd#check-an-answer).
 - [Combining time series](../projects/spots/index.qmd) uses a short Python calculation to find the years shared by twelve sampling programs.

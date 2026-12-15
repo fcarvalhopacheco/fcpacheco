@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-labelledby="title desc">
+ <title id="title">Dissolved organic phosphorus in a seawater sample</title>
+ <desc id="desc">One quantity uses the mass of seawater. The other uses volume. Converting between them requires density.</desc>
+ <defs>
+  <pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+   <line stroke="#14736d" stroke-opacity=".45" stroke-width="2" y2="7"/>
+  </pattern>
+ </defs>
+ <rect width="640" height="330" fill="#faf6ec"/>
+ <g stroke="#143747" stroke-linejoin="round" stroke-width="3" fill="none">
+  <g transform="translate(59 52)">
+   <path d="M60 0h72l-9 14v59q0 17-13 17H80q-13 0-13-17V14z" fill="#fff"/>
+   <path d="M68 32q10-7 26 0t28 0v40q0 17-13 17H81q-13 0-13-17z" stroke="none" fill="#71c4b9"/>
+   <path d="M69 23h16m-16 12h10m-10 13h16m-16 13h10m-10 13h16" stroke-width="2"/>
+   <path d="M18 90h154v11H18zM40 101h110l18 53H22z" fill="#b1cdc7"/>
+   <rect x="62" y="111" width="66" height="33" rx="3" fill="#fff"/>
+   <text x="95" y="136" font-size="25" fill="#173946" font-family="sans-serif" stroke="none" text-anchor="middle">kg</text>
+  </g>
+  <g transform="translate(409 48)">
+   <path d="M0 44 61 8H171v112l-61 36H0z" fill="#d6eeeb"/>
+   <path d="M0 44h110v112H0z" fill="#87cec3"/>
+   <path d="M110 44l61-36v112l-61 36z" fill="url(#h)"/>
+   <path d="M0 156l61-36V8m0 112h110" stroke-width="2" stroke-dasharray="6 7" opacity=".7"/>
+   <text x="55" y="115" font-size="36" fill="#143747" font-family="sans-serif" stroke="none" text-anchor="middle">m³</text>
+  </g>
+  <path d="M269 139h102m-10-10 10 10-10 10m-82 0-10-10 10-10" stroke="#914020"/>
+ </g>
+ <g font-family="sans-serif" font-size="24" fill="#133746" text-anchor="middle">
+  <text x="320" y="115" fill="#883b24" font-size="21">density</text>
+  <text x="154" y="255">Per unit mass</text><text x="495" y="255">Per unit volume</text>
+  <g font-size="29" font-weight="bold"><text x="154" y="294">µmol/kg</text><text x="495" y="294">µmol/m³</text></g>
+ </g>
+</svg>

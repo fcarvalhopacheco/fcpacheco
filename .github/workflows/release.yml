@@ -6,6 +6,11 @@ on:
       - README.md
       - docs/phase2/**
   workflow_dispatch:
+    inputs:
+      records_commit:
+        description: Expected scientific records revision, supplied by synchronization
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -17,10 +22,11 @@ concurrency:
 
 jobs:
   verify:
-    if: github.repository == 'fcarvalhopacheco/fcpacheco' && github.ref == 'refs/heads/main'
+    if: github.repository == 'fcarvalhopacheco/fcpacheco' && github.ref == 'refs/heads/main' && (!inputs.records_commit || inputs.records_commit == github.sha)
     uses: ./.github/workflows/validate.yml
     with:
       make-pages-artifact: true
+      keep-offline-copy: ${{ inputs.records_commit == '' }}
   deploy:
     needs: verify
     runs-on: ubuntu-24.04

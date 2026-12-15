@@ -10,6 +10,8 @@ project-role: Co-proposer of biogeochemical standard names
 methods: [CF conventions, NetCDF, Controlled vocabularies]
 project-url: https://cfconventions.org/Data/cf-standard-names/docs/standard-name-contributors.html
 related-projects: [mets, spots, hot]
+image: ../../assets/quantity.svg
+image-alt: A balance for amount per kilogram and a cube for amount per cubic metre.
 status: reviewed
 date-modified: "2026-12-14"
 categories: [Oceanography, Data management, Scientific computing]
@@ -22,6 +24,8 @@ What does a variable called `dop` measure? In a seawater sample it might mean di
 I helped [propose two standard names](#how-names-reach-the-table) for this measurement as part of my work with the Hawaiʻi Ocean Time-series (HOT). The [Climate and Forecast (CF) conventions](https://cfconventions.org/) let us keep the short name in a NetCDF file and add a `standard_name` attribute that software can look up. That lookup connects two files even when their authors chose different abbreviations.
 
 ## One sample, two quantities
+
+![The two CF names describe different quantities. One uses the mass of the water, the other its volume. See the [CF standard name table](https://cfconventions.org/Data/cf-standard-names/current/build/cf-standard-name-table.html).](../../assets/quantity.svg){#fig-quantity fig-alt="A balance for amount per kilogram and a cube for amount per cubic metre." width="630" loading="lazy"}
 
 Suppose a fictional lab sends a file with this variable definition.
 
@@ -77,6 +81,33 @@ The browser exercise checks only these two names and units. No files are uploade
 Suppose we use the name and units for a value per cubic metre. The units now fit the name, but **0.20 µmol/m³** describes a different concentration from the lab’s **0.20 µmol/kg**.
 
 To convert the value, assume a density of **1,025 kg/m³** for the sample. Multiplication gives **205 µmol/m³**, or 0.205 µmol/L. The density in this exercise is illustrative. For a real conversion, establish the water properties and reference conditions that apply to the sample.
+
+## Which bottle was it? {#bottle-context}
+
+Suppose the lab ran samples from several casts. Two bottles can have the same phosphorus concentration. How would you find the one you need?
+
+:::: {.field-scene .sample-context}
+::: {data-records="sample"}
+:::
+
+```{=html}
+<div class="sample-spec">
+<span class="field-tag">One sample in a NetCDF file</span>
+<details open>
+<summary>Where and when?</summary>
+<code>dop:coordinates = "time latitude longitude pressure" ;</code>
+<p>These names point to variables sharing the sample dimension. The bottle closed at a particular time, position and pressure. Pressure in decibars (dbar) and depth in metres are different quantities.</p>
+</details>
+<details>
+<summary>Did it pass the lab checks?</summary>
+<code>dop:ancillary_variables = "dop_qc" ;<br>byte dop_qc(sample) ;<br>dop_qc:flag_values = 1b, 2b, 3b ;<br>dop_qc:flag_meanings = "accepted questionable rejected" ;</code>
+<p>Follow the reference to the flag for the same sample. In this fictional lab a 2 means questionable. Another lab may use 2 for an accepted result.</p>
+</details>
+</div>
+```
+::::
+
+These excerpts extend the fictional lab record. The [CF conventions](https://cfconventions.org/cf-conventions/cf-conventions.html) describe how to attach coordinates and quality flags. To trace the physical bottle, keep the cruise, cast and bottle identifiers as well.
 
 ## How names reach the table {#how-names-reach-the-table}
 

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 216" role="img" aria-labelledby="title desc">
+<title id="title">Sampling rosette</title><desc id="desc">A cable bridle and protective cage surround tall sampling bottles. CTD sensors sit below the rack.</desc>
+<defs>
+<linearGradient id="c"><stop stop-color="#7fabb5"/><stop offset=".32" stop-color="#fbfff0"/><stop offset="1" stop-color="#638c9a"/></linearGradient>
+<g id="b" stroke="#0c3047" stroke-width="1.6"><rect width="17" height="95" y="2" fill="url(#c)" rx="5"/><path d="M5 2V-8h7V2m-4 96v7h7" stroke="#d3eae0" fill="none" stroke-width="2"/><path d="M0 10h17M0 86h17" stroke-width="6"/><path d="M2 46h13M2 51h13" stroke="#eb7440" stroke-width="4"/><path d="M2 93h13M2 4h13" stroke="#ffc585" stroke-width="3"/></g>
+</defs>
+<g stroke="#c6e6dc" fill="none" stroke-width="3"><path d="M17 62L100 6l83 56M64 53l36-47 18 47"/><circle cx="100" cy="6" r="4"/><ellipse cx="100" cy="57" rx="82" ry="13" fill="#163951"/><ellipse cx="100" cy="167" rx="82" ry="14" fill="#092639"/><path d="M18 60l-5 132M182 60l5 132M100 57v138"/></g>
+<g fill="#e97638" stroke="#052a40" stroke-width="2"><rect x="74" y="40" width="52" height="19" rx="4"/><ellipse cx="100" cy="42" rx="26" ry="6"/></g>
+<g stroke="#c4e3db" stroke-width="2.5"><path d="M36 164l10 35M156 164l-9 34"/><rect x="44" y="175" width="91" height="18" rx="6" fill="#d99a53"/><rect x="91" y="179" width="65" height="17" rx="4" fill="#173f55"/><path d="M98 178v18m9-18v18m37-18v18m13-10h13" /></g>
+<use href="#b" x="24" y="54"/><use href="#b" x="158" y="54"/><use href="#b" x="43" y="60"/><use href="#b" x="139" y="60"/><use href="#b" x="62" y="64"/><use href="#b" x="120" y="64"/><use href="#b" x="81" y="67"/><use href="#b" x="101" y="67"/>
+<g fill="none" stroke="#e2efe4" stroke-width="3"><ellipse cx="100" cy="194" rx="87" ry="15"/><path d="M11 100q74 31 178 0M11 151q74 33 178 0M15 54l-5 135M185 54l5 135M47 63v140M151 63v140"/></g></svg>

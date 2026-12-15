@@ -1,59 +1,54 @@
-// The HTML contains the complete roster and verified links. No ship tracks are inferred.
+// Native fragment links and :target also work without JavaScript.
 (() => {
-  const form = document.getElementById("cruise-filter");
-  const trips = [...document.querySelectorAll("#tbl-hot-cruises .sailing")];
-  if (!form || !trips.length) return;
-  const fields = [...form.querySelectorAll("select")].map(select => select.name);
-  const years = [...document.querySelectorAll(".sea-years li")];
-  const normalize = text => text.normalize("NFD").toLowerCase()
-    .replace(/[\p{M}ʻ’']/gu, "").replace(/[-\s]+/g, " ").trim();
-  const index = new Map(trips.map(trip => [trip, normalize(
-    [...trip.cells].map(cell => cell.textContent).join(" ") + " " + trip.dataset.vessel
-  )]));
-  for (const key of fields) {
-    const values = [...new Set(trips.map(trip => trip.dataset[key]))].sort();
-    if (key === "year") values.reverse();
-    for (const name of values) form.elements[key].add(new Option(name, name));
+  const log = document.querySelector(".cruise-log");
+  if (!log) return;
+  const links = new Map([...log.querySelectorAll(".sailing")].map(a => [a.hash, a]));
+  let active;
+  function select(hash, keyboard = false) {
+    const link = links.get(hash);
+    for (const a of links.values()) {
+      const open = a === link;
+      a.setAttribute("aria-expanded", String(open));
+      document.getElementById(a.hash.slice(1)).hidden = !open;
+    }
+    active = link;
+    if (!link) return;
+    const details = document.getElementById(hash.slice(1));
+    if (keyboard) details.focus({preventScroll: true});
+    const rect = details.getBoundingClientRect();
+    if (rect.bottom > innerHeight || rect.top < 100) {
+      details.scrollIntoView({block: "nearest", behavior: "instant"});
+    }
   }
-  const update = () => {
-    const counts = new Map(years.map(row => [row.dataset.year, [0, 0]]));
-    const terms = normalize(form.elements.query.value).split(" ");
-    let total = 0, leaders = 0;
-    for (const trip of trips) {
-      trip.hidden = fields.some(key => form.elements[key].value &&
-        form.elements[key].value !== trip.dataset[key]) ||
-        !terms.every(term => index.get(trip).includes(term));
-      if (trip.hidden) continue;
-      const pair = counts.get(trip.dataset.year);
-      total++;
-      pair[0]++;
-      if (trip.dataset.role === "Chief scientist") {
-        leaders++;
-        pair[1]++;
-      }
+  function close() {
+    const last = active;
+    history.pushState(null, "", "#cruises");
+    select("");
+    last?.focus();
+    last?.scrollIntoView({block: "nearest"});
+  }
+  log.addEventListener("click", event => {
+    const a = event.target.closest("a");
+    if (!a || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (a.classList.contains("log-close") || a === active) {
+      event.preventDefault();
+      close();
+    } else if (a.classList.contains("sailing")) {
+      event.preventDefault();
+      history.pushState(null, "", a.hash);
+      select(a.hash, event.detail === 0);
     }
-    for (const row of years) {
-      const [count, chief] = counts.get(row.dataset.year);
-      row.querySelector("meter").value = count;
-      row.querySelector(".year-value").textContent = count + " (" + chief + ")";
+  });
+  log.addEventListener("keydown", event => {
+    if (event.key === "Escape" && active) {
+      event.preventDefault();
+      close();
+    } else if (event.key === " " && event.target.matches(".sailing")) {
+      event.preventDefault();
+      event.target.click();
     }
-    form.querySelector("output").textContent = total
-      ? total + " of " + trips.length + " cruises · " + leaders + " as chief scientist"
-      : "No cruises match. Clear filters to see all sailings.";
-  };
-  const openCruise = () => {
-    const trip = document.getElementById(location.hash.slice(1));
-    if (!trip?.matches(".sailing")) return;
-    if (trip.hidden) { form.reset(); update(); }
-    trip.querySelector("details").open = true;
-    trip.scrollIntoView();
-  };
-  form.addEventListener("submit", event => event.preventDefault());
-  form.addEventListener("input", update);
-  form.addEventListener("change", update);
-  form.addEventListener("reset", () => requestAnimationFrame(update));
-  window.addEventListener("hashchange", openCruise);
-  window.addEventListener("pageshow", () => { update(); openCruise(); });
-  form.hidden = false;
-  update();
+  });
+  window.addEventListener("hashchange", () => select(location.hash));
+  log.classList.add("enhanced");
+  select(location.hash);
 })();

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 246" role="img" aria-labelledby="bottle-coordinate">
+<title id="bottle-coordinate">A sampling bottle at a station. A clock and a cross mark the time and location. A ring below the surface marks the sampling pressure.</title>
+<defs>
+  <linearGradient id="coordinate-sea" x2="0" y2="1">
+    <stop stop-color="#12647a"/><stop offset="1" stop-color="#0a2c44"/>
+  </linearGradient>
+  <linearGradient id="bottle-body">
+    <stop stop-color="#ee8734"/><stop offset=".2" stop-color="#ffd587"/><stop offset=".68" stop-color="#ff9941"/><stop offset="1" stop-color="#ae4c22"/>
+  </linearGradient>
+</defs>
+<path fill="#def0eb" d="M0 0h390v85H0z"/>
+<path d="M0 52h390v194H0z" fill="url(#coordinate-sea)"/>
+<path d="M0 47h390v7H0z" fill="#52c8c4"/>
+<path d="M27 54h44L0 167v-54zm52 0h8L9 204H0v-11z" opacity=".075" fill="#def7e9"/>
+<g fill="none">
+  <g stroke="#517989" stroke-width="1.3">
+    <path d="M113 18H355M111 12v12m245-12v12" stroke-dasharray="3 3"/>
+    <path d="M235 19v34" stroke-width="2.3"/>
+    <circle cx="235" cy="18" r="11" fill="#eaf8f0" stroke="#144357"/>
+    <path d="M218 18h34m-17-17v34" stroke="#144357"/>
+  </g>
+  <circle cx="48" cy="24" r="15" stroke="#143749" stroke-width="2"/>
+  <path d="M48 13v11l8 4m-16-12h1m-1 16h1m15-16h1" stroke="#143749" stroke-width="2"/>
+  <path d="M73 24h30" stroke="#143749" stroke-dasharray="2 4"/>
+  <path d="M0 96h390M0 141h390M0 186h390M0 231h390M42 52v194M107 52v194M171 52v194M235 52v194M299 52v194M363 52v194" stroke="#73b2c6" opacity=".26"/>
+  <path d="M38 62v157m-6-8 6 9 6-9" stroke="#c6dee7" stroke-width="1.6"/>
+  <path d="M36 96h12m-12 45h12m-12 45h12M36 74h7m-7 44h7m-7 45h7m-7 45h7" stroke="#c6dee7"/>
+  <path d="M235 54v57" stroke="#d7e8dd" stroke-width="1.8"/>
+  <circle cx="235" cy="141" r="54" stroke="#78dbd4" stroke-dasharray="2 6"/>
+  <path d="M38 141h178m37 0h120" stroke="#66e2d9" stroke-dasharray="4 5" stroke-width="1.5"/>
+  <path d="M245 109h7v68h-7m-15-71-5-6h-7m0 0v20" stroke="#bbebeb" stroke-width="2"/>
+</g>
+<g stroke="#082338" stroke-width="1.6">
+  <path d="M223 105h24v72h-24z" fill="url(#bottle-body)"/>
+  <path d="M220 107h30v8h-30zm0 60h30v8h-30zM217 158h9v6h-9z" fill="#bbdce0"/>
+  <path d="M225 100h20v7h-20zm0 75h20v7h-20z" fill="#7b9da8"/>
+</g>
+<g fill="#def6fa" font-family="Public Sans, sans-serif" font-size="17" font-weight="600">
+  <text x="60" y="127">Pressure</text>
+  <text x="60" y="165">dbar</text>
+  <text x="289" y="130">Sample</text>
+</g>
+<path d="M284 123h-7l-18 15" stroke="#def6fa" fill="none"/>
+<circle cx="257" cy="140" r="3" fill="#ffd997"/>
+</svg>

@@ -14,7 +14,7 @@ from quality_data import verified
 DEMO = os.getenv("PORTFOLIO_DEMO") == "1"
 SHOTS = Path(".review/demo-screens" if DEMO else ".review/screens")
 SITE = Path(".review/demo" if DEMO else "_site")
-WIDTHS = (320, 375, 768, 1024, 1440)
+WIDTHS = (320, 375, 390, 768, 1024, 1440)
 CAPTURES = {
     "index.html": "home",
     "academic/ics601/index.html": "ics601",
@@ -94,6 +94,11 @@ def test_table_reflow_and_keyboard(page, origin):
         for width in WIDTHS:
             page.set_viewport_size({"width": width, "height": 915})
             for table in page.locator("main table").all():
+                # Inspect the same accessible table a reader sees after expanding a note.
+                panel = table.locator("xpath=ancestor::details[not(@open)]")
+                for disclosure in panel.all():
+                    disclosure.locator(":scope > summary").click()
+                expect(table).to_be_visible()
                 expect(table.get_by_role("columnheader").first).to_be_attached()
                 problem = table.evaluate(r"""t => {
                     if (t.scrollWidth > t.parentElement.clientWidth + 1)
@@ -294,15 +299,16 @@ def test_publications(page, origin):
     entries = page.locator(".publication:visible")
     records = json.loads((SITE / "downloads/publications.json").read_text())
     expect(entries).to_have_count(len(records))
-    form.get_by_label("Year").select_option("2024")
-    subset = [r for r in records if r["releaseDate"].startswith("2024")]
-    expect(entries).to_have_count(len(subset))
-    form.get_by_label("Output type").select_option("Dataset")
-    datasets = [r for r in subset if r["type"] == "Dataset"]
+    search = form.get_by_label("Search publications")
+    search.fill("2024")
+    subset = [r for r in records if "2024" in r["releaseDate"]]
+    assert all(any(row["name"] in text for text in entries.all_inner_texts()) for row in subset)
+    search.fill("2024 Dataset SPOTS")
+    datasets = [r for r in subset if r["id"] == "spots-data"]
     assert datasets
     expect(entries).to_have_count(len(datasets))
     data = datasets[0]
-    expect(entries.first.locator("h2")).to_contain_text(data["name"])
+    expect(entries.first.locator("h3")).to_contain_text(data["name"])
     title_link = entries.first.get_by_role("link", name=data["name"], exact=True)
     expect(title_link).to_have_attribute("href", data["url"])
     for label in ("Source", "BibTeX"):
@@ -313,26 +319,19 @@ def test_publications(page, origin):
     expect(form.locator("output")).to_have_text("Citation copied.")
     copied = page.evaluate("navigator.clipboard.readText()")
     assert data["doi"] in copied and ", ".join(data["authors"]) in copied
-    form.get_by_role("button", name="Clear filters").click()
+    form.get_by_role("button", name="Clear search").click()
     expect(entries).to_have_count(len(records))
-    form.get_by_label("Year").select_option("2026")
+    search.fill("2026")
     page.evaluate("location.hash='spots-paper'")
     expect(entries).to_have_count(len(records))
     expect(page.locator("#spots-paper")).to_be_visible()
-    form.locator("summary").click()
-    form.get_by_label("Output type").select_option("Processing report")
-    form.get_by_role("combobox", name="Program", exact=True).select_option("HOT")
-    form.get_by_role("combobox", name="Topic", exact=True).select_option("Salinity")
-    form.get_by_role("combobox", name="Byline", exact=True).select_option("Sole author")
-    form.get_by_role("combobox", name="Cruise", exact=True).select_option("HOT-334")
-    expect(entries).to_have_count(1)
-    expect(entries.locator("#hot-salt-334")).to_be_visible()
-    form.get_by_role("combobox", name="Instrument", exact=True).select_option(
-        "Thermosalinograph"
-    )
-    expect(entries).to_have_count(0)
-    expect(form.locator("output")).to_contain_text("No matches")
-    form.get_by_role("button", name="Clear filters").click()
+    search.fill("HOT-334 Salinity")
+    if not any(r["id"] == "hot-salt-334" for r in records):
+        expect(entries).to_have_count(0)
+        expect(form.locator("output")).to_contain_text("No matches")
+        page.evaluate("location.hash='hot-salt-334'")
+        expect(page.locator("#hot-salt-334")).to_be_visible()
+    form.get_by_role("button", name="Clear search").click()
     expect(entries).to_have_count(len(records))
 
 

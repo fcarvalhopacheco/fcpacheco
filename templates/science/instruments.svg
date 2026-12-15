@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 146" aria-hidden="true" class="instrument-lens">
+<!-- Enlarged instrument identifiers. The external battery is beside the ADCP. -->
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="66" cy="73" r="62" fill="#08253a" stroke="#568492"/>
+  <path d="M0 73h14m104 0h14M66 7v15m0 102v14" stroke="#80cabc"/>
+  <circle cx="66" cy="73" r="54" stroke="#4a7989" stroke-dasharray="2 4"/>
+  <g data-instrument="ADCP" stroke="#daeced" stroke-width="1.3">
+    <path d="M39 61L22 23M68 60L85 19M48 55L42 15M59 54L68 12" stroke="#81ede1" stroke-dasharray="3 4"/>
+    <path d="M32 66h45v44q-23 11-45 0z" fill="#d86922"/>
+    <path d="M35 62h40v44q-18 9-40 0z" fill="#ff9b40" stroke="#e88031"/>
+    <path d="M65 65h10v40q-6 4-10 4" stroke="none" fill="#bc5627"/>
+    <path d="M44 74v30" stroke="#ffc57a" stroke-width="4"/>
+    <path d="M29 62q26-11 51 0v7q-27 11-51 0z" fill="#b6d5d9"/>
+    <ellipse cx="55" cy="61" rx="25" ry="8" fill="#294a61"/>
+    <path d="M32 61l5-11 14-5h9l13 5 5 11-22 6z" fill="#25394a"/>
+    <ellipse cx="41" cy="54" rx="8" ry="5" fill="#45566a" transform="rotate(-31 41 54)"/>
+    <ellipse cx="67" cy="54" rx="8" ry="5" fill="#45566a" transform="rotate(31 67 54)"/>
+    <ellipse cx="54" cy="60" rx="8" ry="5" fill="#45566a"/>
+    <rect x="86" y="57" width="13" height="52" rx="4" fill="#8ebec1"/>
+    <path d="M94 56q1-12-9-12t-9 12M30 81q22 7 49 0h22v5H78q-26 6-48 0zM30 100q22 7 49 0h22v5H78q-26 6-48 0z" fill="#234458"/>
+  </g>
+  <g data-instrument="MicroCAT" stroke="#e3f6f3" stroke-width="1.5">
+    <path d="M44 13v119" stroke="#9dbec6" stroke-width="2"/>
+    <path d="M54 51l4-7h16l5 7v60q-12 6-25 0z" fill="#51838c"/>
+    <path d="M58 54v53" stroke="#b7e4df" stroke-width="5"/>
+    <path d="M55 59h23v12H55zM55 92h23v9H55z" stroke="none" fill="#f39940"/>
+    <path d="M47 39v-9h9v13h16V26h6v21m0 7h8v38h-8" stroke="#f5b561" stroke-width="3"/>
+    <path d="M51 49V24h30v25m-28-9h27M53 31h27"/>
+    <path d="M40 53h42v5H40zM40 102h42v5H40z" fill="#194057"/>
+    <path d="M57 114v6h19v-6M62 120v5m9-5v5"/>
+  </g>
+  <g data-instrument="VMCM" stroke="#dcf6ef" stroke-width="1.7">
+    <path d="M66 13v9L39 36v76l27 13v10m0-113 27 14v76l-27 13m-27-13h54M39 36h54"/>
+    <path d="M63 34h6v78h-6z" fill="#84b8be"/>
+    <rect x="58" y="92" width="16" height="20" rx="3" fill="#f38e36"/>
+    <g fill="#ffbc78" stroke="#ffbc78">
+      <path d="M66 55q-23-21-22-9t22 9q23 21 22 9T66 55Z"/>
+      <path d="M66 80q16-11 7-15t-7 15q-16 11-7 15t7-15Z"/>
+    </g>
+    <path d="M47 78l39 5m-9-35L57 61" stroke-width="2.4"/>
+    <circle cx="66" cy="55" r="4" fill="#345160"/><circle cx="66" cy="80" r="4" fill="#345160"/>
+  </g>
+  <g data-instrument="Weather" stroke="#d5edef" stroke-width="2">
+    <path d="M66 102V58M44 104h44m-53-33 40-4 13 10h16V49H88L75 60l-40-2Z" fill="#417285"/>
+    <path d="M34 63Q26 34 32 31t5 32q12 24 5 30t-8-30" fill="#ff9839"/>
+    <path d="M15 47h10m-14 6h18m-5 24h7m42-41h28m-21-6h11m-12 56h25" stroke="#80ebdd"/>
+    <circle cx="34" cy="64" r="6" fill="#fcac51"/>
+  </g>
+  <g data-instrument="Surface" stroke="#c7e7e5" stroke-width="2">
+    <path d="M19 48h93M33 54h68L65 114Z" fill="none"/>
+    <path d="M15 37h102l-5 17q-42 8-92 0Z" fill="#2188ad"/>
+    <path d="M23 60l14-4m48 4h16" stroke="#a4e5e5"/>
+    <path d="M41 64h9v22h-9zm23-6h9v24h-9zm18 7h9v24h-9z" fill="#e28638"/>
+    <path d="M66 114v16"/>
+  </g>
+  <g data-instrument="Anchor" stroke="#c7e7e5" stroke-width="1.7">
+    <path d="M66 11v17l-12 8v39l12 9v13m0-69 12 8v39l-12 9"/>
+    <path d="M47 37h14v36H47zm24 0h14v36H71z" fill="#568894"/>
+    <path d="M47 41h14v9H47zm24 0h14v9H71z" fill="#f58232"/>
+    <path d="M38 103h56l10 13H28z" fill="#375569"/>
+    <path d="M60 101a6 6 0 1 1 12 0M25 117h82"/>
+  </g>
+</g>
+</svg>

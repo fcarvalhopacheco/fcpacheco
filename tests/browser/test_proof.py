@@ -28,6 +28,15 @@ def wait_for_kernel(page):
     ).to_be_attached(timeout=180000)
 
 
+def check_lesson_links(page, origin, slug):
+    for label, path in (
+        ("Return to the tutorial", f"tutorials/{slug}/"),
+        ("Notebook help", "getting-started/notebooks.html"),
+    ):
+        link = page.get_by_role("link", name=label, exact=True).first
+        expect(link).to_have_attribute("href", f"{origin}/fcpacheco/{path}")
+
+
 def run_cell(page, number, edited=None, *, toolbar=False):
     cell = page.locator(".jp-Notebook .jp-CodeCell").nth(number)
     editor = cell.locator(".cm-content").first
@@ -80,7 +89,12 @@ def test_static_lesson_and_unfiltered_records(page, origin):
     expect(page.locator("#answer-lab fieldset")).to_be_hidden()
     expect(page.locator("#answer-lab details li:visible")).to_have_count(5)
     assert page.goto(root + "projects/hot/").ok
-    expect(page.locator("#cruise-filter")).to_be_hidden()
+    expect(page.locator(".log-detail:visible")).to_have_count(0)
+    page.locator('.sailing[href="#cruise-HOT-366"]').click()
+    expect(page.locator(".log-detail:visible")).to_have_count(1)
+    expect(page.locator("#cruise-HOT-366")).to_contain_text("Chief scientist")
+    page.locator("#cruise-HOT-366 .log-close").click()
+    expect(page.locator(".log-detail:visible")).to_have_count(0)
     assert roster()
     expect(page.locator(".sailing:visible")).to_have_count(len(roster()))
 
@@ -204,6 +218,7 @@ def test_notebook_edit_and_figure(page, origin):
     print(f"Notebook click to idle kernel {time.monotonic() - opening:.3f}s")
     notebook = page.locator(".jp-Notebook").first
     assert notebook.bounding_box()["width"] >= 330
+    check_lesson_links(page, origin, "sampling")
     expect(notebook.get_by_role("link", name="Return to the tutorial").first).to_be_visible()
     for width in (320, 375, 768, 375):
         page.set_viewport_size({"width": width, "height": 812})
@@ -317,6 +332,7 @@ def test_workshop_notebooks(page, origin, slug, expected):
         f"{base}index.html?path={slug}.ipynb",
     )
     wait_for_kernel(page)
+    check_lesson_links(page, origin, slug)
     expect(page.locator(".jp-Notebook .jp-CodeCell")).to_have_count(len(expected))
     for number, text in enumerate(expected):
         output = run_cell(page, number)

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 292" role="img" aria-labelledby="salt-art-title salt-art-desc">
+  <title id="salt-art-title">Following a salinity sample from the cast to the lab</title>
+  <desc id="salt-art-desc">A conductivity cell, temperature sensor and Niskin bottle at sea, a stoppered glass sample bottle and a laboratory salinometer. Instrument sizes differ.</desc>
+  <defs>
+    <linearGradient id="bottle-sea" x2="0" y2="1"><stop stop-color="#135570"/><stop offset="1" stop-color="#081e33"/></linearGradient>
+    <linearGradient id="salt-metal">
+      <stop stop-color="#397787"/><stop offset=".28" stop-color="#f8f4e0"/>
+      <stop offset=".57" stop-color="#cadaeb"/><stop offset="1" stop-color="#638796"/>
+    </linearGradient>
+    <linearGradient id="salt-glass">
+      <stop stop-color="#699eaa"/><stop offset=".18" stop-color="#e7fffa"/><stop offset=".54" stop-color="#b4dbdb"/><stop offset=".86" stop-color="#74abb9"/><stop offset="1" stop-color="#407385"/>
+    </linearGradient>
+    <pattern id="sea-grid" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M0 52V0h52" fill="none" stroke="#b1e3e6" stroke-opacity=".26"/></pattern>
+    <pattern id="salt-vent" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M1 0v5" stroke="#86abb4" stroke-width="2"/></pattern>
+    <pattern id="cap" width="3" height="10" patternUnits="userSpaceOnUse"><path d="M0 0v10" stroke="#1f475d" stroke-width="1.3"/></pattern>
+  </defs>
+  <rect width="800" height="292" fill="url(#bottle-sea)"/>
+  <path d="M0 0h400v292H0Z" fill="url(#sea-grid)"/>
+  <path d="M159 0h29L32 292H0Zm134 0h27L140 292H60Z" fill="#d4f0f3" opacity=".04"/>
+  <path d="M400 0h400v292H400Z" fill="#e1edeb"/>
+  <path d="M400 190h400v102H400Z" fill="#c1d8d8"/>
+  <path d="M400 191h400M400 259h400" stroke="#86a7ac" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M0 35h206M0 257h263M41 35v221m157-217v210" stroke="#438096" stroke-width="6"/>
+    <path d="M0 33h206M0 255h263M39 35v220m157-220v212" stroke="#bad2db" stroke-width="1.5"/>
+    <!-- CTD housing and plumbing, looking into the lower frame. -->
+    <g data-focus="sensor">
+      <path d="M37 82h103v17H37zm1 121h118v16H38z" fill="#6c8c93" stroke="#bdd6df" stroke-width="2"/>
+      <path d="M80 71V43q0-16 24-16h22q24 1 24 26v18" stroke="#6cc8c7" stroke-width="4"/>
+      <path d="M71 59h22l5 17v152q-14 12-32 0V76Z" fill="url(#salt-metal)" stroke="#d1eaec" stroke-width="2"/>
+      <path d="M63 78h38v15H63zm0 131h38v15H63Z" fill="#174760" stroke="#d9f3ed" stroke-width="2"/>
+      <path d="M67 115h30v14H67z" fill="#fa852d"/>
+      <path d="M107 157v27q0 13 13 13h9q12 0 12-13v-30" stroke="#8cded3" stroke-width="3"/>
+      <path d="M111 154v27q0 12 11 12h4q12 0 12-12v-27" stroke="#4b8998" stroke-width="2.7"/>
+      <path d="M102 97h17v74h-17zm27-1h21v68h-21Z" fill="#162e40" stroke="#d2eff1" stroke-width="1.6"/>
+      <path d="M109 100V62h5v38m23-5V73h11v22" fill="url(#salt-metal)" stroke="#e3f4ed"/>
+      <path d="M90 114h67v9H90zm0 35h67v9H90Z" stroke="#f9e5be" fill="#c26f28"/>
+      <path d="M140 73V53h9v20" fill="#f4a551" stroke="#fce7b7"/>
+      <path d="M97 234q-2 13 26 13h70" stroke="#67dad1" stroke-width="3"/>
+      <path d="M41 86q18 9 19 27m-19 67 14-3" stroke="#adcfdf" stroke-width="2.5"/>
+    </g>
+    <!-- Closed Niskin with its lanyard, retaining bands and bottom spigot. -->
+    <g data-focus="sample">
+      <path d="M198 99h58v9h-58zm0 94h58v9h-58z" fill="#6c8c93" stroke="#cbe5eb" stroke-width="2"/>
+      <path d="M221 36v206m9-206v207" stroke="#b3cfda" stroke-width="4"/>
+      <path d="M263 37V19h20v18m-5-6q20 3 37 76l-7 92-29 57" stroke="#ffc072" stroke-width="2.5"/>
+      <path d="M247 51q24-14 53 0v172q-25 13-53 0z" fill="url(#salt-metal)" stroke="#bbd6da" stroke-width="2"/>
+      <path d="M259 57v156" stroke="#fffce7" stroke-width="2"/>
+      <path d="M239 48q29-17 68 0v9q-37-10-68 0zM239 218q30 10 68 0v12q-37 11-68 0z" fill="#e4c38d" stroke="#f8dfbd" stroke-width="1.5"/>
+      <path d="M247 81q28-6 53 0m-53 9q25-5 53 0m-53 104q27 6 53 0m-53 10q27 6 53 0" stroke="#16394b" stroke-width="6"/>
+      <path d="M246 137h56v14h-56Z" fill="#eb7c28"/>
+      <path d="M276 235v15h16v-13m-24-193V25h12v19" fill="#316478" stroke="#e1eff0" stroke-width="1.7"/>
+      <path d="M297 179h29v9h-29zm19 9v9h10v-9" fill="#cee8e5" stroke="#f6fff6" stroke-width="1.4"/>
+      <path d="M319 179v-9m-5-2h11" stroke="#ffac55" stroke-width="4"/>
+    </g>
+    <!-- The fine line denotes the handoff between two separate sampling operations. -->
+    <path d="M335 168q12-66 72-66h20" stroke="#d77230" stroke-width="3.2" stroke-dasharray="6 7"/>
+    <path d="M414 94l13 8-13 8" stroke="#d77230" stroke-width="3"/>
+    <g data-focus="lab" stroke="#173c4b" stroke-width="2">
+      <ellipse cx="490" cy="232" rx="52" ry="7" fill="#83a7b0" stroke="none"/>
+      <path d="M455 111V77h32v34l21 22v91q-3 11-36 11t-36-11v-91Z" fill="url(#salt-glass)"/>
+      <path d="M440 136q31 6 64 0v85q-29 8-64 0Z" fill="#4eb0ba" opacity=".61"/>
+      <path d="M444 145v68m19-125v22l-18 23" stroke="#f1fcf0" stroke-width="3"/>
+      <path d="M435 157q38 8 74 0v31q-31 10-74 0z" fill="#fff5d6" stroke="#5f888d"/>
+      <path d="M446 167q12 5 23 0t27 0m-47 7 29 3m6 1h9" stroke="#46747b"/>
+      <rect x="451" y="64" width="39" height="19" rx="3" fill="#eb963b"/>
+      <path d="M452 66h37v14h-37Z" stroke="none" fill="url(#cap)"/>
+      <!-- Salinometer bench unit. No values on the schematic display. -->
+      <path d="M537 211l181 23 66-11-16-13Z" fill="#83a7b0" stroke="none"/>
+      <path d="M548 207v12h22v-12m147 0v12h20v-12" stroke-width="4"/>
+      <path d="M529 80l29-32h216l-28 32Z" fill="#f6f3da"/>
+      <path d="M746 80l28-32v134l-28 31z" fill="#648c99"/>
+      <rect x="529" y="80" width="217" height="133" rx="4" fill="#d7ddca"/>
+      <rect x="536" y="88" width="202" height="116" rx="3" fill="#376778"/>
+      <rect x="546" y="99" width="89" height="35" rx="3" fill="#09283a" stroke="#8ebfc1"/>
+      <path d="M558 115h8m5 0h8m6 0h8m7 0h8m7 0h8" stroke="#e8c671" stroke-width="4"/>
+      <path d="M547 153h179M547 159h179" stroke="#9ec7c6" stroke-width="1"/>
+      <circle cx="666" cy="116" r="19" fill="#112d3c" stroke="#98c1c9"/>
+      <circle cx="666" cy="116" r="12" fill="#78969a"/>
+      <path d="M666 116l-6-12" stroke="#fff8d7" stroke-width="3"/>
+      <rect x="699" y="100" width="24" height="31" fill="#f2e5c2"/>
+      <path d="M705 107h12v18h-12Z" fill="#dc772b"/>
+      <path d="M550 172h99v22h-99Z" fill="url(#salt-vent)" stroke="#aac6c3"/>
+      <circle cx="673" cy="181" r="9" fill="#d9daca"/>
+      <circle cx="696" cy="181" r="9" fill="#d9daca"/>
+      <circle cx="719" cy="181" r="9" fill="#ee8c3d"/>
+      <path d="M566 66h161" stroke="#6b8b8f" stroke-width="1"/>
+    </g>
+  </g>
+  <g text-anchor="middle" font-family="Public Sans, sans-serif" font-size="18" font-weight="650">
+    <text x="109" y="282" fill="#a7f2e5">CTD sensors</text>
+    <text x="272" y="282" fill="#ffd494">Niskin</text>
+    <text x="470" y="282" fill="#183a47">Sample</text>
+    <text x="642" y="282" fill="#183a47">Salinometer</text>
+  </g>
+</svg>

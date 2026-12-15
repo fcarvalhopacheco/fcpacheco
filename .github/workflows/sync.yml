@@ -1,0 +1,127 @@
+name: Synchronize scientific records
+on:
+  # Dormant pending a reviewed live run and owner approval. See docs/automation.md.
+  # schedule:
+  #   - cron: '17 17 * * 1' # Monday 07:17 HST
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Show findings without updating main
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-scientific-records
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    if: vars.PORTFOLIO_SYNC_REVIEWED == 'true' && github.repository == 'fcarvalhopacheco/fcpacheco' && github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    outputs:
+      changes: ${{ steps.delta.outputs.changes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.86.0
+          environments: quality
+          locked: true
+          cache: false
+      - name: Read public sources with no repository write access
+        run: pixi run --locked sync weekly
+      - id: delta
+        name: Pass only changes to the two public record files
+        run: |
+          set -euo pipefail
+          git diff --check
+          git diff --no-ext-diff --no-textconv -- records/expeditions.yml records/publications.yml > "$RUNNER_TEMP/updates.diff"
+          if test -s "$RUNNER_TEMP/updates.diff"; then
+            test "$(wc -c < "$RUNNER_TEMP/updates.diff")" -le 65000
+            echo "changes=$(base64 -w0 "$RUNNER_TEMP/updates.diff")" >> "$GITHUB_OUTPUT"
+          else
+            echo 'No record changes. No build, commit or release.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  check:
+    needs: discover
+    if: needs.discover.outputs.changes != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      tree: ${{ steps.verify.outputs.tree }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.86.0
+          environments: default quality
+          locked: true
+          cache: false
+      - id: verify
+        name: Validate the proposed changes and build from local records
+        env:
+          CHANGES: ${{ needs.discover.outputs.changes }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$CHANGES" | base64 -d | git apply --index --whitespace=error-all --include=records/expeditions.yml --include=records/publications.yml
+          git diff --cached --check
+          test -z "$(git diff --cached --summary)"
+          pixi run --locked sync-validate --from-head
+          pixi run --locked fetch-qa
+          pixi run --locked reproduce
+          git diff --exit-code --quiet
+          echo "tree=$(git write-tree)" >> "$GITHUB_OUTPUT"
+
+  save:
+    needs: [discover, check]
+    if: vars.PORTFOLIO_SYNC_REVIEWED == 'true' && (github.event_name == 'schedule' || inputs.check_only == false)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.update.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: update
+        name: Save the tested tree only if main is unchanged
+        env:
+          TREE: ${{ needs.check.outputs.tree }}
+          CHANGES: ${{ needs.discover.outputs.changes }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          printf '%s' "$CHANGES" | base64 -d | git apply --index --whitespace=error-all --include=records/expeditions.yml --include=records/publications.yml
+          test "$(git write-tree)" = "$TREE"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update verified scientific records"
+          git push origin HEAD:refs/heads/main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: save
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch the existing Pages release for the saved commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ needs.save.outputs.revision }}
+        run: |
+          set -euo pipefail
+          test -n "$REVISION"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$REVISION"
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main -f records_commit="$REVISION"
+          echo "Requested the existing Pages release for $REVISION. Check Publish portfolio for the public result." >> "$GITHUB_STEP_SUMMARY"

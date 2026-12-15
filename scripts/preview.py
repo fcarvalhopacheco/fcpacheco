@@ -204,6 +204,9 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("Choose a port between 0 and 65535.")
+    from render import retain_numbered_outputs
+
+    retain_numbered_outputs("_site")
     cache = {}
     current = snapshot(cache)
     render(previous(), current)

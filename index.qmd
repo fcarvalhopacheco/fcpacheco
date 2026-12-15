@@ -30,18 +30,16 @@ listing:
 
 :::::::: {.home-shell}
 
-::::::: {.intro-grid}
-
-::::: {.intro-copy}
+::::::: {.pacific}
+::::: {.sky}
+:::: {.sky-copy}
 ::: {.eyebrow}
 Oceanography & scientific computing
 :::
 
-# Fernando C. [Pacheco]{.family-name} {.unlisted .unnumbered}
+# Fernando C. Pacheco {.unlisted .unnumbered}
 
 I’m a Brazilian oceanographer working with the [Hawaiʻi Ocean Time-series program](projects/hot/index.qmd) at the University of Hawaiʻi at Mānoa. I go to sea, measure the salinity of water samples and write software to check the observations we bring back.
-
-My work took me from [beaches in southern Brazil](academic/index.qmd#ufsc) and [tides in Western Australia](academic/index.qmd#emu-point) to the open ocean in Bermuda and Hawaiʻi. Somewhere along the way I got just as interested in the instruments and computers behind the measurements. These days I’m also studying [applied computing](academic/index.qmd).
 
 ::: {.profile-links}
 [ICS 601 portfolio](academic/ics601/index.qmd){.btn .btn-primary .term-link}
@@ -49,20 +47,27 @@ My work took me from [beaches in southern Brazil](academic/index.qmd#ufsc) and [
 [Résumé (PDF)](downloads/fernando-pacheco-resume.pdf)
 :::
 
-::: {data-records="home-profiles"}
-:::
+::::
 
+```{=html}
+<img src="assets/vessel.svg" class="ship" width="620" height="260" alt="An illustrated research vessel lowering a CTD from its stern.">
+```
 :::::
 
-:::: {.hero-chart}
-![](downloads/stations.svg){alt="Station ALOHA is north of Oʻahu, Kaena northwest and Kahe just west." width="790"}
-
-::: {.small-note}
-[Enlarge the map](downloads/stations.svg) · [Station coordinates and sources](research/index.qmd#stations)
+::: {data-records="column"}
 :::
+
+::::: {.land}
+:::: {.journey}
+My work took me from [beaches in southern Brazil](academic/index.qmd#ufsc) and [tides in Western Australia](academic/index.qmd#emu-point) to the open ocean in Bermuda and Hawaiʻi. Somewhere along the way I got just as interested in the instruments and computers behind the measurements. These days I’m also studying [applied computing](academic/index.qmd).
+::::
+:::: {.contacts}
 ::: {data-records="sailings"}
 :::
+::: {data-records="home-profiles"}
+:::
 ::::
+:::::
 :::::::
 
 <!-- The semester feature can be retired by removing this block. -->
@@ -103,7 +108,7 @@ How do you check an AI agent’s work when you’re still learning the subject? 
 ::: {data-records="selected"}
 :::
 
-[Papers, datasets and processing reports](publications/index.qmd)
+[Browse all publications](publications/index.qmd)
 :::
 ::::::
 

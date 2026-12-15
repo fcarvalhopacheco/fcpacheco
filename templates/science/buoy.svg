@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 158" role="img" aria-labelledby="buoy-title">
+<title id="buoy-title">The twin meteorological systems on the white tower of the WHOTS-19 buoy</title>
+<defs>
+  <g id="wind-vane" stroke="#12394d" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M0 29V7h9" fill="none"/>
+    <path d="M-16 3h23l9-7h9l-3 14H8L-16 8z" fill="#f7f8ea"/>
+    <path d="M-12 4h17" stroke="#268b9a" stroke-width="2"/>
+    <path d="M-16 6q-1-15-3-12l-1 12q1 16 4 13z" fill="#164259"/>
+    <circle cx="-18" cy="6" r="2.5" fill="#ff913d"/>
+  </g>
+  <g id="screen" stroke="#12394d" stroke-width="1.25">
+    <rect x="-6" y="0" width="12" height="19" rx="2.5" fill="#e9f1ec"/>
+    <path d="M-7 3H7M-7 6H7M-7 9H7M-7 12H7M-7 15H7"/>
+  </g>
+  <g id="rad-sensor" stroke="#153b4b" stroke-width="1.6">
+    <path d="M-6 0a6 6 0 0 1 12 0z" fill="#9fe1e9"/>
+    <path d="M-10 0h20l-3 5H-7Z" fill="#fff8e7"/>
+    <path d="M-4 5h8v10h-8z" fill="#ff8d37"/>
+  </g>
+  <pattern id="deck-hatch" patternUnits="userSpaceOnUse" width="5" height="6">
+    <path d="M0 1h5M3 0v6" fill="none" stroke="#507987" stroke-width=".8"/>
+  </pattern>
+</defs>
+<!-- An enlarged elevation. Geometry above the waterline has its own scale. -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#4f939b" stroke-width="1.5">
+    <path d="M9 35h76l-7-4m7 4-7 4M25 43h34m9 0h6M44 50h53l-6-4m6 4-6 4M15 67h41m9 0h7M331 59h51l-7-4m7 4-7 4M311 66h47"/>
+    <path d="M13 139q20-4 37 0m-3 2h33m237-5q12-3 25 0h46M365 142h21" opacity=".48"/>
+  </g>
+  <path d="M160 120L175 42H225L240 120M155 44h90m-81 49h72m-67-26h62" stroke="#123d51" stroke-width="6"/>
+  <path d="M160 120L175 42H225L240 120M155 44h90m-81 49h72m-67-26h62" stroke="#f8f9eb" stroke-width="3"/>
+  <path d="M176 44l54 23-66 26 74 28M224 44l-54 23 66 26-74 28" stroke="#356276" stroke-width="2"/>
+  <path d="M200 119V17M180 44V30m39 14V30M141 45H116m167 0h-25" stroke="#12394d" stroke-width="2"/>
+  <rect x="196" y="11" width="8" height="14" rx="3" fill="#ff8733" stroke="#12394d" stroke-width="1.6"/>
+  <path d="M196 18h8" stroke="white" stroke-width="3"/>
+  <use href="#rad-sensor" x="180" y="29"/><use href="#rad-sensor" x="219" y="29"/>
+  <path d="M135 42h130v5H135z" stroke="#173749" fill="#ecf0e1" stroke-width="1.8"/>
+  <use href="#wind-vane" x="137" y="13"/><use href="#wind-vane" x="262" y="13"/>
+  <g stroke="#173749" fill="#f6f5e7" stroke-width="1.55">
+    <path d="M105 36h15v26l-4 5h-7l-4-5zm175 0h15v26l-4 5h-7l-4-5z"/>
+    <path d="M103 35h19v4h-19zm175 0h19v4h-19z" fill="#3992a4"/>
+    <path d="M113 67v9h54m119-9v9h-54" fill="none"/>
+  </g>
+  <use href="#screen" x="151" y="50"/><use href="#screen" x="248" y="50"/>
+  <path d="M163 54h-12m86 0h12M185 87v32m30-32v32" stroke="#12394d" stroke-width="2.4"/>
+  <path d="M183 103V65q0-5 9-5h15q9 0 9 5v38z" stroke="#183f51" stroke-width="2" fill="#f2f5e8"/>
+  <path d="M184 74h31v8h-31z" fill="#e16d29"/>
+  <path d="M171 103h58v15h-58z" stroke="#17425a" stroke-width="1.5" fill="#f4f4e8"/>
+  <path d="M172 103h56v15h-56z" fill="url(#deck-hatch)"/>
+  <path d="M128 123v-15h27v15m90 0v-15h27v15" stroke="#17425a" stroke-width="2.2"/>
+  <path d="M115 123q5-9 85-9t85 9v10H115z" fill="#ffe05c" stroke="#153b4b" stroke-width="2"/>
+  <path d="M116 125q84 9 168 0" stroke="#bd7812" stroke-width="2"/>
+  <path d="M111 131Q200 139 289 131l-4 18q-6 11-85 11t-85-11z" fill="#117cad" stroke="#0c354c" stroke-width="2"/>
+  <path d="M114 141q86 7 172 0l-3 8q-7 10-83 10t-83-10z" fill="#124963"/>
+  <path d="M118 137q15 3 30 3m103-1 22-2" stroke="#74c9ec" stroke-width="2"/>
+  <path d="M154 129l3 25m88-25-3 25" stroke="#112f43" stroke-width="3"/>
+  <path d="M0 155q15-4 31 0t32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0v8H0Z" fill="#10526a" stroke="#49b8bf" stroke-width="3"/>
+</g>
+</svg>

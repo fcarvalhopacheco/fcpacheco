@@ -28,6 +28,7 @@ site_libs/
 AGENTS.md
 /docs/*
 !/docs/historical-paths.yml
+!/docs/automation.md
 *.pem
 *.key
 *.p12

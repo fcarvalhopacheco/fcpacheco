@@ -47,7 +47,7 @@ aliases: [/resume/index.html, /curriculum-vitae/index.html]
 
 ## Publications and datasets {#outputs}
 
-[Filter the complete record or download citations](../publications/index.qmd)
+[Browse publications and download citations](../publications/index.qmd)
 
 ::: {data-records="cv-outputs"}
 :::

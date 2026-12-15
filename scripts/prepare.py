@@ -9,12 +9,14 @@ from importlib.metadata import version
 from zipfile import ZipFile
 
 import bundles
+import column
 import lessons
 import metadata
 import ocean
 import records
+import scenes
 import stations
-from catalog import INC, OUT, ROOT
+from catalog import INC, OUT, ROOT, public_records
 
 # Sources for the public reproduction archive. No VCS state or private inventories.
 EXACT = (
@@ -41,11 +43,14 @@ EXACT = (
     "records/publications.yml",
     "records/tags.yml",
     "records/feeds.yml",
+    "records/overrides.yml",
 )
 PUBLIC = (
     "BUILD.md",
     "ruff.toml",
     "assets/fonts.css",
+    "assets/science.css",
+    "projects/_metadata.yml",
     "assets/notebook.css",
     "assets/_exercise.html",
     "assets/sampling.js",
@@ -55,6 +60,16 @@ PUBLIC = (
     "assets/sampling-worker.js",
     "assets/publications.js",
     "assets/cruises.js",
+    "assets/column.js",
+    "assets/field.js",
+    "assets/plots.js",
+    "assets/whots-film.svg",
+    *(f"templates/science/{name}.svg" for name in scenes.DRAWINGS),
+    "assets/rosette.svg",
+    "assets/vessel.svg",
+    "assets/specimen.svg",
+    "assets/quantity.svg",
+    "assets/connections.svg",
     "assets/avatar.webp",
     "assets/hot.webp",
     "assets/review.svg",
@@ -79,6 +94,9 @@ PUBLIC = (
 MODULES = (
     "bundles",
     "catalog",
+    "column",
+    "scenes",
+    "whots_media",
     "expeditions",
     "ocean",
     "preview",
@@ -95,6 +113,11 @@ MODULES = (
     "check_links",
     "quality_data",
     "publication_review",
+    "sync",
+    "sync_fetch",
+    "sync_hot",
+    "sync_works",
+    "sync_reports",
     "public_check",
     "audit",
 )
@@ -104,9 +127,12 @@ TESTS = (
     "test_lessons",
     "test_records",
     "test_site",
+    "test_scenes",
+    "browser/test_scenes",
     "test_practical",
     "test_workshops",
     "test_ocean",
+    "test_sync",
     "test_verification",
     "test_metadata_lesson",
     "browser/test_metadata_lesson",
@@ -310,7 +336,7 @@ def main():
         metadata.build,
         extra=headers,
     )
-    career, pubs = records.read_records()
+    career, pubs = public_records()
     by_id = {p["id"] for p in pubs}
     if any(p.stem not in by_id for p in (OUT / "citations").glob("*.bib")):
         # Remove only recognized, generated citations after a catalog change.
@@ -373,6 +399,24 @@ def main():
         ["scripts/stations.py", "data/islands.geojson", "data/stations.csv"],
         [OUT / "stations.svg"],
         stations.draw,
+    )
+    stage(
+        "field-scenes",
+        [
+            "scripts/scenes.py",
+            "scripts/whots_media.py",
+            "scripts/ocean.py",
+            *(f"templates/science/{name}.svg" for name in scenes.DRAWINGS),
+            *(f"data/phase2/{name}" for name in scenes.TABLES),
+        ],
+        [INC / f"_{name}.md" for name in scenes.VIEWS],
+        lambda: scenes.build(INC),
+    )
+    stage(
+        "column",
+        ["scripts/column.py"],
+        [INC / "_column.md", INC / "_equations.md"],
+        lambda: column.build(INC),
     )
     stage(
         "ocean",

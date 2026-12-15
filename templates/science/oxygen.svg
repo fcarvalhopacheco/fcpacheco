@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="oxygen-art" viewBox="0 0 296 282">
+<title id="oxygen-art">A stoppered water sample connects to three fields in a bottle oxygen record</title>
+<defs>
+  <pattern width="22" height="22" id="oxygen-grid" patternUnits="userSpaceOnUse">
+    <path d="M11 9v4m-2-2h4" stroke="#28617b" stroke-width="1"/>
+  </pattern>
+  <linearGradient id="oxygen-glass">
+    <stop stop-color="#a9e8e3"/><stop offset=".07" stop-color="#72c8cb"/><stop offset=".21" stop-color="#2592a4"/><stop offset=".75" stop-color="#176989"/><stop offset=".92" stop-color="#12486b"/><stop offset="1" stop-color="#64babb"/>
+  </linearGradient>
+  <g id="oxygen-cell" fill="#0a2c44" stroke="#91d8e3">
+    <path d="M0 0h39v22H0zm7 7h23m-23 6h16" stroke-width="1.4"/>
+    <circle cx="0" cy="11" r="3.5" fill="#061d31" stroke="#ffb56b" stroke-width="2"/>
+  </g>
+</defs>
+<path d="M0 0h296v282H0z" fill="url(#oxygen-grid)"/>
+<circle cx="107" cy="143" r="92" stroke="#29607a" fill="#082339"/>
+<circle cx="107" cy="143" r="86" stroke="#487487" stroke-width="2" stroke-dasharray="1 7" fill="none"/>
+<ellipse cx="109" cy="247" rx="83" ry="9" fill="#03192b"/>
+<path d="M84 54l5 20v8c0 11-39 12-39 48v97q0 18 18 18h78q18 0 18-18v-97c0-36-39-37-39-48v-8l5-20z" stroke-width="2" stroke="#d9fcf8" fill="url(#oxygen-glass)"/>
+<g stroke="#c0f8ed" fill="none" stroke-linecap="round">
+  <path d="M93 85Q93 91 79 99T57 126v98" stroke-width="3"/>
+  <path d="M66 112Q62 117 62 136m0 84v9q0 6 10 6M131 97q23 10 25 28v87" stroke-width="1.5"/>
+  <path d="M52 221q56 13 110 0M57 231q54 11 99 0"/>
+</g>
+<path d="M94 35l5 6v12l-5 5 7 21q7 7 13 0l6-21-5-5V41l5-6z" fill="#bde5dd" stroke="#d4fff9" stroke-width="2"/>
+<path d="M84 29q22-11 46 0l-6 10H90z" fill="#f88c36" stroke="#ffdd9f" stroke-width="2"/>
+<path d="M79 52h56v7H79z" stroke="#d7fff5" stroke-width="2" fill="#2b7586"/>
+<path d="M88 62h38l-3 10H91z" stroke="#fff3d3" stroke-width="1.2" fill="#ffae58"/>
+<path d="M71 138q33 5 71-1v50q-32 8-71 1z" fill="#e8f1df"/>
+<text x="107" y="175" font-size="32" font-family="Public Sans, sans-serif" font-weight="650" fill="#10344b" text-anchor="middle">O₂</text>
+<path d="M141 160h54q10 0 10-10V91q0-10 10-10h24m-34 70h34m-34-2v63q0 10 10 10h24" stroke="#98ece0" fill="none" stroke-width="1.8"/>
+<circle cx="145" cy="160" r="4" fill="#ffbb77" stroke="#462e23"/>
+<use href="#oxygen-cell" x="236" y="70"/><use href="#oxygen-cell" x="236" y="140"/><use href="#oxygen-cell" x="236" y="211"/>
+<g fill="#ffcc8f" font-family="Public Sans, sans-serif" font-weight="600" font-size="17">
+  <text x="243" y="61">01</text><text x="243" y="131">02</text><text x="243" y="202">03</text>
+</g>
+</svg>

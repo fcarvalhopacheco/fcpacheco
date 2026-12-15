@@ -1,6 +1,6 @@
 ---
 title: Digital Transformation, AI Governance, and Sustainability
-subtitle: Shivam Kishore · ICS 601 · Applied Computing Industry Seminar
+subtitle: ICS 601 · Applied Computing Industry Seminar
 description: What would it take to bring coral reef observations from several agencies together? A reflection on the work behind shared ocean data.
 author: Fernando Carvalho Pacheco
 content-id: shivam-kishore
@@ -28,12 +28,10 @@ references:
 toc: false
 ---
 
+Guest speaker · **Shivam Kishore**
+
 ## My reflection
 
-We talk so much about what we can do with AI, but how many organizations actually have their data organized and ready to use? Shivam gave an example of how understanding coral reef health alone might require data from five to eight different agencies. Now imagine getting all these agencies to share their data, agree on common standards and keep everything updated. This reminded me of some of the discussions we've been having through METS-RCN about standardizing oceanographic data and metadata across different time-series programs. If we're still struggling to agree on how to describe our own data, how can we expect AI to understand it correctly? I think we sometimes get too excited about building new technology and underestimate how much work goes into getting people and organizations to work together.
-
-## About this reflection
-
-I used ChatGPT to help draft this reflection from the seminar transcript. The coral reef example is my paraphrase of Shivam Kishore’s discussion [@seminar].
+We talk so much about what we can do with AI, but how many organizations actually have their data organized and ready to use? Shivam gave an example of how understanding coral reef health alone might require data from five to eight different agencies [@seminar]. Now imagine getting all these agencies to share their data, agree on common standards and keep everything updated. This reminded me of some of the discussions we've been having through METS-RCN about standardizing oceanographic data and metadata across different time-series programs. If we're still struggling to agree on how to describe our own data, how can we expect AI to understand it correctly? I think we sometimes get too excited about building new technology and underestimate how much work goes into getting people and organizations to work together.
 
 [How METS-RCN connects measurements across programs](../../../projects/mets/index.qmd) · [How scientists agree on a name](../../../projects/cf/index.qmd) · [Seminar timeline](../index.qmd#seminars)

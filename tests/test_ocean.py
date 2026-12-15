@@ -5,6 +5,7 @@ from xml.etree import ElementTree as ET
 
 import pytest
 
+import column
 import expeditions
 import metadata
 import ocean
@@ -35,13 +36,18 @@ def test_cruise_rosters():
     assert expeditions.annual({r["cruise"]: r for r in rows}) == dict(
         enumerate((3, 8, 7, 5, 8, 6, 7, 6), start=2019)
     )
-    output = ocean.cruise_log(entries)
-    assert output.count('class="sailing"') == len(entries)
+    output = ocean.cruise_log(expeditions.roster())
+    assert output.count('class="sailing"') == len(expeditions.roster())
     assert "cruise-HOT-334" not in output
-    assert "#hot-salt-329" in output
+    from catalog import read_records, visible
+
+    report = next(r for r in read_records()[1] if r["id"] == "hot-salt-329")
+    assert (
+        "#hot-salt-329" if visible(report) else report.get("evidence", report["url"])
+    ) in output
     for number in (338, 344, 348, 351, 358, 366):
         assert f"csreports/cs{number}.pdf" in output
-    _, trips = expeditions.records(entries)
+    _, trips = expeditions.records()
     assert expeditions.dates(trips["HOT-358"]) == "2025-09"
     assert expeditions.dates(trips["HOT-366"]) == "2026-09-16–21"
     for key, new in [("role", "Scheduled"), ("cruise", "367"), ("start_month", "2020-01")]:
@@ -109,6 +115,11 @@ def test_deterministic_exports(monkeypatch, tmp_path):
             chart = ET.fromstring(data)
             assert chart.findtext("{*}title") and chart.findtext("{*}desc")
             assert not chart.findall(".//{*}script")
+        elif name == "hot-cruises.csv":
+            assert data == expeditions.cruise_csv()
+            assert data.startswith(
+                (ocean.DATA / name).read_bytes().splitlines()[0] + b",program"
+            )
         else:
             assert data == (ocean.DATA / name).read_bytes()
     ocean.build()
@@ -175,3 +186,21 @@ def test_fictional_chart_locks_scale_and_names_each_velocity():
     assert "Synthetic" in doc.findtext("title")
     with pytest.raises(ValueError, match="outside"):
         ocean.component_chart([{**pairs[0], "observed_uv": [0, 0.46]}])
+
+
+def test_teaching_cast():
+    assert column.sample(0) == pytest.approx((25.5, 35.1758), abs=0.001)
+    assert column.sample(335)[0] == pytest.approx(13.5)
+    assert round(column.sample(4800)[1], 2) == 34.68
+    for z in (-1, 4801, float("nan")):
+        with pytest.raises(ValueError):
+            column.sample(z)
+    svg = ET.fromstring(column.profile())
+    lines = svg.findall("{http://www.w3.org/2000/svg}polyline")
+    assert len(lines) == 2
+    for i, line in enumerate(lines):
+        points = [tuple(map(float, x.split(","))) for x in line.get("points").split()]
+        assert len(points) == 97
+        for z, _ in column.LEVELS:
+            x1, x2, y = column.coord(z)
+            assert points[z // 50] == pytest.approx(((x1, x2)[i], y), abs=0.051)

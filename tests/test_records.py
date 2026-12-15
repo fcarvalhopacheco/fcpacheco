@@ -58,7 +58,7 @@ def test_locked_platform_packages():
 
 
 def test_records_and_exports():
-    person, pubs = catalog.read_records()
+    person, pubs = catalog.public_records()
     output = Path("downloads")
     assert json.loads((output / "publications.json").read_text()) == pubs
     cv = json.loads((output / "resume.json").read_text())
@@ -106,7 +106,7 @@ def test_bibtex_round_trip_preserves_credit():
     )
     records = json.loads(parsed)
     by_id = {item["id"]: item for item in records}
-    _, publications = catalog.read_records()
+    _, publications = catalog.public_records()
     assert len(records) == len(by_id) == len(publications)
 
     def normalized(value):
@@ -156,7 +156,7 @@ def test_pdf_uses_regular_ubuntu(kind):
 
 @pytest.mark.parametrize("kind", ["cv", "resume"])
 def test_pdf_text_links_and_tags(kind):
-    person, pubs = catalog.read_records()
+    person, pubs = catalog.public_records()
     reader = PdfReader(f"downloads/fernando-pacheco-{kind}.pdf")
     assert "/StructTreeRoot" in reader.trailer["/Root"]
     assert person["basics"]["name"] in reader.metadata.title
@@ -320,6 +320,24 @@ def test_new_catalog_entry_reaches_derived_views(tmp_path, monkeypatch):
     monkeypatch.setattr(catalog, "OUT", tmp_path / "out")
     person, outputs = catalog.read_records()
     assert len(outputs) == len(data) + 1
+    # The collector still records this new report, even when listings omit it.
+    monkeypatch.setattr(catalog, "SHOW_PROCESSING_REPORTS", False)
+    catalog.export(person, outputs)
+    records.cv_views(person, outputs)
+    records.pdf_input(person, outputs)
+    metadata.projects(metadata.load_content()[1], outputs)
+    for name in (
+        "_publications.md",
+        "_cv-outputs.md",
+        "_related-hot.md",
+        "documents.json",
+        "out/publications.json",
+        "out/publications.csl.json",
+        "out/publications.bib",
+    ):
+        assert extra["name"] not in (tmp_path / name).read_text()
+    assert not (tmp_path / "out/citations/temporary-test.bib").exists()
+    monkeypatch.setattr(catalog, "SHOW_PROCESSING_REPORTS", True)
     catalog.export(person, outputs)
     records.cv_views(person, outputs)
     records.pdf_input(person, outputs)
@@ -339,3 +357,43 @@ def test_new_catalog_entry_reaches_derived_views(tmp_path, monkeypatch):
         file.write_text(yaml.safe_dump([*data, {**extra, field: value}]))
         with pytest.raises(ValueError):
             catalog.read_records()
+
+
+def test_catalog_grouping_preserves_each_citation_once():
+    _, pubs = catalog.read_records()
+    index = catalog.publication_groups(pubs)
+    assert index.index('id="outputs-papers"') < index.index('id="outputs-processing"')
+    for record in pubs:
+        assert index.count(f"#title-{record['id']}" + "}") == 1
+    with pytest.raises(ValueError, match="unique output group"):
+        catalog.publication_groups([{**pubs[0], "type": "Unassigned"}])
+
+
+def test_bibliography_visibility_preserves_sources(tmp_path, monkeypatch):
+    _, all_works = catalog.read_records()
+    assert len(all_works) >= 43
+    identifiers = {r["id"] for r in all_works}
+    required = {f"hot-salt-{i}" for i in (329, 330, 332, 334, 346)}
+    required.update(f"whots-tsg-{i}" for i in range(17, 21))
+    required.update({"whots-salt-20", "whots-salt-21"})
+    assert required <= identifiers
+    monkeypatch.setattr(catalog, "SHOW_PROCESSING_REPORTS", False)
+    _, public = catalog.public_records()
+    assert identifiers - {r["id"] for r in public} == {
+        r["id"] for r in all_works if r["type"] == "Processing report"
+    }
+    assert required.isdisjoint(r["id"] for r in public)
+    for kind in ("Dataset", "Journal article", "Technical report"):
+        assert catalog.visible(
+            {"type": kind, "name": "WHOTS-19 CTD salinity processing", "cruise": "WHOTS-19"}
+        )
+    catalog.bibliography(tmp_path, all_works)
+    assert json.loads((tmp_path / "publications.json").read_bytes()) == all_works
+    assert {
+        r["id"] for r in json.loads((tmp_path / "publications.csl.json").read_bytes())
+    } == identifiers
+    assert all(
+        catalog.bibtex(r) in (tmp_path / "publications.bib").read_text() for r in all_works
+    )
+    monkeypatch.setattr(catalog, "SHOW_PROCESSING_REPORTS", True)
+    assert catalog.public_records()[1] == all_works

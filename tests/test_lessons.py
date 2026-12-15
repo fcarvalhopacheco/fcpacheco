@@ -13,6 +13,7 @@ import pytest
 
 from examples import ollama, provider
 from lessons import LESSONS, MODULES
+from metadata import BASE
 
 
 @pytest.mark.parametrize("slug", LESSONS)
@@ -32,6 +33,8 @@ def test_one_source(slug):
     assert local.metadata.authors[0].name in local.cells[0].source
     assert local.cells == lite.cells
     assert local.cells[0].source.startswith("# ")
+    assert f"[Return to the tutorial]({BASE}tutorials/{slug}/)" in local.cells[0].source
+    assert f"[Notebook help]({BASE}getting-started/notebooks.html)" in local.cells[0].source
     assert all("<!-- web-only -->" not in c.source for c in local.cells)
     if slug == "access":
         text = "\n".join(c.source for c in local.cells if c.cell_type == "markdown")

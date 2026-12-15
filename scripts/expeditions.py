@@ -1,6 +1,7 @@
 """Join the monthly HOT participation roster to public, independently dated evidence."""
 
 import csv
+import io
 import re
 from collections import Counter
 from datetime import date
@@ -12,19 +13,31 @@ ROOT = Path(__file__).resolve().parents[1]
 CHIEF = "Chief scientist"
 
 
-def roster():
+def registry_data():
+    return yaml.safe_load((ROOT / "records/expeditions.yml").read_text(encoding="utf-8"))
+
+
+def roster(registry=None):
+    """The original attributed CSV is immutable. Append only new verified rows."""
+    source_data = registry_data() if registry is None else registry
+    more = source_data.get("additions", [])
+    for row in more:
+        if (
+            set(row) != {"cruise", "start_month", "role", "vessel", "status"}
+            or row["status"] != "completed"
+        ):
+            raise ValueError("Unverified HOT addition")
     with (ROOT / "data/phase2/hot-cruises.csv").open(encoding="utf-8", newline="") as source:
-        return list(csv.DictReader(source))
+        original = list(csv.DictReader(source))
+    return [*original, *more]
 
 
 def records(entries=None, registry=None):
     """The roster alone determines participation. Reports cannot introduce a sailing."""
     if entries is None:
-        entries = roster()
+        entries = roster() if registry is None else roster(registry)
     if registry is None:
-        registry = yaml.safe_load(
-            (ROOT / "records/expeditions.yml").read_text(encoding="utf-8")
-        )
+        registry = registry_data()
     notes, programs = registry["details"], registry["programs"]
     if not entries:
         raise ValueError("Empty cruise log")
@@ -61,7 +74,7 @@ def records(entries=None, registry=None):
             raise ValueError(f"Check vessel for {key}")
         previous[program] = (number, start_month)
         info = notes.get(key, {})
-        if set(info) - {"start", "end", "operation", "stations", "report"}:
+        if set(info) - {"start", "end", "operation", "stations", "report", "sha256"}:
             raise ValueError(f"Unexpected cruise detail for {key}")
         if ("start" in info or "end" in info) and not (
             info.get("start", "").startswith(month + "-")
@@ -69,7 +82,16 @@ def records(entries=None, registry=None):
             and date.fromisoformat(info["start"]) <= date.fromisoformat(info["end"])
         ):
             raise ValueError(f"Inconsistent dates for {key}")
-        if "report" in info and not info["report"].startswith("https://"):
+        if "sha256" in info and (
+            "report" not in info or not re.fullmatch("[0-9a-f]{64}", info["sha256"])
+        ):
+            raise ValueError(f"Invalid report evidence for {key}")
+        if "report" in info and (
+            not info["report"].startswith("https://")
+            or program == "HOT"
+            and info["report"]
+            != f"https://hahana.soest.hawaii.edu/hot/csreports/cs{number}.pdf"
+        ):
             raise ValueError(f"Check report for {key}")
         if info.get("operation") and not info.get("report"):
             raise ValueError(f"Missing report for {key}")
@@ -82,6 +104,54 @@ def records(entries=None, registry=None):
     if notes.keys() - trips.keys():
         raise ValueError("Cruise details outside the participation roster")
     return programs, trips
+
+
+def cruise_csv(registry=None):
+    """Keep the first four columns compatible. Leave unsupported days empty."""
+    programs, trips = records(registry=registry)
+    hot = programs["HOT"]
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(
+        [
+            "cruise",
+            "start_month",
+            "vessel",
+            "role",
+            "program",
+            "id",
+            "date_precision",
+            "start_date",
+            "end_date",
+            "status",
+            "report_url",
+            "participant_source",
+            "ship_source",
+            "chief_source",
+        ]
+    )
+    for key, trip in trips.items():
+        if trip["program"] != "HOT":
+            continue
+        writer.writerow(
+            [
+                trip["cruise"],
+                trip["start_month"],
+                trip["vessel"],
+                trip["role"],
+                "HOT",
+                key,
+                "day" if "start" in trip else "month",
+                trip.get("start", ""),
+                trip.get("end", ""),
+                "completed",
+                trip.get("report", ""),
+                hot["participants"],
+                hot["archive"],
+                hot["chiefs"] if trip["role"] == CHIEF else "",
+            ]
+        )
+    return output.getvalue().encode("utf-8")
 
 
 def annual(trips):

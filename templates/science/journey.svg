@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 173" width="800" height="173" role="img" aria-labelledby="journey-label">
+<title id="journey-label">Four studies of water, from the shore to an open-ocean mooring</title>
+<defs>
+  <linearGradient id="journey-water" x2="0" y2="1"><stop stop-color="#168092"/><stop offset="1" stop-color="#0b3650"/></linearGradient>
+  <linearGradient id="journey-light" x2="0" y2="1"><stop stop-color="#97d8dc"/><stop offset="1" stop-color="#fbebc6"/></linearGradient>
+  <pattern id="journey-grain" width="13" height="11" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#e4fff9" opacity=".4"/><circle cx="6.4" cy="7" r=".88" fill="#bbebdf" opacity=".6"/></pattern>
+</defs>
+<!-- Two coastlines in plan view. -->
+<svg id="shore" x="0" width="200" height="173" viewBox="0 0 200 173">
+  <rect width="200" height="173" fill="#13627a"/>
+  <path d="M0 0h138c27 40 8 67-2 92s-9 54 24 81H0z" fill="#218798"/>
+  <path d="M0 0h125c27 40-4 58-9 93s-4 57 22 80H0z" fill="#50b5b5"/>
+  <path d="M0 0h106c28 27-29 66-20 117q8 31 25 56H0Z" fill="#fbdeb0"/>
+  <path d="M0 0h75c23 43-29 70-17 121q4 31 25 52H0z" fill="#7da792"/>
+  <path d="M0 0h39q23 21 0 56T23 130l21 43H0Z" fill="#427568"/>
+  <path d="M17 0q28 17 9 47T6 104M52 0q17 21-3 58T41 141" stroke="#9bbfaa" fill="none"/>
+  <path d="M106 0c28 27-29 66-20 117q8 31 25 56" stroke="#fffcec" fill="none" stroke-width="3"/>
+  <path d="M93 0c23 39-38 74-17 134l21 39" stroke="#913e1c" fill="none" stroke-dasharray="6 4" stroke-width="2"/>
+  <path d="M113 0q23 19-3 75t17 98m10-165q20 17-9 79m-9 13q-9 31 15 50" stroke="#9eeee4" fill="none" stroke-width="1.7"/>
+  <path d="M122 0q27 18-3 76t19 97l11 0q-46-44-11-105Q166 10 128 0Z" fill="url(#journey-grain)"/>
+  <path d="M164 11q12 27-3 54t-14 52q2 40 34 53m0-160q11 32-6 72t3 59" fill="none" stroke="#59abb6"/>
+</svg>
+<!-- A free drifter and a sketch of the incoming flow. -->
+<svg id="drift" x="200" width="200" height="173" viewBox="0 0 200 173">
+  <path fill="url(#journey-light)" d="M0 0h200v88H0z"/>
+  <path d="M0 45q21-9 37 0t32 3q16-6 35 0t38 0q22-12 58-10v37H0z" fill="#6e9993"/>
+  <path d="M0 48q14-6 51 8t61 3l49-11 39-1v26H0z" fill="#466f6b"/>
+  <path d="M0 63h200v110H0Z" fill="url(#journey-water)"/>
+  <path d="M15 30h36m-16-4h38M138 22h34m4 6h14" stroke="#fff9df" stroke-width="2"/>
+  <path d="M97 33v33m-6-33h12m-6 33v45" stroke="#12394d" stroke-width="2.4" fill="none"/>
+  <path d="M97 65v49" stroke="#d2f1e9" stroke-width="1.6"/>
+  <path d="M97 35h19l-5 6 5 5H97z" fill="#e46132"/>
+  <ellipse cx="97" cy="64" rx="19" ry="9" fill="#ffb345" stroke="#13354a" stroke-width="1.7"/>
+  <path d="M0 64q12-3 26 0t22 1m17 2q11-4 31-1t31-1m36 3h29m-48 8h32M9 75h32m-10 7h20" fill="none" stroke="#b8eee4" stroke-width="1.6"/>
+  <path d="M81 102l16 6 17-6v40l-17 7-16-7Z" fill="#d08d43" stroke="#e8dbb4" stroke-width="1.8"/>
+  <path d="M97 104v45m-15-47 15-14 17 14" stroke="#fff0cf" fill="none"/>
+  <g stroke="#74e4d4" stroke-width="2" fill="none">
+    <path d="M13 94h53m-8-5 8 5-8 5m-33 22h31m-8-5 8 5-8 5m75-30h55m-8-5 8 5-8 5m-53 28h47m-8-5 8 5-8 5"/>
+  </g>
+  <path d="M6 152l51-2 13 5 33 5 40-3 18-6 39-6v28H0z" fill="#082b40"/>
+</svg>
+<!-- Ship and cast, without identifying a particular vessel or cruise. -->
+<svg id="atlantic" x="400" width="200" height="173" viewBox="0 0 200 173">
+  <path fill="url(#journey-light)" d="M0 0h200v76H0z"/>
+  <circle cx="140" cy="41" r="30" fill="#fff5cc"/>
+  <path d="M0 64h200v109H0z" fill="url(#journey-water)"/>
+  <path d="M152 66h16l-13 70h-42zm-28 1h16l-26 52h-14Z" fill="#cbefde" opacity=".13"/>
+  <path d="M20 54h95l-8 12H30z" fill="#0d3045"/>
+  <path d="M42 36h28v10h18v8H40z" fill="#f0f2db" stroke="#13384e" stroke-width="1.5"/>
+  <path d="M43 39h6v4h-6zm9 0h6v4h-6zm10 0h6v4h-6zm-17 9h32v2H45z" fill="#28556b"/>
+  <path d="M55 36V19m-9 7h16M31 54V42m70 12 12-20 10 2-6 3-13 15" fill="none" stroke="#153e55" stroke-width="2"/>
+  <path d="M123 36v28" stroke="#0e3851" stroke-width="1.4"/>
+  <path d="M123 64v61m-11 9 11-9 11 9m-22 0h22v20h-22z" stroke="#afdfdd" stroke-width="1.4" fill="none"/>
+  <path d="M116 137v14m5-14v14m5-14v14m5-14v14" stroke="#ffab54" stroke-width="3.2"/>
+  <path d="M0 67q11-3 38 0t53-1 33 0 39-1 37 0" fill="none" stroke="#c7f2df" stroke-width="1.7"/>
+  <path d="M23 77h40m-5 5h11m-58 9h17m123-17h40m-37 6h21m-28 6h14" stroke="#f7d797" stroke-width="1.4"/>
+  <path d="M16 26q5-1 8 3 3-5 10-4m125 4q5-3 10 3 2-6 13-6" fill="none" stroke="#25596b" stroke-width="1.25"/>
+  <path d="M0 75l58 7 24 30-38 39L0 148z" fill="url(#journey-grain)" opacity=".45"/>
+</svg>
+<!-- A surface meteorological buoy. -->
+<svg id="pacific" x="600" width="200" height="173" viewBox="0 0 200 173">
+  <rect width="200" height="173" fill="url(#journey-light)"/>
+  <path d="M9 33h24q14-11 28-1 12-8 18 1h11l-5 3H13z" fill="#fff6dd"/>
+  <path d="M0 59h32l32-13 26 9 19-10 28 7 27-21 16 4 20-11v44H0z" fill="#668f8c"/>
+  <path d="M0 65l57-5 19-8 25 9 37-7 13-8 6 3 31-11 12 3v32H0z" fill="#38696a"/>
+  <path d="M0 64h200v109H0z" fill="url(#journey-water)"/>
+  <path d="M0 73l200-1M3 82h45m81-4h66m-63 7h37" stroke="#69bdc1" fill="none" stroke-width="2"/>
+  <g stroke="#15394e" stroke-width="2.4" fill="none">
+    <path d="M71 101l11-58h28l11 58m-43-43h35M78 59l39 27m-42-3 38-25M66 42h66M71 26v25m52-25v28M95 23v27"/>
+    <path d="M68 27h19l5 4H68zm51 0h18l5 4h-23zM82 68h29v23H82z" fill="#fff1cf" stroke-width="1.7"/>
+    <path d="M69 51v12h8V51zm47 0v12h8V51zM91 24h8v11h-8z" fill="#ffc265"/>
+    <ellipse cx="96" cy="102" rx="45" ry="11" fill="#ffbd53"/>
+    <path d="M51 102q43 8 90 0l-6 17q-42 7-78 0z" fill="#184865"/>
+  </g>
+  <path d="M54 117l42 23 39-23m-39 24v32" stroke="#99cbd4" fill="none" stroke-width="1.6"/>
+  <path d="M0 115q15-6 50 1t54 1 51-1 45 0" stroke="#a3eee2" stroke-width="2.3" fill="none"/>
+  <path d="M0 121q16-8 48-1t55 1 51-1 46 0v22l-50-3-47 14-61-14H0Z" fill="#0d435b" opacity=".65"/>
+  <path d="M0 139q24-4 47 1t44 2m30 5q11-4 33-2t43-3" stroke="#2c8292" fill="none" stroke-width="1.6"/>
+</svg>
+</svg>

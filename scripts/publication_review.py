@@ -2,14 +2,13 @@
 
 import argparse
 import json
-import time
 import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote
-from urllib.request import Request, urlopen
 
 from catalog import ROOT, dump, read_records
+from sync_fetch import Client, Unavailable
 
 DATACITE = {"10.5281", "10.26008"}
 
@@ -22,7 +21,7 @@ def endpoint(row):
         "datacite": "https://api.datacite.org/dois/",
         "crossref": "https://api.crossref.org/works/",
     }[agency]
-    return root + quote(row["doi"], safe="/.")
+    return root + quote(row["doi"], safe="/.:;")
 
 
 def byline(author):
@@ -56,7 +55,8 @@ def fields(response):
     info = response["data"]["attributes"]
     issued = (
         next((d["date"] for d in info.get("dates", []) if d["dateType"] == "Issued"), None)
-        or info["published"]
+        or info.get("published")
+        or str(info["publicationYear"])
     )
     result = {
         "doi": info["doi"],
@@ -106,25 +106,25 @@ def main():
     )
     args = parser.parse_args()
     queue = []
+    client = Client()
     root = ROOT / ".review"
     for row in read_records()[1]:
         if "doi" not in row:
             continue
         name = row["id"] + ".json"
-        if args.online:
-            request = Request(
-                endpoint(row),
-                headers={
-                    "User-Agent": "portfolio-metadata-review/0.1",
-                    "Accept": "application/json",
-                },
-            )
-            with urlopen(request, timeout=25) as data:
-                payload = json.loads(data.read(8_000_000))
-            time.sleep(1)
-        else:
-            payload = json.loads((args.snapshots / name).read_text())
-        result = compare(row, payload)
+        try:
+            if args.online:
+                payload = client.json(endpoint(row))
+            else:
+                file = args.snapshots / name
+                if file.is_symlink() or file.stat().st_size > 8_000_000:
+                    raise ValueError("unexpected snapshot")
+                payload = json.loads(file.read_text(encoding="utf-8"))
+            result = compare(row, payload)
+        except (Unavailable, OSError, TypeError, ValueError, KeyError, IndexError):
+            queue.append({"id": row["id"], "status": "unavailable", "differences": {}})
+            print(row["id"], "unavailable")
+            continue
         if args.online:
             dump(root / "registries" / name, payload)
         queue.append(result)

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 260" role="img" aria-labelledby="title desc">
+<title id="title">A research vessel on station</title><desc id="desc">An orange frame at the stern supports a cable leading into the water. This is a schematic, not a specific ship.</desc>
+<defs>
+<pattern id="rail" width="12" height="14" patternUnits="userSpaceOnUse"><path d="M0 0V14M0 1H12M0 7H12" fill="none" stroke="#285462" stroke-width="1.25"/></pattern>
+<pattern id="vents" width="4" height="10" patternUnits="userSpaceOnUse"><path d="M1 0V10" stroke="#407583" stroke-width="2"/></pattern>
+<pattern id="win" width="18" height="16" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="11" height="9" rx="1.2" fill="#153e53"/></pattern>
+</defs>
+<g fill="none" stroke="#294f5f" stroke-linejoin="round">
+<path d="M25 75q16-4 20 7 4-10 18-11M85 56q12-3 16 4 3-8 15-9M49 114q10-2 13 5 3-7 10-5" stroke-width="1.7"/>
+<path d="M85 206L267 92 292 40 434 168M193 138L292 40 539 207M288 66L395 145" opacity=".62"/>
+<path d="M575 248V155M574 153l-70 41" stroke-width="2"/>
+<path d="M286 105l6-79 6 79M281 74h24M273 62h39M263 92h50M286 49h13M292 26V9M316 109V53M220 122V68M346 142V62" stroke-width="2.8"/>
+<path d="M251 120V90M245 94h12m-28 6h-24m131-3h21M362 142V80M376 151v-39M192 140V96" stroke-width="2"/>
+<path d="M276 66v-9M302 66v-9M216 91h10M341 83h9M310 84h11" stroke-width="3"/>
+<path fill="#e16630" stroke="none" d="M292 24q16-7 31-1l-15 4 15 4q-21-4-31 2z"/>
+<path d="M112 196v-47l-25-29m25 50 15-17m-15 34L94 160" stroke-width="3"/>
+</g>
+<g stroke="#204453" stroke-width="2" fill="#f5f3e6">
+<path d="M209 107v14h17v-14" fill="#e2dfcc"/><circle cx="218" cy="100" r="12"/>
+<circle cx="343" cy="98" r="9"/><path d="M337 105v18h12v-18"/>
+<path fill="#215366" d="M369 171l7-56h39l-6 56z"/><path d="M373 133h40l-3 15h-39z" fill="#d96b39"/>
+<path d="M171 171h225v49H136v-31h35z"/><path d="M187 171v-30h164v30z"/>
+<path d="M178 143l-13-28h157v28z"/><path d="M160 111h167v7H160z" fill="#194051"/>
+<path d="M182 116h119v-7H182z"/>
+<path d="M181 173h207v5H181zM130 201h291v5H130z" fill="#42717e"/>
+<path d="M177 122h130v14H183z" fill="#14384e"/>
+<path fill="#c9d9d7" d="M200 145h32v26h-32zM232 178h39v23h-39zM328 179h43v21h-43z"/>
+<path fill="#eee5d3" d="M419 190h47v23h-47zM409 181h75v8h-75z"/>
+</g>
+<path d="M190 121l4 16m12-16 3 16m13-16 3 16m13-16 2 16m14-16v16m16-16v16m16-16v16" stroke="#f9f7e9" stroke-width="3.8"/>
+<path fill="url(#win)" d="M236 146h92v16h-92zm-87 34h73v16h-73zm123 0h43v16h-43z"/>
+<path fill="url(#vents)" d="M236 180h32v18h-32zm96 0h36v18h-36zm93 14h35v12h-35z"/>
+<path fill="url(#rail)" d="M55 184h129v14H55zm122-27h176v14H177zm-9-59h158v14H168zm233 98h139v16H401z"/>
+<g stroke="#204453" stroke-width="1.8"><rect x="349" y="153" width="57" height="15" rx="7.5" fill="#f9823e"/><path d="M360 153v15m31-15v15" stroke-width="3"/><circle cx="497" cy="196" r="13" fill="#255b64"/><circle cx="497" cy="196" r="7" fill="#db8e46"/></g>
+<g fill="none" stroke-linejoin="round" stroke="#e36e30"><path d="M507 215l63-65 9 3-41 63" stroke-width="8"/><path d="M522 197l23 4-7-21 17 3-4-17" stroke-width="3"/>
+<path d="M421 176v-25l57-23 57 17M432 173v-15l48-21 50 11" stroke-width="5"/></g>
+<path d="M480 130v46" stroke="#194354" stroke-width="1.6"/><circle cx="575" cy="154" r="4" fill="#102f43"/>
+<path d="M44 192Q98 191 154 196L188 211H564l-11 29-28 12H87L62 231z" fill="#13374a"/>
+<path d="M44 192q65-3 111 3l33 13h376v6H186l-34-13q-30-5-105-3z" fill="#f6f3e4" stroke="#13374a" stroke-width="1.8"/>
+<path d="M57 205l104 5 32 9h358l-6 12H98z" fill="#215066"/>
+<path d="M70 238l481 1-30 13H88z" fill="#b84a30"/><path d="M73 242h464" stroke="#f78a45" stroke-width="3"/>
+<path d="M138 211h-27m198 14h-63m212 0h-47" stroke="#c8e8e2" stroke-width="3" stroke-dasharray="5 7"/>
+<path d="M20 251q32-8 54 0t55 0 60 0 51 0 65 0 64 0 65 0 63 0 50 0 61-1" stroke="#228d99" fill="none" stroke-width="5"/>
+</svg>

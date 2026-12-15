@@ -6,6 +6,7 @@ import os
 import re
 import time
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -88,8 +89,23 @@ def check_scripts():
             raise ValueError(f"Stale public script {path}")
 
 
+def check_boundaries():
+    """Require a real 404, not a redirect, directory page or connection failure."""
+    for path in ("START-HERE.html", "Preview.command", ".review/", "docs/phase5/"):
+        try:
+            fetch(path)
+        except HTTPError as error:
+            with error:
+                if error.code != 404 or error.url != DEPLOYMENT + path:
+                    raise
+        else:
+            raise ValueError(f"Unexpected public review route {path}")
+    print("Confirmed that review and launcher routes return 404.")
+
+
 def main():
     manifest = revision()
+    check_boundaries()
     checksums = {
         line.split("  ", 1)[1]: line.split("  ", 1)[0] for line in manifest.splitlines()
     }
@@ -104,6 +120,8 @@ def main():
         "academic/ics601/david-lim/",
         "academic/ics601/shivam-kishore/",
         "research/",
+        "projects/hot/",
+        "projects/whots/",
         "projects/hot-forecast/",
         "publications/",
         "blog/",
@@ -126,8 +144,15 @@ def main():
     if "distribution.py" not in checksums:
         raise ValueError("Missing sampling source digest")
     for name in sorted(checksums):
-        if name.endswith((".pdf", ".zip", ".ipynb")) or name == "distribution.py":
+        if name.endswith((".pdf", ".zip", ".ipynb")) or name in {
+            "distribution.py",
+            "publications.json",
+            "publications.csl.json",
+            "publications.bib",
+        }:
             types = {
+                "json": ("application/json",),
+                "bib": (),
                 "py": (
                     "text/plain",
                     "text/x-python",

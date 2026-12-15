@@ -4,7 +4,7 @@ title: About Fernando
 description: Oceanography, research software and ways to get in touch.
 ---
 
-My full name is Fernando Carvalho Pacheco. In Honolulu, I work with the Hawaiʻi
+My full name is Fernando Carvalho Pacheco. I’m a Brazilian oceanographer based in Honolulu, Hawaiʻi. I work with the Hawaiʻi
 Ocean Time-series team. Some days I’m measuring the salinity of seawater
 samples. On others, I’m writing Python or MATLAB to process observations and
 check instrument records.
@@ -16,6 +16,9 @@ quality control, shared vocabularies and research infrastructure.
 [Research and fieldwork](research/index.qmd) · [Academic portfolio](academic/index.qmd) · [CV and résumé](cv/index.qmd)
 
 ## From the beach to the open ocean
+
+::: {data-records="journey"}
+:::
 
 In southern Brazil I looked at how the shapes of beaches changed between satellite images. At [Emu Point in Western Australia](academic/index.qmd#emu-point) I followed drifters through a channel during the incoming tide. In Bermuda I worked with the Bermuda Atlantic Time-series Study and on Hydrostation S cruises. In Hawaiʻi I keep going back to [Station ALOHA](research/index.qmd#stations).
 

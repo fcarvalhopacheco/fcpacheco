@@ -3,31 +3,31 @@
   const form = document.querySelector("#publication-filter");
   const records = [...document.querySelectorAll(".publication")];
   const status = form.querySelector("output");
-  const fields = [...form.querySelectorAll("select")].map(field => field.name);
+  const groups = [...document.querySelectorAll(".pub-group")].map(group => ({
+    group, link: document.querySelector('.pub-index a[href$="#' + group.getAttribute("aria-labelledby") + '"]')
+  }));
   const normalize = text => text.normalize("NFD").toLowerCase()
     .replace(/[\p{M}ʻ’']/gu, "").replace(/\s+/g, " ").trim();
   const index = new Map(records.map(record =>
     [record, normalize([record.textContent, ...Object.values(record.dataset)].join(" "))]
   ));
-  for (const field of fields) {
-    const values = [...new Set(records.map(r => r.dataset[field]).filter(Boolean))].sort();
-    if (field === "year") values.reverse();
-    for (const label of values) form.elements[field].add(new Option(label, label));
-  }
   const filter = () => {
     let visible = 0;
     const terms = normalize(form.elements.query.value).split(" ");
     for (const item of records) {
-      item.hidden = !terms.every(term => index.get(item).includes(term)) ||
-        fields.some(key => form.elements[key].value &&
-        form.elements[key].value !== item.dataset[key]);
+      item.hidden = !terms.every(term => index.get(item).includes(term));
       if (!item.hidden) visible++;
     }
-    const additional = fields.filter(key => form.elements[key].closest("details") &&
-      form.elements[key].value).map(key => form.elements[key].value);
-    status.textContent = (visible ? visible + " of " + records.length + " outputs" :
-      "No matches. Clear filters to show all outputs.") +
-      (additional.length ? " · " + additional.join(" · ") : "");
+    for (const {group, link} of groups) {
+      const count = group.querySelectorAll(".publication:not([hidden])").length;
+      group.hidden = count === 0;
+      if (link) {
+        link.hidden = group.hidden;
+        link.querySelector(".pub-count").textContent = "(" + count + ")";
+      }
+    }
+    status.textContent = visible ? visible + " of " + records.length + " publications" :
+      "No matches. Clear search to show all publications.";
   };
   form.hidden = false;
   form.onsubmit = event => event.preventDefault();
@@ -36,7 +36,7 @@
   form.onreset = () => requestAnimationFrame(filter);
   const reveal = () => {
     const item = document.getElementById(location.hash.slice(1));
-    if (item?.closest(".publication")?.hidden) {
+    if (item?.closest(".publication, .pub-group")?.hidden) {
       form.reset();
       requestAnimationFrame(() => item.scrollIntoView());
     }
@@ -46,7 +46,7 @@
   filter();
   if (!navigator.clipboard) return;
   for (const record of records) {
-    const title = record.querySelector("h2 a");
+    const title = record.querySelector(".pub-title a");
     const identifier = record.querySelector('.pub-actions a[href^="https://doi.org/"]') || title;
     const authors = record.querySelector(".pub-authors");
     const source = record.querySelector(".pub-venue");

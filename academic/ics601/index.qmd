@@ -109,4 +109,4 @@ New to Python? [Start with the notebook controls](../../getting-started/notebook
 
 ## Acknowledgments
 
-Ethan Chung taught the course and provided the workshop materials and portfolio guidance [@handout]. I thank the speakers and classmates who contributed to the discussions, and Scott Nicolas for reviewing my scribe. I used AI assistance to develop and test the independent examples and to edit the presentation of my reflections. I also used ChatGPT to help draft the December 8 reflection. [Credits and sources](../../sources.qmd#class-work-and-software)
+Ethan Chung taught the course and provided the workshop materials and portfolio guidance [@handout]. I thank the speakers and classmates who contributed to the discussions, and Scott Nicolas for reviewing my scribe. [Credits and sources](../../sources.qmd#class-work-and-software)

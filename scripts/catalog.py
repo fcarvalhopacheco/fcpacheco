@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "records"
 OUT = ROOT / "downloads"
 INC = ROOT / "_build" / "includes"
+# Switch to True to include cruise-specific processing reports in public lists.
+SHOW_PROCESSING_REPORTS = False
 KINDS = {
     "Journal article": "article",
     "Technical report": "techreport",
@@ -34,6 +36,7 @@ OWNER = {
     "Fernando C. Pacheco",
     "Fernando Pacheco",
     "F. Pacheco",
+    "F. C. Pacheco",
 }
 TRANSLATE = {
     "Journal article": "article-journal",
@@ -77,12 +80,13 @@ def dump(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
-def read_records():
+def read_records(pubs=None, registry=None):
     from metadata import frontmatter
 
-    pubs = yaml.safe_load((RECORDS / "publications.yml").read_text())
+    if pubs is None:
+        pubs = yaml.safe_load((RECORDS / "publications.yml").read_text(encoding="utf-8"))
     career = yaml.safe_load((RECORDS / "career.yml").read_text())
-    expeditions.enrich(career, expeditions.records()[1])
+    expeditions.enrich(career, expeditions.records(registry=registry)[1])
     for section in (
         "work",
         "education",
@@ -157,6 +161,15 @@ def read_records():
             isinstance(x, str) and x.strip() for x in r["authors"]
         ):
             raise ValueError(f"Missing source or author name in {key}")
+        if (
+            "authorParts" in r
+            and [
+                " ".join(a[k] for k in ("given", "family", "suffix") if k in a)
+                for a in r["authorParts"]
+            ]
+            != r["authors"]
+        ):
+            raise ValueError(f"Byline components disagree for {key}")
         if sum(a in OWNER for a in r["authors"]) != 1:
             raise ValueError(f"Check the contributor byline of {key}")
         if not re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", r["releaseDate"]):
@@ -177,6 +190,15 @@ def read_records():
         if set(career["selection"][selection]) - keys:
             raise ValueError(f"Unknown selected output in {selection}")
     return career, sorted(pubs, key=lambda p: p["releaseDate"], reverse=True)
+
+
+def visible(record):
+    return SHOW_PROCESSING_REPORTS or record["type"] != "Processing report"
+
+
+def public_records():
+    career, works = read_records()
+    return career, [r for r in works if visible(r)]
 
 
 def primary(r):
@@ -255,7 +277,7 @@ def csl(r):
         "id": r["id"],
         "type": TRANSLATE[r["type"]],
         "title": r["name"],
-        "author": [author_parts(a, r["id"]) for a in r["authors"]],
+        "author": r.get("authorParts") or [author_parts(a, r["id"]) for a in r["authors"]],
         "issued": {"date-parts": [list(map(int, r["releaseDate"].split("-")))]},
         "URL": r["url"],
         "genre": r["type"],
@@ -301,6 +323,7 @@ def bibtex(r):
         if key in r:
             bibkey = {
                 "issue": "number",
+                "number": "eid" if kind == "article" else "number",
                 "pages": "pagetotal" if kind == "techreport" else "pages",
             }.get(key, key)
             fields[bibkey] = str(r[key]).replace("–", "--")
@@ -315,31 +338,10 @@ def bibtex(r):
 
 def publication_md(r):
     key, kind, year = r["id"], r["type"], r["releaseDate"][:4]
-    credit = (
-        "Sole author"
-        if len(r["authors"]) == 1
-        else ("First of multiple authors" if r["authors"][0] in OWNER else "Coauthor")
-    )
-    contribution = (
-        "Report authorship"
-        if kind.endswith("report")
-        else "Dataset creator"
-        if kind == "Dataset"
-        else "Conference contribution"
-        if kind.startswith("Conference") or kind == "Poster"
-        else "Authorship"
-    )
     tags = {k: r[k] for k in ("program", "cruise", "instrument", "subject", "series") if k in r}
-    facets = " ".join(
-        f'data-{k}="{escape(v)}"'
-        for k, v in {**tags, "credit": credit, "contribution": contribution}.items()
-    )
+    facets = " ".join(f'data-{k}="{escape(v)}"' for k, v in tags.items())
     date_line = " · ".join(
-        [
-            kind,
-            human(r["releaseDate"]),
-            *[v for k, v in tags.items() if k in ("program", "series")],
-        ]
+        filter(None, (r.get("series", kind), r.get("program"), human(r["releaseDate"])))
     )
     license_line = f"[{r['license']}]{{.pub-status}}\n" if r.get("license") else ""
     extra = f"[DOI {r['doi']}]({primary(r)}) · " if "doi" in r else ""
@@ -354,7 +356,7 @@ def publication_md(r):
     return f""":::: {{.publication data-kind="{kind}" data-year="{year}" {facets}}}
 [{date_line}]{{#meta-{key} .pub-meta}}
 
-## [{r["name"]}]({landing(r)}){{#title-{key}}} {{#{key} .pub-title .unlisted}}
+### [{r["name"]}]({landing(r)}){{#title-{key}}} {{#{key} .pub-title .unlisted}}
 
 [{byline(r)}]{{.pub-authors}}
 
@@ -410,31 +412,121 @@ def publication_schema(pubs):
     )
 
 
-def export(career, pubs):
+def publication_groups(pubs):
+    """Order the reading list without altering the catalog or the CV selections."""
+    groups = (
+        ("papers", "Scientific articles", ("Journal article",)),
+        ("data", "Datasets and data products", ("Dataset",)),
+        ("reports", "Annual and mooring data reports", ("Annual",)),
+        (
+            "meetings",
+            "Conference contributions",
+            (
+                "Conference proceedings",
+                "Conference abstract",
+                "Conference presentation",
+                "Poster",
+            ),
+        ),
+        (
+            "other",
+            "Other scientific contributions",
+            ("Technical report", "Educational resource", "Software", "Other"),
+        ),
+        ("thesis", "Thesis", ("Undergraduate thesis",)),
+        ("processing", "Processing reports", ("Processing report",)),
+    )
+
+    def group_kind(r):
+        if r["type"] == "Technical report" and r.get("series") in {
+            "Annual data report",
+            "Mooring data report",
+        }:
+            return "Annual"
+        return r["type"]
+
+    links = []
+    sections = []
+    included = []
+    for slug, label, kinds in groups:
+        rows = [r for r in pubs if group_kind(r) in kinds]
+        if not rows:
+            continue
+        key = "outputs-" + slug
+        links.append(f"[{label} [({len(rows)})]{{.pub-count}}](#{key})")
+        sections.append(f'::::: {{.pub-group role="group" aria-labelledby="{key}"}}')
+        sections.append(f'<h2 id="{key}" class="pub-group-title">{label}</h2>')
+        sections.extend(publication_md(r) for r in rows)
+        sections.append(":::::")
+        included.extend(r["id"] for r in rows)
+    if sorted(included) != sorted(r["id"] for r in pubs):
+        raise ValueError("A publication needs a unique output group")
+    jump = (
+        '::: {.pub-index role="navigation" aria-label="Jump to output type"}\n'
+        + " ".join(links)
+        + "\n:::"
+    )
+    return "\n\n".join([jump, *sections])
+
+
+def bibliography(folder, pubs):
+    folder.mkdir(exist_ok=True, parents=True)
+    dump(folder / "publications.json", pubs)
+    dump(folder / "publications.csl.json", [csl(r) for r in pubs])
+    (folder / "publications.bib").write_text(
+        "\n".join(bibtex(r) for r in pubs), encoding="utf-8"
+    )
+
+
+def legacy_links(works):
+    """Keep published fragments usable without indexing another list of titles."""
+    hidden = [r for r in works if not visible(r)]
+    if not hidden:
+        return ""
+    anchors = [
+        f'<a class="report-source" id="{r["id"]}" href="{escape(r.get("evidence") or r["url"])}" '
+        f'aria-label="Open the {escape(r["cruise"])} report source"></a>'
+        for r in hidden
+    ]
+    return "\n\n" + "\n".join(
+        [
+            "```{=html}",
+            '<div id="outputs-processing" class="report-links" data-search-exclude="true">',
+            *anchors,
+            '<a href="../sources.html#fieldwork-and-operational-reports">Processing report sources</a>',
+            "</div>",
+            "```",
+        ]
+    )
+
+
+def export(career, works):
+    pubs = [r for r in works if visible(r)]
     INC.mkdir(exist_ok=True, parents=True)
     bibdir = OUT / "citations"
     bibdir.mkdir(exist_ok=True, parents=True)
-    dump(OUT / "publications.json", pubs)
-    dump(OUT / "publications.csl.json", [csl(r) for r in pubs])
+    bibliography(OUT, pubs)
     for r in pubs:
-        (bibdir / (r["id"] + ".bib")).write_text(bibtex(r))
-    (OUT / "publications.bib").write_text("\n".join(bibtex(r) for r in pubs))
+        (bibdir / (r["id"] + ".bib")).write_text(bibtex(r), encoding="utf-8")
     (INC / "_publications.md").write_text(
-        publication_schema(pubs)
-        + "\n"
-        + "\n\n".join(
-            publication_md(r)
-            for r in sorted(pubs, key=lambda r: r["type"] == "Processing report")
-        )
-        + "\n",
+        publication_schema(pubs) + "\n" + publication_groups(pubs) + legacy_links(works) + "\n",
         encoding="utf-8",
     )
     selected = []
     lookup = {r["id"]: r for r in pubs}
     for key in career["selection"]["homepage"]:
+        if key not in lookup:
+            continue
         r = lookup[key]
         selected.append(
             f"### [{r['name']}](publications/index.qmd#{key}) {{.unlisted}}\n\n"
             f"[{r['type']} · {r['releaseDate'][:4]}]{{.small-note}}"
         )
     (INC / "_selected.md").write_text("\n\n".join(selected) + "\n")
+
+
+if __name__ == "__main__":
+    destination = ROOT / ".local" / "bibliography"
+    _, works = read_records()
+    bibliography(destination, works)
+    print(f"Exported {len(works)} records to {destination}")

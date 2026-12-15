@@ -5,9 +5,10 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import pytest
 from playwright.sync_api import expect
 
-from catalog import read_records
+from catalog import public_records, read_records, visible
 from expeditions import roster
 
 
@@ -154,46 +155,50 @@ def test_project_routes_and_controls(page, origin):
     expect(page.locator("#navbarCollapse .nav-link.active")).to_contain_text(
         "Research & Projects"
     )
-    form = page.locator("#cruise-filter")
-    expect(form).to_be_visible()
+    links = page.locator(".sailing")
     cruises = roster()
+    expect(links).to_have_count(len(cruises))
     chiefs = [r for r in cruises if r["role"] == "Chief scientist"]
-    results = page.locator(".sailing:visible")
-    form.get_by_label("Role").select_option("Chief scientist")
-    expect(results).to_have_count(len(chiefs))
-    form.get_by_label("Year").select_option("2026")
-    selected = [r for r in chiefs if r["start_month"].startswith("2026")]
-    expect(results).to_have_count(len(selected))
-    form.get_by_label("Program").select_option("HOT")
-    form.get_by_label("Vessel").select_option("Kilo Moana")
-    form.get_by_label("Find a cruise").fill("HOT 366")
-    expect(results).to_have_count(1)
-    expect(results).to_have_attribute("id", "cruise-HOT-366")
-    expect(page.locator('.sea-years li[data-year="2026"] .year-value')).to_have_text("1 (1)")
-    results.locator("summary").click()
-    expect(results).to_contain_text("4,800 dbar")
-    expect(results.locator('a[href$="cs366.pdf"]')).to_be_visible()
-    form.get_by_label("Vessel").select_option("Oceanus")
-    expect(results).to_have_count(0)
-    expect(form.locator("output")).to_contain_text("No cruises")
-    form.get_by_role("button", name="Clear filters").click()
-    expect(results).to_have_count(len(cruises))
-    page.evaluate("location.hash='cruise-HOT-329'")
-    expect(page.locator('#cruise-HOT-329 a[href$="#hot-salt-329"]')).to_be_visible()
+    expect(page.locator('.sailing[data-role="Chief scientist"] b')).to_have_count(len(chiefs))
+    details = page.locator(".log-detail:visible")
+    expect(details).to_have_count(0)
+    tile = page.locator('.sailing[href$="#cruise-HOT-366"]')
+    tile.focus()
+    page.keyboard.press("Enter")
+    expect(details).to_have_count(1)
+    expect(details).to_be_focused()
+    expect(details).to_contain_text("4,800 dbar")
+    expect(details.locator('a[href$="cs366.pdf"]')).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(details).to_have_count(0)
+    expect(tile).to_be_focused()
+    for row in cruises:
+        link = page.locator(f'.sailing[href$="#cruise-HOT-{row["cruise"]}"]')
+        link.click()
+        expect(details).to_have_count(1)
+        expect(details).to_have_attribute("id", "cruise-HOT-" + row["cruise"])
+        expect(details).to_contain_text(row["role"])
+        expect(details).to_contain_text(row["vessel"])
+    details.locator(".log-close").click()
+    expect(details).to_have_count(0)
+    assert page.goto(root + "projects/hot/#cruise-HOT-329").ok
+    report = next(r for r in read_records()[1] if r["id"] == "hot-salt-329")
+    target = "#hot-salt-329" if visible(report) else report.get("evidence", report["url"])
+    expect(page.locator(f'#cruise-HOT-329 a[href$="{target}"]')).to_be_visible()
     expect(page.locator("#cruise-HOT-334")).to_have_count(0)
     assert page.goto(root + "publications/").ok
     results = page.locator(".publication:visible")
     form = page.locator("#publication-filter")
-    form.get_by_label("Search outputs").fill("WHOTS")
+    form.get_by_label("Search publications").fill("WHOTS")
     expect(results.first).to_be_visible()
     assert all("WHOTS" in text.upper() for text in results.all_inner_texts())
-    form.get_by_label("Search outputs").fill("10.5194/essd-16-1901-2024")
+    form.get_by_label("Search publications").fill("10.5194/essd-16-1901-2024")
     expect(results).to_have_count(1)
-    expect(results.locator("section#spots-paper h2")).to_be_visible()
-    form.get_by_label("Search outputs").fill("no-such-output")
+    expect(results.locator("section#spots-paper h3")).to_be_visible()
+    form.get_by_label("Search publications").fill("no-such-output")
     expect(results).to_have_count(0)
-    form.get_by_role("button", name="Clear filters").click()
-    expect(results).to_have_count(len(read_records()[1]))
+    form.get_by_role("button", name="Clear search").click()
+    expect(results).to_have_count(len(public_records()[1]))
 
 
 def test_notebook_responses(page, origin):
@@ -251,9 +256,160 @@ def test_december_reflection(page, origin):
     row.locator('a[href*="shivam-kishore"]').first.click()
     expect(page).to_have_url(re.compile(re.escape(base) + r"shivam-kishore/(index\.html)?$"))
     expect(page.locator("main")).to_contain_text("five to eight different agencies")
-    expect(page.locator("main")).to_contain_text("ChatGPT")
+    citation = page.locator('#my-reflection p a[role="doc-biblioref"][href$="#ref-seminar"]')
+    expect(citation).to_have_accessible_name(re.compile("Kishore"))
+    expect(page.locator("#my-reflection")).to_contain_text("METS-RCN")
+    reflection = Path("academic/ics601/shivam-kishore/index.qmd").read_text(encoding="utf-8")
+    paragraph = reflection.split("## My reflection", 1)[1].strip().split("\n\n", 1)[0]
+    rendered = citation.locator("xpath=ancestor::p").evaluate("""p => {
+        const copy = p.cloneNode(true);
+        copy.querySelector('.citation').remove();
+        return copy.textContent;
+    }""")
+    assert rendered.strip().replace("’", "'").replace(" .", ".") == paragraph.replace(
+        " [@seminar]", ""
+    )
+    citation.focus()
+    expect(citation).to_be_focused()
+    citation.press("Enter")
+    expect(page.locator("#ref-seminar")).to_be_in_viewport()
+    expect(page.locator("#ref-seminar")).to_contain_text("Kishore")
+    expect(page.locator('.page-navigation a[href*="mahdi-belcaid"]')).to_be_visible()
+    expect(page.locator('.page-navigation a[href*="portfolio-development"]')).to_be_visible()
+    page.evaluate("window.scrollTo(0, 0)")
     page.locator("#quarto-search button").first.click()
     page.locator(".aa-Input:visible").fill("Shivam Kishore")
     expect(
         page.locator('a.search-result-link[href*="shivam-kishore"]:visible').first
     ).to_be_visible()
+
+
+def test_synthetic_cast(page, origin):
+    assert page.goto(origin + "/fcpacheco/").ok
+    plot = page.locator(".cast-plot")
+    expect(
+        plot.get_by_role("img", name="Synthetic temperature and practical salinity profiles")
+    ).to_be_visible()
+    for width in (320, 375, 390, 768, 1024, 1440):
+        page.set_viewport_size({"width": width, "height": 930})
+        radios = page.locator(".cast input")
+        expect(radios).to_have_count(6)
+        radios.first.check()
+        expect(page.locator(".cast-numbers [data-temp]")).to_have_text("25.5")
+        radios.first.press("ArrowRight")
+        expect(radios.nth(1)).to_be_checked()
+        expect(page.locator(".cast-numbers [data-depth]")).to_have_text("100")
+        assert (
+            radios.nth(1).evaluate("e=>getComputedStyle(e.nextElementSibling).outlineStyle")
+            == "solid"
+        )
+        size = plot.locator("svg").bounding_box()
+        plot.locator("svg").click(
+            position={"x": size["width"] * 0.4, "y": size["height"] * 0.92}
+        )
+        expect(radios.last).to_be_checked()
+        frame = page.locator(".cast-water").bounding_box()
+        instrument = page.locator(".cast-cable img").bounding_box()
+        assert instrument["y"] + instrument["height"] <= frame["y"] + frame["height"] + 1
+        assert instrument["x"] + instrument["width"] <= frame["x"] + frame["width"] + 1
+        expect(page.locator(".cast-numbers [data-salt]")).to_have_text("34.68")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        assert page.locator(".cast-console").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.locator(".cast summary").click()
+    page.get_by_role("link", name="Equations", exact=True).click()
+    expect(page.locator("#cast-model")).to_be_visible()
+
+
+@pytest.mark.parametrize("page", ["no-script"], indirect=True)
+def test_static_cast(page, origin):
+    assert page.goto(origin + "/fcpacheco/").ok
+    expect(page.locator(".cast-plot svg")).to_be_visible()
+    expect(page.locator(".cast fieldset")).to_be_hidden()
+    page.locator(".cast summary").click()
+    expect(page.locator(".cast li")).to_have_count(6)
+    expect(page.locator(".cast li").first).to_contain_text("25.5 °C")
+    expect(page.locator(".cast li").last).to_contain_text("4,800 m")
+
+
+@pytest.mark.parametrize("page", ["touch"], indirect=True)
+def test_touch_cast_and_cruise_history(page, origin):
+    root = origin + "/fcpacheco/"
+    page.set_viewport_size({"width": 375, "height": 812})
+    assert page.goto(root).ok
+    plot = page.locator(".cast-plot svg")
+    size = plot.bounding_box()
+    plot.tap(position={"x": size["width"] * 0.4, "y": size["height"] * 0.92})
+    expect(page.locator(".cast-numbers [data-depth]")).to_have_text("4,800")
+    assert page.goto(root + "projects/hot/#cruise-HOT-366").ok
+    active = page.locator(".log-detail:visible")
+    expect(active).to_have_count(1)
+    expect(active).to_have_attribute("id", "cruise-HOT-366")
+    expect(active).to_contain_text("September 16–21, 2026")
+    for width in (375, 390, 768, 1024, 1440):
+        page.set_viewport_size({"width": width, "height": 980})
+        tiles = page.locator(".sailing")
+        expect(tiles).to_have_count(len(roster()))
+        assert tiles.evaluate_all("""els=>{
+          const rects=els.map(e=>e.getBoundingClientRect());
+          return rects.every((r,i)=>r.x>=0 && r.right<=innerWidth && r.width>=24 && r.height>=24 &&
+            rects.slice(i+1).every(s=>r.right<=s.x || r.x>=s.right || r.bottom<=s.y || r.y>=s.bottom));
+        }""")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.get_by_role("link", name="HOT-318, January 6–9, 2020, Participant", exact=True).tap()
+    expect(page).to_have_url(root + "projects/hot/#cruise-HOT-318")
+    expect(active).to_have_count(1)
+    expect(active).to_contain_text("January 6–9, 2020")
+    expect(active.locator('a[href$="cs318.pdf"]')).to_be_visible()
+    page.go_back()
+    expect(active).to_have_attribute("id", "cruise-HOT-366")
+    page.go_forward()
+    expect(active).to_have_attribute("id", "cruise-HOT-318")
+    active.locator(".log-close").tap()
+    expect(active).to_have_count(0)
+
+
+@pytest.mark.parametrize("width", [390, 1440])
+def test_public_bibliography_route(page, origin, width):
+    root = origin + "/fcpacheco/"
+    page.set_viewport_size({"width": width, "height": 900})
+    assert page.goto(root).ok
+    if width < 992:
+        page.get_by_role("button", name="Toggle navigation", exact=True).press("Enter")
+    link = page.locator("#navbarCollapse").get_by_role("link", name="Publications", exact=True)
+    expect(link).to_be_visible()
+    link.press("Enter")
+    expect(page).to_have_url(re.compile(re.escape(root) + r"publications/(index\.html)?$"))
+    expect(page.locator("#navbarCollapse .nav-link.active")).to_have_text("Publications")
+    _, pubs = public_records()
+    ids = {r["id"] for r in pubs}
+    expect(page.locator(".publication:visible")).to_have_count(len(ids))
+    assert (
+        set(page.locator(".publication section[id]").evaluate_all("els=>els.map(e=>e.id)"))
+        == ids
+    )
+    for key in (
+        "spots-paper",
+        "spots-data",
+        "hot35",
+        "whots19",
+        "whots-cruise-19",
+        "ufsc-beaches",
+    ):
+        expect(page.locator(f".publication #{key}")).to_be_visible()
+    for filename in ("publications.json", "publications.csl.json"):
+        data = page.evaluate(
+            "async path => (await fetch(path)).json()", root + "downloads/" + filename
+        )
+        assert {r["id"] for r in data} == ids
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    page.go_back()
+    expect(page).to_have_url(root)
+    assert page.goto(root + "projects/whots/").ok
+    page.get_by_label("Explore the mooring").select_option("z125")
+    expect(page.locator(".wh-readout")).to_contain_text("300 kHz")
+    expect(page.locator(".depth-pin")).to_have_attribute("transform", "translate(0 250)")
+    assert page.goto(root + "projects/hot/").ok
+    for n in (338, 344, 348, 351, 358, 366):
+        page.locator(f'.sailing[href$="#cruise-HOT-{n}"]').click()
+        expect(page.locator(f'#cruise-HOT-{n} a[href$="/csreports/cs{n}.pdf"]')).to_be_visible()

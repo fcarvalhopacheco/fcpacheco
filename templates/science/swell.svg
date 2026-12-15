@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" role="img" aria-labelledby="wave-title wave-desc">
+<title id="wave-title">The height of one wave</title>
+<desc id="wave-desc">A vertical double arrow measures the distance between the level of a crest and the adjacent trough. The drawing has no numeric scale.</desc>
+<defs>
+  <linearGradient id="wave-skin" x2="0" y2="1"><stop stop-color="#278b98"/><stop offset="1" stop-color="#10526a"/></linearGradient>
+  <pattern id="stipple" patternUnits="userSpaceOnUse" width="9" height="7">
+    <circle cx="1" cy="1" r=".8" fill="#c9fff3"/><circle cx="6" cy="4" r=".6" fill="#d9fff4"/>
+  </pattern>
+</defs>
+<path d="M0 109C62 86 131 78 166 44S219 29 246 68Q298 114 369 99T420 86V156H0Z" fill="#91c5c0"/>
+<path d="M0 85Q28 102 66 90T126 74Q195 52 229 76T332 106Q381 104 420 91V156H0Z" fill="#498e9b"/>
+<path d="M0 95C87 72 119 28 163 28C205 28 221 124 316 124C369 124 379 90 420 93V156H0Z" fill="url(#wave-skin)"/>
+<path d="M0 95C87 72 119 28 163 28C205 28 221 124 316 124C369 124 379 90 420 93" stroke="#227d89" fill="none" stroke-width="3"/>
+<path d="M0 101Q73 82 112 51T186 42Q134 15 116 48T0 97Z" fill="#d4f6e9"/>
+<path d="M11 112Q65 97 114 62T187 50C161 47 151 59 106 80Q62 103 11 112Z" fill="url(#stipple)"/>
+<g fill="none" stroke-linecap="round">
+  <path d="M39 115Q100 99 145 67M5 137q86-21 137-54t69 2m-107 53q49-30 77-34m37-6q33 42 87 42m47-11q27-2 57-25" stroke="#77ccc7" stroke-width="1.5"/>
+  <path d="M173 28H376M317 124h64" stroke="#346475" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <path d="M350 29v94m-6-85 6-9 6 9m-12 76 6 9 6-9" stroke="#b44c1e" stroke-width="2.3"/>
+  <path d="M19 39h54m-35-6h55m-70-6h19M365 55h42m-30 7h19" stroke="#67a9b4" stroke-width="1.5"/>
+</g>
+<circle cx="163" cy="28" r="4.5" fill="#ff9040" stroke="#743c16"/>
+<circle cx="316" cy="124" r="4.5" fill="#ff9040" stroke="#743c16"/>
+<g font-family="Public Sans, sans-serif" font-size="16" font-weight="600" fill="#16384b">
+  <text x="138" y="17">Crest</text><path d="M302 103l10 14" stroke="#16384b" stroke-width="1.4"/><text x="253" y="100" stroke="#e1efec" stroke-width="5" paint-order="stroke">Trough</text>
+  <text x="281" y="51">Wave</text><text x="281" y="69">height</text>
+</g>
+</svg>

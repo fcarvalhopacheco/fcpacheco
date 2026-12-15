@@ -46,6 +46,7 @@ def details(label, body):
 
 def cv_views(career, pubs):
     profile(career)
+    pubs = [r for r in pubs if catalog.visible(r)]
     lookup = {r["id"]: r for r in pubs}
     project_names = {p["id"]: p.get("shortName", p["name"]) for p in career["projects"]}
     intro = career["basics"]
@@ -77,6 +78,8 @@ def cv_views(career, pubs):
             name = project_names[key]
             related.append(f"[{name}](../projects/{key}/index.qmd)")
         for key in item.get("relatedPublications", []):
+            if key not in lookup:
+                continue
             r = lookup[key]
             text = {
                 "hot35": "HOT Report 35",
@@ -121,7 +124,7 @@ def cv_views(career, pubs):
         for r in matches:
             entries.append(
                 f"**[{r['name']}](../publications/index.qmd#{r['id']})**  \n"
-                f"{byline(r)}. {venue(r)}, {r['releaseDate'][:4]}."
+                f"{byline(r).rstrip('.')}. {venue(r)}, {r['releaseDate'][:4]}."
             )
         if kind in ("Dataset", "Journal article"):
             outputs += ["### " + label, *entries]
@@ -179,6 +182,7 @@ def pdf_input(career, pubs):
             personal=next(i for i, a in enumerate(r["authors"]) if a in catalog.OWNER),
         )
         for r in pubs
+        if catalog.visible(r) or r["id"] in career["selection"]["resume"]
     ]
     dump(INC / "documents.json", data)
 
@@ -189,7 +193,9 @@ def build():
     cv_views(career, pubs)
     public = {key: value for key, value in career.items() if key != "selection"}
     public["publications"] = [
-        {key: value for key, value in row.items() if key != "verification"} for row in pubs
+        {key: value for key, value in row.items() if key != "verification"}
+        for row in pubs
+        if catalog.visible(row)
     ]
     dump(OUT / "resume.json", public)
     pdf_input(career, pubs)

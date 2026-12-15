@@ -21,6 +21,42 @@ import preview
 import render
 
 
+def test_keep_numbered_generated_siblings_without_reading_them(tmp_path, monkeypatch):
+    monkeypatch.setattr(render, "ROOT", tmp_path)
+    site = tmp_path / "_site"
+    site.mkdir()
+    for name in ("index.html", "index 2.html", "LICENSE", "LICENSE 12", "original 2.bib"):
+        (site / name).write_text(name)
+    for name in ("assets", "assets 3"):
+        (site / name).mkdir()
+        (site / name / "art.svg").write_text(name)
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_bytes", lambda p: pytest.fail("do not hydrate a placeholder"))
+        saved = render.retain_numbered_outputs("_site")
+    assert (site / "index.html").read_text() == "index.html"
+    assert (site / "original 2.bib").exists()
+    assert (saved / "_site/index 2.html").read_text() == "index 2.html"
+    assert (saved / "_site/LICENSE 12").is_file()
+    assert (saved / "_site/assets 3/art.svg").read_text() == "assets 3"
+    assert render.retain_numbered_outputs("_site") is None
+    with pytest.raises(ValueError):
+        render.retain_numbered_outputs("records")
+    (site / "index 3.html").symlink_to(tmp_path / "outside")
+    with pytest.raises(ValueError):
+        render.retain_numbered_outputs("_site")
+
+
+def test_only_canonical_preparation_stamps_are_copied(tmp_path):
+    stamps = tmp_path / "_build"
+    stamps.mkdir()
+    expected = {"prepared-field-scenes.json", "lite.sha256", "lite-files.sha256"}
+    duplicates = {"prepared-field-scenes 2.json", "lite 3.sha256", "lite-old.sha256"}
+    for name in expected | duplicates:
+        (stamps / name).touch()
+    assert {p.name for p in render.cache_files(tmp_path)} == expected
+    assert all((stamps / name).exists() for name in duplicates)
+
+
 def test_loading_hints_only_affect_expected_head_scripts(tmp_path):
     path = tmp_path / "topic/index.html"
     path.parent.mkdir()
@@ -265,3 +301,18 @@ def test_public_scripts_require_release_bytes(monkeypatch):
         with pytest.raises(ValueError, match="Stale public script"):
             public_check.check_scripts()
         stale.clear()
+
+
+def test_public_review_routes_require_a_real_404(monkeypatch):
+    from urllib.error import HTTPError
+
+    import public_check
+
+    def missing(path):
+        raise HTTPError(public_check.DEPLOYMENT + path, 404, "Not Found", {}, None)
+
+    monkeypatch.setattr(public_check, "fetch", missing)
+    public_check.check_boundaries()
+    monkeypatch.setattr(public_check, "fetch", lambda path: b"review")
+    with pytest.raises(ValueError, match="Unexpected public review route"):
+        public_check.check_boundaries()

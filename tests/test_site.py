@@ -11,7 +11,7 @@ import jsonschema
 import pytest
 from bs4 import BeautifulSoup
 
-from catalog import ROOT, read_records
+from catalog import ROOT, public_records, read_records
 from lessons import CDN, KERNEL, LESSONS, index_url, wheel_index
 from metadata import BASE, documents, frontmatter, load_content
 from render import DEFERRED
@@ -73,6 +73,12 @@ def test_site_identity_and_discovery():
             for node in doc.select('head script[defer][src*="site_libs/"]')
         ]
         assert deferred == list(DEFERRED), path
+        # The two themes share one science stylesheet, scoped to project articles.
+        styles = doc.select('link[rel="stylesheet"][href$="assets/science.css"]')
+        assert [urljoin(BASE + path, link["href"]) for link in styles] == (
+            [BASE + "assets/science.css"] if path.startswith("projects/") else []
+        ), path
+        assert doc.select_one('link[rel="stylesheet"][href$="assets/fonts.css"]'), path
         # One early request per primary font. Quarto must preserve the project
         # prefix even in a deeply nested article and when served at local root.
         fonts = doc.select('link[rel="preload"][as="font"]')
@@ -178,7 +184,15 @@ def test_ics601_schedule():
     assert "Schedule entry only" not in course.get_text()
     assert rows[-1].select_one('a[href*="shivam-kishore"]')
     reflection = html("academic/ics601/shivam-kishore/index.html")
-    assert "ChatGPT" in reflection.select_one("main").get_text()
+    section = reflection.select_one("main #my-reflection")
+    assert section.find("h2") and section.select_one("p")
+    paragraph = section.select_one("p")
+    assert "five to eight different agencies" in paragraph.get_text()
+    assert "METS-RCN" in paragraph.get_text()
+    assert paragraph.select_one('a[role="doc-biblioref"][href="#ref-seminar"]')
+    assert "Kishore" in reflection.select_one("#ref-seminar").get_text()
+    assert section.select_one('a[href*="projects/mets/"]')
+    assert section.select_one('a[href*="projects/cf/"]')
     assert reflection.select_one('.page-navigation a[href*="mahdi-belcaid"]')
     assert reflection.select_one('.page-navigation a[href*="portfolio-development"]')
     assert reflection.select_one('#quarto-sidebar a[href*="shivam-kishore"]')
@@ -224,6 +238,11 @@ def test_course_sources_and_reflections():
         title = "Excerpt from my reflection" if name == "anthony-maisonet" else "My reflection"
         section = path.read_text(encoding="utf-8").split(f"## {title}\n", 1)[1]
         prose = section.split("\n## ", 1)[0].split("\n\n[", 1)[0]
+        if name == "shivam-kishore":
+            # Ignore only the added citation when comparing the owner's exact prose.
+            assert prose.count("[@seminar]") == 1
+            assert "five to eight different agencies [@seminar]." in prose
+            prose = prose.replace(" [@seminar]", "")
         normalized = " ".join(prose.split()).encode()
         assert hashlib.sha256(normalized).hexdigest() == digest, name
 
@@ -242,13 +261,13 @@ def test_course_sources_and_reflections():
 
 
 def test_publications_and_tags():
-    _, pubs = read_records()
+    _, pubs = public_records()
     doc = html("publications/index.html")
     assert len(doc.select(".publication")) == len(pubs)
     for record in pubs:
         section = doc.find(id=record["id"])
         assert section.select_one(".pub-authors").get_text() == ", ".join(record["authors"])
-        assert section.select_one("h2 a").get_text() == record["name"]
+        assert section.select_one("h3 a").get_text() == record["name"]
         assert len(section.select(".pub-authors strong")) == 1
     tags, posts = load_content()
     counts = Counter(k for p in posts for k in p["categories"])
@@ -306,7 +325,7 @@ def test_projects_and_search_index():
     for slug in ("hot-forecast", "hot", "whots", "spots", "cf", "mets"):
         doc = html(f"projects/{slug}/index.html")
         assert doc.select_one("#explore-further a")
-        expected = {p["id"] for p in read_records()[1] if slug in p.get("projects", [])}
+        expected = {p["id"] for p in public_records()[1] if slug in p.get("projects", [])}
         assert expected
         assert expected == {
             a["href"].split("#")[-1]
@@ -319,7 +338,7 @@ def test_structured_publications():
     work = json.loads(doc.select_one('script[type="application/ld+json"]').string)["@graph"]
     from catalog import schema_id
 
-    records = {schema_id(r): r for r in read_records()[1]}
+    records = {schema_id(r): r for r in public_records()[1]}
     assert len({r["@id"] for r in work}) == len(work)
     assert {"ScholarlyArticle", "Dataset", "Report"} == {w["@type"] for w in work}
     for output in work:
@@ -335,13 +354,20 @@ def test_cruise_anchor_and_identity():
     doc = html("projects/hot/index.html")
     assert len(doc.select("#tbl-hot-cruises")) == 1
     _, trips = records()
-    rows = doc.select("#tbl-hot-cruises table tbody tr")
-    assert [r["id"] for r in rows] == ["cruise-" + key for key in reversed(trips)]
-    for row, trip in zip(rows, reversed(trips.values()), strict=True):
-        assert row["data-role"] == trip["role"]
-        assert row["data-vessel"] == trip["vessel"]
-        assert row["data-year"] == trip["start_month"][:4]
-        assert trip["id"] in row.select_one("summary").get_text()
+    assert not doc.select("#cruise-filter, .sea-years, #tbl-hot-cruises table")
+    links = doc.select(".log-year .sailing")
+    expected = sorted(
+        (t for t in trips.values() if t["program"] == "HOT"),
+        key=lambda t: (-int(t["start_month"][:4]), int(t["cruise"])),
+    )
+    assert len(links) == len(expected)
+    for a, trip in zip(links, expected, strict=True):
+        key = "cruise-" + trip["id"]
+        assert a["href"] == "#" + key and a["aria-controls"] == key
+        assert a["data-role"] == trip["role"]
+        assert a.find_parent(class_="log-year")["data-year"] == trip["start_month"][:4]
+        assert trip["vessel"] in doc.find(id=key).get_text()
+        assert trip["id"] in a["aria-label"]
 
 
 def test_home_features_have_independent_links():
@@ -356,3 +382,43 @@ def test_home_features_have_independent_links():
     chosen = read_records()[0]["selection"]["homepage"]
     assert [a["href"].split("#")[-1] for a in home.select(".home-pubs h3 a")] == chosen
     assert home.select_one('.home-projects img[src$="aloha-waves.svg"][loading=lazy]')
+
+
+def test_bibliography_sections_and_search():
+    doc = html("publications/index.html")
+    _, pubs = public_records()
+    ids = {r["id"] for r in pubs}
+    assert {
+        "spots-paper",
+        "sargasso-calcium",
+        "spots-data",
+        "whots-cruise-18",
+        "whots-cruise-19",
+        "ufsc-beaches",
+        "mets-report",
+        "mets-primer",
+    } <= ids
+    annual = {f"hot{i}" for i in range(30, 36)} | {f"whots{i}" for i in range(14, 20)}
+    assert annual <= {
+        r["id"]
+        for r in doc.select(
+            ".pub-group[aria-labelledby=outputs-reports] .publication section[id]"
+        )
+    }
+    groups = doc.select(".pub-group")
+    assert len(groups) == len(doc.select(".pub-index a"))
+    for group in groups:
+        key = group["aria-labelledby"]
+        local = [r["id"] for r in group.select(".publication section[id]")]
+        assert local and local == [r["id"] for r in pubs if r["id"] in local]
+        assert (
+            doc.select_one(f'.pub-index a[href$="#{key}"] .pub-count').get_text()
+            == f"({len(local)})"
+        )
+    assert ids == {p.stem for p in (SITE / "downloads/citations").glob("*.bib")}
+    search = (SITE / "search.json").read_text()
+    for r in read_records()[1]:
+        if r["id"] not in ids:
+            assert doc.find(id=r["id"])["href"] == (r.get("evidence") or r["url"])
+            assert r["name"] not in search
+            assert r["name"] not in html("cv/index.html").get_text()

@@ -1,0 +1,5 @@
+# Public identifiers only. Exclusions apply to outputs, never to unrelated sailings.
+exclude: [hot-salt-316, hot-salt-327]
+review: [hot-salt-328, whots-tsg-16]
+month_only: [HOT-358]
+freeze: []

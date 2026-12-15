@@ -1,5 +1,25 @@
 // React only to the editor's native state. Never read user source or start a kernel.
 (() => {
+  // The downloaded notebooks need permanent URLs. Keep the two rendered navigation
+  // links inside the current preview, even after Jupyter replaces the Markdown cell.
+  const source = document.currentScript;
+  const root = new URL("../../", source.src);
+  const site = source.dataset.site;
+  const path = new URLSearchParams(location.search).get("path") || "";
+  const slug = path.match(/^([a-z0-9-]+)\.ipynb$/)?.[1];
+  const links = ["tutorials/" + slug + "/", "getting-started/notebooks.html"];
+  let header;
+  function previewLinks() {
+    if (!slug || !site || root.href === site || header?.every(a => a.isConnected)) return;
+    const cell = document.querySelector(".jp-Notebook .jp-MarkdownCell");
+    if (!cell) return;
+    const anchors = Array.from(cell.querySelectorAll("a[href]"));
+    const nav = links.map(link => anchors.find(a => a.href === site + link));
+    if (!nav.every(Boolean)) return;
+    nav.forEach((a, i) => { a.href = new URL(links[i], root).href; });
+    header = nav;
+  }
+
   const notice = document.createElement("div");
   notice.id = "lesson-status";
   notice.setAttribute("role", "status");
@@ -34,6 +54,7 @@
     }
   }
   function sync() {
+    previewLinks();
     const state = document.querySelector(".jp-Notebook-ExecutionIndicator")?.dataset.status;
     const python = document.querySelector('.jp-Toolbar-kernelName[aria-label="Python (Pyodide)"]');
     if (["dead", "disconnected", "terminating"].includes(state)) {

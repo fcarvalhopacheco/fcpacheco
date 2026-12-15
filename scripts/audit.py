@@ -9,11 +9,18 @@ from pypdf import PdfReader
 
 import bundles
 import lessons
-from catalog import ROOT, read_records
+from catalog import ROOT, public_records
 from prepare import download_names, source_files
 
 SITE = ROOT / "_site"
 APPROVED = {
+    # Portfolio originals, drawn as SVG. See the diagrams and methods in sources.qmd.
+    "assets/whots-film.svg": "bba9cf13320e3aec167e37fa882d8c2186a2590d16cea4b690a65f4556d27f91",
+    "assets/vessel.svg": "2e16b6fce73a0bbbd59dab6452057b170d2d73d5d40dd6a2908ebfff09c21cf1",
+    "assets/rosette.svg": "4e8c2fbeb51f9a97b08eb2cbcf9c0260fff524ac32f63653ddcec80c0bfa192d",
+    "assets/specimen.svg": "0f80983f6d3449375ebf0ba2b24c40b8a9fddbecc09c0290fd07d56e9c085802",
+    "assets/connections.svg": "a9ae58bab4a313f436ab0c9ffa774acf76a358aa89b2bf08cc8597ea43981b16",
+    "assets/quantity.svg": "c01d666371c2102b327eb3e0b76976cdd0a294bbc3314a5861b54276e0ac8b7b",
     "assets/avatar.webp": "22856b16aacbab7a5f7f7abfee8722d1e7386abf09dc238fca0bb4e7d4474565",
     "assets/hot.webp": "d218884d89032b381400d7464c039111b7289f553695bf893427e88a51944481",
     "assets/review.svg": "761782abbd376548d4aef98355052181cbf5a0d1c978fdce8e83cb067d4b7aed",
@@ -76,7 +83,7 @@ def verify_downloads(site):
         if f.is_file() and f.name != "SHA256SUMS"
     }
     names = download_names() - {"citations", "SHA256SUMS", ".DS_Store"}
-    names.update(f"citations/{r['id']}.bib" for r in read_records()[1])
+    names.update(f"citations/{r['id']}.bib" for r in public_records()[1])
     if set(expected) != names:
         raise ValueError(f"Unexpected or missing downloads {names ^ set(expected)}")
     actual = {}
@@ -95,14 +102,18 @@ def audit(site=SITE):
         raise ValueError("Rendered JupyterLite tree differs from the generated workspace")
     lessons.check_lite(site / "labs")
     verify_downloads(site)
+    import expeditions
     import ocean
 
     if set(OCEAN) != set(ocean.INPUTS):
         raise ValueError("Review the origins of all figure data")
     for name, digest in OCEAN.items():
-        for path in (ocean.DATA / name, site / "downloads" / name):
-            if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-                raise ValueError(f"Recheck dataset origin and license for {name}")
+        original = (ocean.DATA / name).read_bytes()
+        if hashlib.sha256(original).hexdigest() != digest:
+            raise ValueError(f"Recheck dataset origin and license for {name}")
+        expected_csv = expeditions.cruise_csv() if name == "hot-cruises.csv" else original
+        if (site / "downloads" / name).read_bytes() != expected_csv:
+            raise ValueError(f"Stale or unverified dataset export for {name}")
     for name, digest in APPROVED.items():
         if hashlib.sha256((site / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"Recheck provenance and rights for {name}")

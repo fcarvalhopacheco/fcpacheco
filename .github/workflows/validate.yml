@@ -1,7 +1,7 @@
 name: Validate portfolio
 on:
   push:
-    branches: [phase2/portfolio, 'phase3/**']
+    branches: [phase2/portfolio, 'phase3/**', 'feature/automated-scientific-portfolio']
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -11,6 +11,10 @@ on:
       downloads:
         value: ${{ jobs.review.outputs.downloads }}
     inputs:
+      keep-offline-copy:
+        type: boolean
+        required: false
+        default: true
       make-pages-artifact:
         type: boolean
         required: false
@@ -36,7 +40,7 @@ jobs:
           environments: default quality lab
           locked: true
           cache: true
-          cache-write: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          cache-write: false
       - name: Retrieve pinned quality checks and Chromium
         run: |
           pixi run --locked fetch-qa
@@ -59,7 +63,7 @@ jobs:
           echo "home=$(sha256sum .review/demo/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "downloads=$(sha256sum .review/demo/downloads/SHA256SUMS | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Save the same site with its offline Python runtime
-        if: inputs.make-pages-artifact == true
+        if: inputs.make-pages-artifact == true && inputs.keep-offline-copy == true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: offline-portfolio-${{ github.sha }}

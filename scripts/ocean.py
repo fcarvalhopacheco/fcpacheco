@@ -1,16 +1,16 @@
-"""Draw original project figures and a filterable cruise log from reviewed facts."""
+"""Draw original project figures and a compact cruise log from reviewed facts."""
 
 import csv
 import json
 import shutil
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from html import escape
 from math import cos, radians
 from xml.etree import ElementTree as ET
 
 import expeditions
-from catalog import INC, OUT, ROOT, human, read_records
+from catalog import INC, OUT, ROOT, human, read_records, visible
 
 DATA = ROOT / "data" / "phase2"
 INPUTS = (
@@ -38,110 +38,72 @@ def rows(file):
 
 
 def cruise_log(entries, publications=None):
-    """Emit a timeline with optional filters. Never infer tracks or days at sea."""
+    """Link each numbered sailing to one native, addressable detail block."""
     programs, trips = expeditions.records(entries)
-    if publications is None:
-        publications = read_records()[1]
-    counts = expeditions.annual(trips)
-    maximum = max(counts.values())
+    hot = [trip for trip in trips.values() if trip["program"] == "HOT"]
+    years = defaultdict(list)
     by_cruise = defaultdict(list)
-    for output in publications:
-        if output.get("cruise") in trips:
-            by_cruise[output["cruise"]].append(output)
-    labels = {
-        "year": ("Year", "All years"),
-        "role": ("Role", "All roles"),
-        "vessel": ("Vessel", "All ships"),
-        "program": ("Program", "All programs"),
-    }
-    hot = programs["HOT"]
+    for trip in hot:
+        years[trip["start_month"][:4]].append(trip)
+    for record in read_records()[1] if publications is None else publications:
+        if record.get("cruise") in trips:
+            by_cruise[record["cruise"]].append(record)
+    first = human(min(t["start_month"] for t in hot))
+    chiefs = sum(t["role"] == expeditions.CHIEF for t in hot)
     lines = [
-        f"I sailed on **{expeditions.summary(trips)}**. "
-        "Open a cruise for dates and sources. A chief scientist credit records who led the "
-        "science team. The processing reports have their own bylines.",
+        f"Since {first}, I’ve sailed on **{len(hot)} HOT cruises**, "
+        f"including **{chiefs} as chief scientist**.",
         "",
         "```{=html}",
-        '<form id="cruise-filter" class="pub-controls" aria-label="Filter cruises" hidden>',
-        '<label>Find a cruise<input type="search" name="query" placeholder="HOT-366, Kahe…" autocomplete="off"></label>',
+        '<div id="tbl-hot-cruises" class="cruise-log">',
+        '<div class="log-key"><span>Participant</span><span><b aria-hidden="true">◆</b> Chief scientist</span></div>',
+        '<div class="log-years">',
     ]
-    for field, (name, title) in labels.items():
-        control = f'<select name="{field}"><option value="">{title}</option></select>'
-        lines.append(f"<label>{name}{control}</label>")
-    lines += [
-        '<button type="reset" class="btn btn-outline-secondary">Clear filters</button>',
-        '<output aria-live="polite"></output>',
-        "</form>",
-        '<figure class="sea-years">',
-        "<figcaption>My cruises by start year. The number in parentheses counts chief scientist assignments within that year’s total.</figcaption>",
-        "<ol>",
-    ]
-    for year in range(min(counts), max(counts) + 1):
-        leaders = sum(
-            t["role"] == expeditions.CHIEF and t["start_month"].startswith(str(year))
-            for t in trips.values()
-        )
-        lines.append(
-            f'<li data-year="{year}"><span>{year}</span>'
-            f'<meter value="{counts[year]}" max="{maximum}" aria-label="Cruises in {year}"></meter>'
-            f'<span class="year-value">{counts[year]} ({leaders})</span></li>'
-        )
-    lines += [
-        "</ol></figure>",
-        # Quarto copies raw table IDs onto both a float and its table.
-        '<div id="tbl-hot-cruises" class="cruise-table" role="region" aria-label="Cruise log" tabindex="0">',
-        '<table class="table">',
-        "<caption>Numbered research cruises, most recent first. Dates are given to the month where exact days are uncertain.</caption>",
-        '<thead><tr><th scope="col">Month and vessel</th><th scope="col">Cruise and role</th></tr></thead>',
-        "<tbody>",
-    ]
-    for key, trip in reversed(trips.items()):
-        start_month = date.fromisoformat(trip["start_month"] + "-01")
-        vessel, role = escape(trip["vessel"]), trip["role"]
-        program = programs[trip["program"]]
-        chief = role == expeditions.CHIEF
-        source = program["chiefs" if chief else "participants"]
-        details = []
-        if "start" in trip:
-            start = date.fromisoformat(trip["start"])
-            end = date.fromisoformat(trip["end"])
-            dates = (
-                human(expeditions.dates(trip))
-                if start.month == end.month and start.year == end.year
-                else f"{human(trip['start'])} – {human(trip['end'])}"
+    panels = []
+    for year in sorted(years, reverse=True):
+        lines.append(f'<div class="log-year" data-year="{year}"><span>{year}</span><div>')
+        for trip in years[year]:
+            key, role = trip["id"], trip["role"]
+            target = f"cruise-{key}"
+            vessel = escape(trip["vessel"])
+            marker = '<b aria-hidden="true">◆</b>' if role == expeditions.CHIEF else ""
+            dates = expeditions.dates(trip)
+            when = " – ".join(human(part) for part in dates.split(" – "))
+            lines.append(
+                f'<a class="sailing" data-role="{role}" href="#{target}" '
+                f'aria-label="{key}, {when}, {role}" aria-controls="{target}">'
+                f"{marker}{trip['cruise']}</a>"
             )
-            details.append(f"<p>{dates}</p>")
-        if trip.get("operation"):
-            details.append(f"<p>{escape(trip['operation'])}</p>")
-        if trip.get("stations"):
-            details.append(f"<p>Stations mentioned · {escape(', '.join(trip['stations']))}</p>")
-        links = [f'<a href="{source}">{key} role</a>']
-        if "report" in trip:
-            links.append(
-                f'<a href="{escape(trip["report"])}">{key} chief scientist report (PDF)</a>'
-            )
-        else:
-            links.append(f'<a href="{program["archive"]}">Cruise archive</a>')
-        for output in by_cruise[key]:
-            links.append(
-                f'<a href="../../publications/index.html#{output["id"]}">{escape(output["name"])}</a>'
-            )
-        label = f"{MONTHS[start_month.month - 1]} {start_month.year}"
-        role_label = f"<strong>{role}</strong>" if chief else role
-        lines.append(
-            f'<tr class="sailing" id="cruise-{key}" data-year="{start_month.year}" data-vessel="{vessel}" '
-            f'data-program="{trip["program"]}" data-role="{role}">'
-            f"<td>{label}<br><span>{vessel}</span></td>"
-            f"<td><details><summary>{key} · {role_label}</summary>"
-            f"{''.join(details)}<p>{' · '.join(links)}</p></details></td></tr>"
-        )
-    lines += [
-        "</tbody></table></div>",
-        "```",
-        "",
-        f"[{hot['name']} participants]({hot['participants']}) · [Chief scientists]({hot['chiefs']}) · "
-        f"[Cruises and vessels]({hot['archive']}) · [Find a cast in HOT-DOGS]({hot['data']})",
-        "",
-    ]
+            links = []
+            if "report" in trip:
+                links.append(
+                    f'<a href="{escape(trip["report"])}">Chief scientist report (PDF)</a>'
+                )
+            for record in by_cruise[key]:
+                subject = record.get("instrument") or record.get("subject")
+                label = f"{subject} report" if subject else record["name"]
+                target_url = (
+                    f"../../publications/index.html#{record['id']}"
+                    if visible(record)
+                    else record.get("evidence") or record["url"]
+                )
+                links.append(f'<a href="{escape(target_url)}">{escape(label)}</a>')
+            detail = [
+                f'<div class="log-detail" id="{target}" role="region" aria-label="{key} details" tabindex="-1">',
+                f'<a class="log-close" href="#cruises" aria-label="Close {key} details">Close ×</a>',
+                f"<strong>{key}</strong> · {role}<br>{when} · R/V {vessel}",
+            ]
+            if links:
+                detail.append("<p>" + " · ".join(links) + "</p>")
+            if trip.get("operation"):
+                detail.append(f"<p>{escape(trip['operation'])}</p>")
+            if trip.get("stations"):
+                detail.append(
+                    f'<p class="small-note">Stations mentioned · {escape(", ".join(trip["stations"]))}</p>'
+                )
+            panels.extend([*detail, "</div>"])
+        lines.append("</div></div>")
+    lines.extend(["</div>", *panels, "</div>", "```", ""])
     return "\n".join(lines)
 
 
@@ -155,25 +117,25 @@ def text(root, x, y, label, **style):
     mark(root, "text", x=x, y=y, **style).text = str(label)
 
 
-def chart(width, height, title, description):
+def chart(width, height, title, description, *, ink=INK, paper="#f2f8f6"):
     root = ET.Element(
         "svg",
         xmlns="http://www.w3.org/2000/svg",
         viewBox=f"0 0 {width} {height}",
         width=str(width),
         height=str(height),
-        fill=INK,
+        fill=ink,
     )
     root.set("font-family", "Arial, Helvetica, sans-serif")
     root.set("font-size", "18")
     mark(root, "title").text = title
     mark(root, "desc").text = description
-    mark(root, "rect", width=width, height=height, fill="#f2f8f6")
+    mark(root, "rect", width=width, height=height, fill=paper)
     text(root, 20, 36, title, font_size=23, font_weight=700)
     return root
 
 
-def waves_chart(entries):
+def wave_points(entries):
     """One NOAA forecast cycle. Never splice in later cycles for the same valid time."""
     if len(entries) != 53:
         raise ValueError("Expected 53 forecasts from 0 to 156 hours")
@@ -194,12 +156,20 @@ def waves_chart(entries):
                 f"Check the GFS-Wave cycle, lead, time, grid point and height at {lead} h"
             )
         points.append((72 + 3.5 * lead, 296 - 50 * height, height))
+    return points
+
+
+def waves_chart(entries):
+    points = wave_points(entries)
+    cycle = datetime.fromisoformat(entries[0]["cycle_utc"])
     root = chart(
         660,
         383,
         "Station ALOHA  /  Significant wave height (m)",
         "A single forecast from NOAA/NCEP GFS-Wave. Each dot is a three-hour step "
         "at 22.75° N, 158° W. The line connects model outputs.",
+        ink="#eaf7fa",
+        paper="#092d45",
     )
     text(
         root,
@@ -211,32 +181,32 @@ def waves_chart(entries):
     for height in range(5):
         y = 296 - 50 * height
         text(root, 48, y + 5, height, text_anchor="end")
-        mark(root, "path", d=f"M72 {y} H618", stroke="#b3cdcb" if height else INK)
+        mark(root, "path", d=f"M72 {y} H618", stroke="#527689" if height else "#abcbd6")
     for lead in range(0, 157, 24):
         x = 72 + 3.5 * lead
-        mark(root, "path", d=f"M{x} 296 v6", stroke=INK)
+        mark(root, "path", d=f"M{x} 296 v6", stroke="#abcbd6")
         text(root, x, 326, lead, text_anchor="middle")
     text(root, 345, 361, "Hours since model initialization", text_anchor="middle")
     mark(
         root,
         "polyline",
         points=" ".join(f"{x:g},{y:g}" for x, y, _ in points),
-        stroke=SEA,
+        stroke="#8aefe1",
         stroke_width=2,
         fill="none",
     )
     for x, y, _ in points:
-        mark(root, "circle", cx=f"{x:g}", cy=f"{y:g}", r=3.5, fill=SEA)
+        mark(root, "circle", cx=f"{x:g}", cy=f"{y:g}", r=3.5, fill="#8aefe1")
     i, (x, y, value) = min(enumerate(points), key=lambda item: item[1][2])
-    mark(root, "path", d=f"M{x:g} {y:g} v38", stroke=RUST)
-    mark(root, "circle", cx=f"{x:g}", cy=f"{y:g}", r=6, fill=RUST)
+    mark(root, "path", d=f"M{x:g} {y:g} v38", stroke="#ffbd78")
+    mark(root, "circle", cx=f"{x:g}", cy=f"{y:g}", r=6, fill="#ffbd78")
     text(
         root,
         x,
         y + 61,
-        f"{value:.2f} m at +{entries[i]['lead_hours']} h",
+        f"Low · {value:.2f} m at +{entries[i]['lead_hours']} h",
         text_anchor="middle",
-        fill=RUST,
+        fill="#ffbd78",
         font_weight=700,
     )
     return root
@@ -546,7 +516,7 @@ def component_chart(pairs):
 
 
 def build():
-    cruises = cruise_log(rows("hot-cruises.csv"))
+    cruises = cruise_log(expeditions.roster())
     waves = rows("aloha-waves.csv")
     INC.mkdir(exist_ok=True, parents=True)
     figures = {
@@ -559,7 +529,10 @@ def build():
     OUT.mkdir(exist_ok=True, parents=True)
     (INC / "_cruises.md").write_text(cruises, encoding="utf-8")
     for name in INPUTS:
-        shutil.copyfile(DATA / name, OUT / name)
+        if name == "hot-cruises.csv":
+            (OUT / name).write_bytes(expeditions.cruise_csv())
+        else:
+            shutil.copyfile(DATA / name, OUT / name)
     for name, figure in figures.items():
         ET.indent(figure)
         ET.ElementTree(figure).write(OUT / name, encoding="utf-8")

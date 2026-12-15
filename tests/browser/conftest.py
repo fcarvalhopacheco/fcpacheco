@@ -91,6 +91,7 @@ def page(browser, origin, server, request):
     page = browser.new_page(
         viewport={"width": 1440, "height": 980},
         java_script_enabled=getattr(request, "param", None) != "no-script",
+        has_touch=getattr(request, "param", None) == "touch",
         reduced_motion="reduce",
         service_workers="block" if PORT_FREE else "allow",
     )
