@@ -1,10 +1,6 @@
 name: Verify scientific sources
 on:
   workflow_dispatch:
-  # One read-only check of per-source document limits in this release.
-  push:
-    branches: [main]
-    paths: ['.github/workflows/verify-sources.yml']
 
 permissions:
   contents: read
@@ -18,7 +14,7 @@ jobs:
     if: >-
       github.repository == 'fcarvalhopacheco/fcpacheco' &&
       github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' || github.event.before == 'a0074c5a313b5b6119043fdbb89add6803bce415')
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 24
     steps:

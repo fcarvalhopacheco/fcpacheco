@@ -4,12 +4,15 @@ import os
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 import pytest
+import yaml
 from playwright.sync_api import expect
 
-from catalog import public_records, read_records, visible
+from catalog import ROOT, public_records, read_records, visible
 from expeditions import roster
+from metadata import BASE, documents, frontmatter
 from whots_media import HOME, REVIEWED
 
 
@@ -147,6 +150,75 @@ def test_presentation_links_and_payloads(page, origin):
     assert not errors, errors
 
 
+def test_sitemap_pages_and_feeds(page, origin):
+    """Visit the published routes, including pages outside the guided tour."""
+    root = origin + "/fcpacheco/"
+    errors = []
+    page.on("console", lambda msg: errors.append(msg.type) if msg.type == "error" else None)
+    page.on("requestfailed", lambda req: errors.append(urlsplit(req.url).path))
+    assert page.goto(root, wait_until="networkidle").ok
+
+    def xml(path):
+        data = page.evaluate(
+            """async url => {
+                const r = await fetch(url);
+                if (!r.ok) throw new Error("Missing XML document");
+                return r.text();
+            }""",
+            root + path,
+        )
+        return ElementTree.fromstring(data)
+
+    pages = {
+        p.relative_to(ROOT).with_suffix(".html").as_posix()
+        for p in documents()
+        if not frontmatter(p).get("draft")
+    }
+    listed = [loc.text for loc in xml("sitemap.xml").findall(".//{*}loc")]
+    assert sorted(listed) == sorted(BASE + path for path in pages)
+    canonical = {path.removesuffix("index.html") for path in pages}
+    assert "publications/" in canonical and "" in canonical
+    destinations = {BASE + path for path in canonical}
+    for path in sorted(canonical):
+        if path:
+            assert page.goto(root + path, wait_until="networkidle").ok, path
+        expect(page.locator('link[rel="canonical"]')).to_have_attribute("href", BASE + path)
+        expect(page.locator("main h1")).to_have_count(1)
+        expect(
+            page.locator("#navbarCollapse").get_by_role("link", name="Publications", exact=True)
+        ).to_be_visible()
+        broken = page.evaluate("""async () => {
+            const images = [...document.images];
+            images.forEach(img => img.loading = "eager");
+            await Promise.allSettled(images.map(img => img.decode()));
+            await document.fonts.ready;
+            const css = [...document.querySelectorAll('link[rel=stylesheet]')];
+            return [...images.filter(img => !img.naturalWidth).map(img => img.getAttribute("src")),
+                    ...css.filter(link => !link.disabled && !link.sheet).map(link => link.getAttribute("href"))];
+        }""")
+        assert not broken and not errors, (path, broken, errors)
+        if path == "publications/":
+            theme = page.get_by_role("switch", name="Toggle dark mode")
+            before = page.evaluate("getComputedStyle(document.body).backgroundColor")
+            theme.press("Space")
+            expect(theme).to_have_attribute("aria-checked", "true")
+            page.wait_for_function(
+                "c => getComputedStyle(document.body).backgroundColor !== c", arg=before
+            )
+            theme.press("Space")
+            expect(theme).to_have_attribute("aria-checked", "false")
+            page.wait_for_function(
+                "c => getComputedStyle(document.body).backgroundColor === c", arg=before
+            )
+            page.wait_for_load_state("networkidle")
+    feeds = yaml.safe_load((ROOT / "records/feeds.yml").read_text(encoding="utf-8"))["feeds"]
+    for feed in ["/blog/index.xml", *feeds]:
+        items = xml(feed.lstrip("/")).findall("./channel/item")
+        assert items and all(item.findtext("link") in destinations for item in items), feed
+    assert not errors, errors
+    print(f"Checked {len(canonical)} canonical pages, assets and {len(feeds) + 1} RSS feeds.")
+
+
 def test_project_routes_and_controls(page, origin):
     root = origin + "/fcpacheco/"
     page.goto(root + "projects/")
@@ -182,7 +254,19 @@ def test_project_routes_and_controls(page, origin):
         expect(details).to_contain_text(row["vessel"])
     details.locator(".log-close").click()
     expect(details).to_have_count(0)
+    # Pages can normalize index.html to the directory URL. Changing just
+    # the fragment navigates within the document without an HTTP response.
+    tracker = page.url.split("#")[0]
+    expect(page).to_have_url(tracker + "#cruises")
+    page.goto(tracker + "#cruise-HOT-329")
+    expect(details).to_have_attribute("id", "cruise-HOT-329")
+    page.go_back()
+    expect(page).to_have_url(tracker + "#cruises")
+    expect(details).to_have_count(0)
+    # Also require a real, successful HTTP load of the shared cruise link.
+    assert page.goto(root + "research/").ok
     assert page.goto(root + "projects/hot/#cruise-HOT-329").ok
+    expect(details).to_have_attribute("id", "cruise-HOT-329")
     report = next(r for r in read_records()[1] if r["id"] == "hot-salt-329")
     target = "#hot-salt-329" if visible(report) else report.get("evidence", report["url"])
     expect(page.locator(f'#cruise-HOT-329 a[href$="{target}"]')).to_be_visible()
