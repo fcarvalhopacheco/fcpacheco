@@ -244,7 +244,7 @@ Some providers offer a **reasoning effort** setting that changes how much comput
 | Low | 2.4582 | 198.6 |
 | Medium | 2.3324 | 200.2 |
 
-: My saved classroom notebook, cell 26. The grading summary in cell 28 has missing values. {#tbl-effort}
+: My saved classroom notebook, cell index 26. The grading summary at index 28 has missing values. Both indices start at zero. {#tbl-effort}
 
 My write-up described a tie. With grades missing from the saved summary I can compare response times and token counts, but I can’t verify equal accuracy. With one prompt and five trials I would also avoid generalizing latency differences to other tasks.
 

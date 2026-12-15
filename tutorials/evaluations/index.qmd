@@ -69,8 +69,7 @@ assert sys.version_info[:2] == (3, 12)
 <div id="answer-lab">
   <p><strong>Expected answer from <span data-source>library-note</span></strong><br><span data-expected>A catalog is like a map.</span></p>
   <div data-interactive hidden>
-    <label for="answer-choice">Choose a simulated reply</label>
-    <select id="answer-choice" class="form-select"></select>
+    <fieldset><legend>Choose a simulated reply</legend></fieldset>
     <div role="status" aria-live="polite" aria-atomic="true">
       <p class="answer-example"><strong data-result="answer"></strong><br>Source supplied — <span data-result="citation"></span></p>
       <dl class="answer-checks">
@@ -83,19 +82,13 @@ assert sys.version_info[:2] == (3, 12)
   </div>
   <details open>
     <summary>Compare all five replies</summary>
-    <div class="table-responsive">
-    <table class="table">
-      <caption>Teaching cases with a human interpretation for each reply</caption>
-      <thead><tr><th scope="col">Case</th><th scope="col">Reply</th><th scope="col">Source ID</th><th scope="col">Interpretation</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Correct answer</th><td>A catalog is like a map.</td><td>library-note</td><td>The wording and citation agree with the note.</td></tr>
-        <tr><th scope="row">Correct paraphrase</th><td>A catalog resembles a guide to finding your way.</td><td>library-note</td><td>The analogy survives even though the wording changed. Both text checks miss it.</td></tr>
-        <tr><th scope="row">Wrong claim with a matching keyword</th><td>A catalog contains a map of every shelf.</td><td>library-note</td><td>The note makes a comparison. It never promises a literal floor plan.</td></tr>
-        <tr><th scope="row">Missing evidence</th><td>A catalog is like a map.</td><td>None</td><td>The words match, but the reply gives you no way to trace the claim.</td></tr>
-        <tr><th scope="row">Reversed meaning</th><td>A catalog is never like a map.</td><td>library-note</td><td>“Never” reverses the meaning. The keyword and source ID still pass.</td></tr>
-      </tbody>
-    </table>
-    </div>
+    <ol>
+      <li><strong>Correct answer</strong> · <q>A catalog is like a map.</q> (source ID — <span>library-note</span>). <span>The wording and citation agree with the note.</span></li>
+      <li><strong>Correct paraphrase</strong> · <q>A catalog resembles a guide to finding your way.</q> (source ID — <span>library-note</span>). <span>The analogy survives even though the wording changed. Both text checks miss it.</span></li>
+      <li><strong>Wrong claim with a matching keyword</strong> · <q>A catalog contains a map of every shelf.</q> (source ID — <span>library-note</span>). <span>The note makes a comparison. It never promises a literal floor plan.</span></li>
+      <li><strong>Missing evidence</strong> · <q>A catalog is like a map.</q> (source ID — <span>None</span>). <span>The words match, but the reply gives you no way to trace the claim.</span></li>
+      <li><strong>Reversed meaning</strong> · <q>A catalog is never like a map.</q> (source ID — <span>library-note</span>). <span>“Never” reverses the meaning. The keyword and source ID still pass.</span></li>
+    </ol>
   </details>
 </div>
 <script src="../../assets/evaluation.js" defer></script>

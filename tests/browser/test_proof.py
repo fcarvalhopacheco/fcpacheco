@@ -76,8 +76,8 @@ def test_static_lesson_and_unfiltered_records(page, origin):
     assert publications.count() > 0
     expect(page.locator(".publication:visible")).to_have_count(publications.count())
     assert page.goto(root + "tutorials/evaluations/").ok
-    expect(page.locator("#answer-lab select")).to_be_hidden()
-    expect(page.locator("#answer-lab tbody tr:visible")).to_have_count(5)
+    expect(page.locator("#answer-lab fieldset")).to_be_hidden()
+    expect(page.locator("#answer-lab details li:visible")).to_have_count(5)
     assert page.goto(root + "projects/hot/").ok
     expect(page.locator("#cruise-filter")).to_be_hidden()
     expect(page.locator(".sailing:visible")).to_have_count(50)
@@ -305,7 +305,7 @@ def test_workshop_notebooks(page, origin, slug, expected):
 def test_evidence_lab(page, origin):
     page.goto(f"{origin}/fcpacheco/tutorials/evaluations/#check-an-answer")
     lab = page.locator("#answer-lab")
-    picker = lab.get_by_label("Choose a simulated reply")
+    picker = lab.get_by_role("group", name="Choose a simulated reply")
     expect(picker).to_be_visible()
     expect(lab.locator('[data-result="answer"]')).to_have_text("A catalog is never like a map.")
     checks = lab.locator("dd")
@@ -316,10 +316,14 @@ def test_evidence_lab(page, origin):
         ("Missing evidence", ["Pass", "Pass", "Fail"], "trace"),
         ("Reversed meaning", ["Pass", "Fail", "Pass"], "reverses"),
     ):
-        picker.select_option(label=case)
+        picker.get_by_role("radio", name=case).check()
         expect(checks).to_have_text(outcomes)
         expect(lab.locator('[data-result="reading"]')).to_contain_text(reading)
-    picker.focus()
-    page.keyboard.press("Home")
+    picker.get_by_role("radio", name="Reversed meaning").focus()
+    page.keyboard.press("ArrowRight")
+    expect(picker.get_by_role("radio", name="Correct answer")).to_be_checked()
     expect(checks).to_have_text(["Pass"] * 3)
+    lab.get_by_text("Compare all five replies").click()
+    expect(lab.locator("details li:visible")).to_have_count(5)
+    lab.get_by_text("Compare all five replies").click()
     lab.screenshot(path=SHOTS / "evaluation.png")
